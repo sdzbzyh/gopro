@@ -1,0 +1,588 @@
+
+XCode SoC booting ===>>>OK!
+Parameters from bootfw: 00000000 (Invalid)
+
+
+U-Boot 2013.01-rc2-svn105296 (Jan 13 2015 - 09:27:05)
+
+CPU  : XCode 6 Rev 1
+Board: XCode6 SDK
+Baord: Memory Channel 0 presents.
+Memory Init Board: 0x1601
+Memory Init Ver: 10.63-0
+Memory Init Speed: 1600MHz
+Top of RAM usable for U-Boot at: 3fff0000
+Reserving 905k for U-Boot at: 3ff0d000
+DRAM:  1 GiB
+NAND:  No NAND device found!!!
+XC NAND init failed
+Total size: 0 MiB
+MMC:   XCODE MMC: Init SD core 1
+XCode SD/MMC: 0, XCode SD/MMC: 1
+SF: Detected N25Q64 with page size 256 Bytes, erase size 4 KiB, sector size 64 KiB, total 8 MiB
+Using default environment
+
+In:    serial
+Out:   serial
+Err:   serial
+Net:   1000M/100M/10M Ethernet is used.
+RGMII PHY is used.
+eth0
+Hit any key to stop autoboot:  2  1  0 
+SF: Detected N25Q64 with page size 256 Bytes, erase size 4 KiB, sector size 64 KiB, total 8 MiB
+Clock Freq is 100MHZ
+Not supported SATA clock, set to default 125MHZ
+Enable SATA SS mode
+SATA link 0 timeout.
+AHCI 0001.0300 32 slots 1 ports 3 Gbps 0x1 impl SATA mode
+flags: ncq stag pm led clo only pmp pio slum part ccc apst 
+scanning bus for devices...
+Found 0 device(s).
+
+Reset SCSI
+scanning bus for devices...
+Found 0 device(s).
+reset_button: reg - ffee1104, value - 00000fe2
+try to boot from image 0
+
+SCSI read: device -1 block # 4096, count 2 ... scsi_ahci: Error: buffer too small.
+2 blocks read: OK
+image header invalid
+image 0 header invalid
+
+SCSI read: device -1 block # 4096, count 0 ... 0 blocks read: OK
+image length invalid, e9ac578f
+try to boot from image 1
+
+SCSI read: device -1 block # 335872, count 2 ... scsi_ahci: Error: buffer too small.
+2 blocks read: OK
+image header invalid
+image 0 header invalid
+
+SCSI read: device -1 block # 335872, count 0 ... 0 blocks read: OK
+image length invalid, e9ac578f
+boot from hdd failed, try auto recovery now
+SF: Detected N25Q64 with page size 256 Bytes, erase size 4 KiB, sector size 64 KiB, total 8 MiB
+## Booting kernel from Legacy Image at 10000000 ...
+   Image Name:   supertube01nor_v0.4.p13_106230
+   Image Type:   ARM Linux Kernel Image (lzma compressed)
+   Data Size:    4411043 Bytes = 4.2 MiB
+   Load Address: 60000000
+   Entry Point:  60000000
+   Verifying Checksum ... OK
+## Adjust Kernel size, FB size 0x40000000 size 256MB kernel entry 0x30000000, 
+Compress type: lzma compressed
+   Uncompressing Kernel Image ... OK
+
+Starting kernel ...
+
+Mach ID = 3506 ATAG 14800000 Kernel Entry 30000000Booting Linux on physical CPU 0xa00
+Linux version 3.10.12 (buildbot@dev-c201) (gcc version 4.6.2 20110908 (prerelease) (Linaro GCC 4.6-2011.09-1) ) #1 SMP Tue Jan 13 09:46:43 EST 2015
+CPU: ARMv7 Processor [414fc091] revision 1 (ARMv7), cr=50c5387d
+CPU: PIPT / VIPT nonaliasing data cache, VIPT aliasing instruction cache
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>ATAG at 14800000
+Machine: Xcode6
+Parse tag 54410001
+Parse tag 54410009
+Parse tag 54410007
+Memory policy: ECC disabled, Data cache writealloc
+On node 0 totalpages: 65280
+free_area_init_node: node 0, pgdat 8065c680, node_mem_map 80696000
+  Normal zone: 510 pages used for memmap
+  Normal zone: 0 pages reserved
+  Normal zone: 65280 pages, LIFO batch:15
+xcode6_oscclk_adj_to_25M return: 2
+PERCPU: Embedded 7 pages/cpu @80899000 s6912 r8192 d13568 u32768
+pcpu-alloc: s6912 r8192 d13568 u32768 alloc=8*4096
+pcpu-alloc: [0] 0 [0] 1 
+Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 64770
+Kernel command line: earlyprintk loglevel=8 console=ttyS0,115200 initcall_debug=0 nosmp ethaddr=d4:d9:19:01:88:00 ethaddr1=d4:d9:19:01:88:01 ethaddr2=d4:d9:19:01:88:02 rootfstype=yaffs2 mem=255M button=0 bootver=15000003:73616c66 
+Set eth0 MAC address to d4:d9:19:01:88:00
+PID hash table entries: 1024 (order: 0, 4096 bytes)
+Dentry cache hash table entries: 32768 (order: 5, 131072 bytes)
+Inode-cache hash table entries: 16384 (order: 4, 65536 bytes)
+Memory: 255MB = 255MB total
+Memory: 252048k/252048k available, 9072k reserved, 0K highmem
+Virtual kernel memory layout:
+    vector  : 0xffff0000 - 0xffff1000   (   4 kB)
+    fixmap  : 0xfff00000 - 0xfffe0000   ( 896 kB)
+    vmalloc : 0x90000000 - 0xffff0000   (1791 MB)
+    lowmem  : 0x80000000 - 0x8ff00000   ( 255 MB)
+    pkmap   : 0x7fe00000 - 0x80000000   (   2 MB)
+    modules : 0x7f800000 - 0x7fe00000   (   6 MB)
+      .text : 0x80008000 - 0x803fbae0   (4047 kB)
+      .init : 0x803fc000 - 0x80622b00   (2203 kB)
+      .data : 0x80624000 - 0x8065d280   ( 229 kB)
+       .bss : 0x8065d280 - 0x80695ccc   ( 227 kB)
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+Hierarchical RCU implementation.
+NR_IRQS:376
+sched_clock: 32 bits at 100 Hz, resolution 10000000ns, wraps every 4294967286ms
+Console: colour dummy device 80x30
+UART0: Buffer RX 8f806000 TX 8f803000
+UART1: Buffer RX 8f80c000 TX 8f807000
+console [ttyS0] enabled
+Calibrating delay loop... 1895.62 BogoMIPS (lpj=9478144)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 512
+CPU: Testing write buffer coherency: ok
+Kernel_init started
+CPU0: thread -1, cpu 0, socket 10, mpidr 80000a00
+Setting up static identity map for 0x802d6f80 - 0x802d6fcc
+l2x0: Turn on L2 cache
+L310 cache controller enabled
+l2x0: 16 ways, CACHE_ID 0x410000c8, AUX_CTRL 0x7e470000, Cache size: 1048576 B
+Brought up 1 CPUs
+SMP: Total of 1 processors activated (1895.62 BogoMIPS).
+CPU: All CPU(s) started in SVC mode.
+devtmpfs: initialized
+NET: Registered protocol family 16
+DMA: preallocated 256 KiB pool for atomic coherent allocations
+[InitPCIeHostBridge:206] pcie :0 as host PCIE_HOST_FB_MASK:1
+[InitPCIeHostBridge:261]PCIEH:0: link is not up !
+[InitPCIeHostBridge:206] pcie :1 as host PCIE_HOST_FB_MASK:fff00001
+[InitPCIeHostBridge:261]PCIEH:1: link is not up !
+bio: create slab <bio-0> at 0
+SCSI subsystem initialized
+libata version 3.00 loaded.
+usbcore: registered new interface driver usbfs
+usbcore: registered new interface driver hub
+usbcore: registered new device driver usb
+Switching to clocksource ARM Core Global Timer
+FS-Cache: Loaded
+NET: Registered protocol family 2
+TCP established hash table entries: 2048 (order: 2, 16384 bytes)
+TCP bind hash table entries: 2048 (order: 2, 16384 bytes)
+TCP: Hash tables configured (established 2048 bind 2048)
+TCP: reno registered
+UDP hash table entries: 256 (order: 1, 8192 bytes)
+UDP-Lite hash table entries: 256 (order: 1, 8192 bytes)
+NET: Registered protocol family 1
+squashfs: version 4.0 (2009/01/31) Phillip Lougher
+NTFS driver 2.1.30 [Flags: R/W].
+SGI XFS with security attributes, large block/inode numbers, no debug enabled
+msgmni has been set to 492
+Block layer SCSI generic (bsg) driver version 0.4 loaded (major 253)
+io scheduler noop registered
+io scheduler deadline registered
+io scheduler cfq registered (default)
+PROBE UART
+XCODE_SERIAL_INIT
+Xcode serial driver version 1.00
+ttyS0 (irq = 85, address = 0xffeef400) is a builtin UART
+ttyS1 (irq = 86, address = 0xffeef450) is a builtin UART
+loop: module loaded
+xcode-ahci-host0 xcode-ahci-host0: version 3.0
+Init host controller
+xcode-ahci-host0 xcode-ahci-host0: forcing PORTS_IMPL to 0x1
+xcode-ahci-host0 xcode-ahci-host0: AHCI 0001.0300 32 slots 1 ports 3 Gbps 0x1 impl SATA mode
+xcode-ahci-host0 xcode-ahci-host0: flags: ncq sntf pm led clo only pmp pio slum part 
+Activate ahci host
+Request irq 58 80
+scsi0 : xcode-ahci
+ata1: SATA max UDMA/133 irq 58
+xcode-ahci-host1 xcode-ahci-host1: forcing PORTS_IMPL to 0x1
+xcode-ahci-host1 xcode-ahci-host1: AHCI 0001.0300 32 slots 1 ports 3 Gbps 0x1 impl SATA mode
+xcode-ahci-host1 xcode-ahci-host1: flags: ncq sntf pm led clo only pmp pio slum part 
+Activate ahci host
+scsi1 : xcode-ahci
+ata2: SATA max UDMA/133 irq 58
+SPI Flash ID = 20ba17
+Creating 4 MTD partitions on "Morega SPI Flash":
+0x000000000000-0x000000180000 : "uboot"
+0x000000180000-0x0000007d0000 : "kernel"
+0x0000007d0000-0x0000007f0000 : "Sparam"
+0x0000007f0000-0x000000800000 : "Uparam"
+tun: Universal TUN/TAP device driver, 1.6
+tun: (C) 1999-2004 Max Krasnyansky <maxk@qualcomm.com>
+SynopGMAC: **********************************************************
+SynopGMAC: * Driver    :This is Synopsys GMAC-UNIV PCI-Network Driver
+SynopGMAC: * Version   :1.0
+SynopGMAC: * Copyright :Copyright (c) 2007-2007 Synopsys, Inc
+SynopGMAC: **********************************************************
+SynopGMAC: Initializing synopsys GMAC interfaces ..
+Turn on GTX clock
+SynopGMAC: select RGMII interface for eth 1
+SynopGMAC: Find ethernet phy device:0x01410e20.Phy index:19 
+SynopGMAC: tso buf at 9018f000, phy at 3e800000 size=0x2f5000
+SynopGMAC: Find ethernet phy device:0x00000000.Phy index:0 
+SynopGMAC: tso buf at 9049b000, phy at 3e400000 size=0x2f5000
+synopsis_init
+ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+Start: SDUH EHCI device registed to platform bus
+END: SDUH EHCI device registed to platform bus
+sduh-ehci sduh-ehci: initializing XCode-SOC USB Controller
+SDUH_HCD_REG_BASE is  ffee2000 
+sduh-ehci sduh-ehci: Vixs On-Chip EHCI Host Controller
+sduh-ehci sduh-ehci: new USB bus registered, assigned bus number 1
+try reset SDUH controller
+reset SDUH controller end
+phy register setting end
+enable interrupt mask end
+try to read ehci cap register
+try to read ehci params register
+try to call ehci_halt
+try to call ehci_init
+sduh-ehci sduh-ehci: irq 64, io base 0xffee2000
+sduh-ehci sduh-ehci: USB 2.0 started, EHCI 1.00
+hub 1-0:1.0: USB hub found
+hub 1-0:1.0: 2 ports detected
+usb_hcd_sduh_probe: SDUH add success
+ehci-pci: EHCI PCI platform driver
+ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+Start: SDUH OHCI device registed to platform bus
+END: SDUH OHCI device registed to platform bus
+sduh-ohci sduh-ohci: initializing Xcode-SOC USB OHCI Controller
+sduh-ohci sduh-ohci: Vixs On-Chip OHCI Host Controller
+ata1: SATA link down (SStatus 0 SControl 300)
+sduh-ohci sduh-ohci: new USB bus registered, assigned bus number 2
+sduh-ohci sduh-ohci: irq 64, io mem 0xffee2000
+enable interrupt mask endata2: SATA link down (SStatus 0 SControl 300)
+OHCI SDUH setup finished
+hub 2-0:1.0: USB hub found
+hub 2-0:1.0: 2 ports detected
+uhci_hcd: USB Universal Host Controller Interface driver
+xhci_register_plat 267
+Start: SDUH XHCI device registed to platform bus
+(__le32 *)0xc200=0xc0002540
+GUSB3PIPECTL=0x010e0002
+GCTL=0x30c01004
+GUSB3PIPECTL (2) = 0x810e0002
+END: SDUH XHCI device registed to platform bus
+xhci-hcd xhci-hcd: xHCI Host Controller
+xhci-hcd xhci-hcd: new USB bus registered, assigned bus number 3
+xhci-hcd xhci-hcd: irq 63, io mem 0xffef2000
+xHCI xhci_add_endpoint called for root hub
+xHCI xhci_check_bandwidth called for root hub
+hub 3-0:1.0: USB hub found
+hub 3-0:1.0: 1 port detected
+xhci-hcd xhci-hcd: xHCI Host Controller
+xhci-hcd xhci-hcd: new USB bus registered, assigned bus number 4
+xHCI xhci_add_endpoint called for root hub
+xHCI xhci_check_bandwidth called for root hub
+hub 4-0:1.0: USB hub found
+hub 4-0:1.0: 1 port detected
+usbcore: registered new interface driver usb-storage
+xcode_wdt_init: Initializing XCode Watchdog
+xcode_wdt_init:Init RESET_Button input.
+xcode_wdt: XCODE Watchdog Timer: initial timeout 10 sec
+device-mapper: ioctl: 4.24.0-ioctl (2013-01-15) initialised: dm-devel@redhat.com
+xcsdh_init: Initializing XCode SD controller
+*** supertube_led_init() ***
+usbcore: registered new interface driver usbhid
+usbhid: USB HID core driver
+TCP: cubic registered
+NET: Registered protocol family 10
+sit: IPv6 over IPv4 tunneling driver
+NET: Registered protocol family 17
+VFP support v0.3: implementor 41 architecture 3 part 30 variant 9 rev 4
+ThumbEE CPU extension supported.
+Registering SWP/SWPB emulation handler
+AlFreeing unused kernel memory: 2200K (803fc000 - 80622000)
+sleep 1 seconds,����������������
+'shell=upgrade', continue...
+S01: system init enter..................................................
+proc on /proc type proc (rw,relatime)
+sysfs on /sys type sysfs (rw,relatime)
+init system time
+Tue Jan 13 09:46:00 UTC 2015
+DEVICE not available
+mount: mounting /dev/mtdblock7 on /mnt/extmnt failed: No such file or directory
+/mnt/extmnt not available
+Initializing random number generator... done.
+Starting network...
+SynopGMAC: take 5000 ms to auto-negotiation
+SynopGMAC: Link down
+request irq 83
+SynopGMAC: transmit desc at 0x90179000 0x3f970000
+SynopGMAC: recv desc at 0x9018a000 0x3f96c000
+SynopGMAC: enable HW checksum
+SynopGMAC: enable TCP segmentation offload
+udhcpc (v1.21.1) started
+Sending discover...
+Link down: eth0
+Sending discover...
+Sending discover...
+No lease, failing
+S95autorecovery
+OK
+Error resolving time.windows.com: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[130]: Can't find host time.windows.com: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[130]: no servers can be used, exiting
+Error resolving time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[131]: Can't find host time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[131]: no servers can be used, exiting
+Error resolving time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[132]: Can't find host time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[132]: no servers can be used, exiting
+Error resolving nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[133]: Can't find host nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:15 ntpdate[133]: no servers can be used, exiting
+Auto recover: get image,  order: #1-SD card, #2-USB, #3-network server
+get_img_frm_sdcard() >>>
+0
+get_img_frm_sdcard() <<<
+get_img_frm_USB() >>>
+
+Welcome to Buildroot
+Supertube018800 login: get_img_frm_USB() <<<
+get_img_frm_network() >>>
+http://192.168.10.100/firmwares/st_images/00010/recovery.bin http://supertubes-fw.gopro-platform.com/firmwares/st_images/00010/recovery.bin
+Network not ready,waiting 1 ...
+Network not ready,waiting 2 ...
+FAILED TO SYNC WITH ALL NTP SERVERS, Try again!
+Error resolving time.windows.com: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[181]: Can't find host time.windows.com: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[181]: no servers can be used, exiting
+Error resolving time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[182]: Can't find host time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[182]: no servers can be used, exiting
+Error resolving time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[183]: Can't find host time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[183]: no servers can be used, exiting
+Error resolving nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[184]: Can't find host nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:25 ntpdate[184]: no servers can be used, exiting
+Network not ready,waiting 3 ...
+Watchdog:flag=1&1 count=59
+Network not ready,waiting 4 ...
+FAILED TO SYNC WITH ALL NTP SERVERS, Try again!
+Error resolving time.windows.com: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[200]: Can't find host time.windows.com: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[200]: no servers can be used, exiting
+Error resolving time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[201]: Can't find host time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[201]: no servers can be used, exiting
+Error resolving time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[202]: Can't find host time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[202]: no servers can be used, exiting
+Error resolving nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[203]: Can't find host nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:35 ntpdate[203]: no servers can be used, exiting
+Network not ready,waiting 5 ...
+FAILED TO SYNC WITH ALL NTP SERVERS, Try again!
+Error resolving time.windows.com: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[212]: Can't find host time.windows.com: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[212]: no servers can be used, exiting
+Error resolving time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[213]: Can't find host time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[213]: no servers can be used, exiting
+Error resolving time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[214]: Can't find host time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[214]: no servers can be used, exiting
+Error resolving nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[215]: Can't find host nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:45 ntpdate[215]: no servers can be used, exiting
+Network not ready,waiting 6 ...
+Network not ready,waiting 7 ...
+FAILED TO SYNC WITH ALL NTP SERVERS, Try again!
+Error resolving time.windows.com: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[231]: Can't find host time.windows.com: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[231]: no servers can be used, exiting
+Error resolving time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[232]: Can't find host time.nrc.ca: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[232]: no servers can be used, exiting
+Error resolving time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[233]: Can't find host time.nist.gov: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[233]: no servers can be used, exiting
+Error resolving nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[234]: Can't find host nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:46:55 ntpdate[234]: no servers can be used, exiting
+Network not ready,waiting 8 ...
+Watchdog:flag=1&1 count=59
+Network not ready,waiting 9 ...
+FAILED TO SYNC WITH ALL NTP SERVERS, Try again!
+Error resolving time.windows.com: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[250]: Can't find host time.windows.com: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[250]: no servers can be used, exiting
+Error resolving time.nrc.ca: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[251]: Can't find host time.nrc.ca: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[251]: no servers can be used, exiting
+Error resolving time.nist.gov: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[252]: Can't find host time.nist.gov: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[252]: no servers can be used, exiting
+Error resolving nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[253]: Can't find host nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:47:05 ntpdate[253]: no servers can be used, exiting
+Network not ready,waiting 10 ...
+FAILED TO SYNC WITH ALL NTP SERVERS, Try again!
+Error resolving time.windows.com: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[262]: Can't find host time.windows.com: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[262]: no servers can be used, exiting
+Error resolving time.nrc.ca: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[263]: Can't find host time.nrc.ca: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[263]: no servers can be used, exiting
+Error resolving time.nist.gov: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[264]: Can't find host time.nist.gov: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[264]: no servers can be used, exiting
+Error resolving nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[265]: Can't find host nist1.aol-ca.truetime.com: Name or service not known (-2)
+13 Jan 09:47:15 ntpdate[265]: no servers can be used, exiting
+get_img_frm_network(): download errorForce reset: system will Reset in 10s!
+
+get_img_frm_network() <<<
+Auto recovery: not image found
+Auto recovery: Step 4: done, reboot...
+The system is going down NOW!
+Sent SIGKILL to all processes
+Requesting system reboot
+Restarting system.
+Restarting XCode
+
+XCode SoC booting ===>>>OK!
+Parameters from bootfw: 00000000 (Invalid)
+
+
+U-Boot 2013.01-rc2-svn105296 (Jan 13 2015 - 09:27:05)
+
+CPU  : XCode 6 Rev 1
+Board: XCode6 SDK
+Baord: Memory Channel 0 presents.
+Memory Init Board: 0x1601
+Memory Init Ver: 10.63-0
+Memory Init Speed: 1600MHz
+Top of RAM usable for U-Boot at: 3fff0000
+Reserving 905k for U-Boot at: 3ff0d000
+DRAM:  1 GiB
+NAND:  No NAND device found!!!
+XC NAND init failed
+Total size: 0 MiB
+MMC:   XCODE MMC: Init SD core 1
+XCode SD/MMC: 0, XCode SD/MMC: 1
+SF: Detected N25Q64 with page size 256 Bytes, erase size 4 KiB, sector size 64 KiB, total 8 MiB
+Using default environment
+
+In:    serial
+Out:   serial
+Err:   serial
+Net:   1000M/100M/10M Ethernet is used.
+RGMII PHY is used.
+eth0
+Hit any key to stop autoboot:  2  0 
+XC6SDK # help
+?       - alias for 'help'
+base    - print or set address offset
+bdinfo  - print Board Info structure
+boot    - boot default, i.e., run 'bootcmd'
+boot_hdd- boot form hdd in clear/secure mode
+bootd   - boot default, i.e., run 'bootcmd'
+bootm   - boot application image from memory
+bootp   - boot image via network using BOOTP/TFTP protocol
+chpart  - change active partition
+cmp     - memory compare
+coninfo - print console devices and information
+cp      - memory copy
+crc32   - checksum calculation
+dcache  - enable or disable data cache
+dhcp    - boot image via network using DHCP/TFTP protocol
+echo    - echo args to console
+editenv - edit environment variable
+env     - environment handling commands
+eth_dump- 
+exit    - exit script
+ext2load- load binary file from a Ext2 filesystem
+ext2ls  - list files in a directory (default /)
+false   - do nothing, unsuccessfully
+fatinfo - print information about filesystem
+fatload - load binary file from a dos filesystem
+fatls   - list files in a directory (default /)
+fdt     - flattened device tree utility commands
+go      - start application at address 'addr'
+gpio    - input/set/clear/toggle gpio pins
+help    - print command description/usage
+icache  - enable or disable instruction cache
+iminfo  - print header information for application image
+imxtract- extract a part of a multi-image
+itest   - return true/false on integer compare
+ledmode - ledmode led_no(0--7) state(0->OFF,1->ON)
+
+loadb   - load binary file over serial line (kermit mode)
+loads   - load S-Record file over serial line
+loady   - load binary file over serial line (ymodem mode)
+loop    - infinite loop on address range
+md      - memory display
+md5sum  - compute MD5 message digest
+mdio    - MDIO utility commands
+mii     - MII utility commands
+mm      - memory modify (auto-incrementing address)
+mmc     - MMC sub system
+mmcinfo - display MMC info
+mtdparts- define flash/nand partitions
+mtest   - simple RAM read/write test
+mw      - memory write (fill)
+nand    - NAND sub-system
+nboot   - boot from NAND device
+nm      - memory modify (constant address)
+ping    - send ICMP ECHO_REQUEST to network host
+printenv- print environment variables
+reset   - Perform RESET of the CPU
+run     - run commands in an environment variable
+saveenv - save environment variables to persistent storage
+scsi    - SCSI sub-system
+scsiboot- boot from SCSI device
+setenv  - set environment variables
+sf      - SPI flash sub-system
+showvar - print local hushshell variables
+sleep   - delay execution for some time
+source  - run script from memory
+test    - minimal test like /bin/sh
+tftpboot- boot image via network using TFTP protocol
+true    - do nothing, successfully
+usb     - USB sub-system
+usbboot - boot from USB device
+version - print monitor, compiler and linker version
+XC6SDK # printenv
+Board_ID=1601
+baudrate=115200
+boot_hdd1=setenv bootargs root=/dev/sda1 Debug_Port=noisy;scsi reset;scsi read 20000000 1000 5000;cp.b 2000001a 10000000 a00000;bootm 10000000
+bootcmd=boot_hdd clear
+bootdelay=2
+bootf=dcache off;sf probe;sf read $loadaddr $flash_kernel_ofs $flash_kernel_sz;dcache on;bootm
+bootfile=uImage_arm_gz
+bootn=nboot 10000000 nand0,5;bootm
+boots=scsi scan;ext2load scsi 0 10000000 /boot/uImage_arm_gz;bootm
+button_seconds=0
+current_active=nand0,4
+eraseenv=dcache off; sf probe; sf erase 3fc0000 +40000; dcache on
+ethact=eth0
+ethaddr=00:0b:6b:eb:13:E3
+ethaddr1=00:88:43:84:47:81
+flash_boot_ofs=0x0
+flash_boot_sz=0x180000
+flash_kernel_ofs=0x1fc0000
+flash_kernel_sz=0x680000
+gmii=yes
+gmil=yes
+ipaddr=192.168.0.100
+loadaddr=0x10000000
+memsize=0x10000000
+memtest=dcache off; mtest; dcache on
+mtdids=nand0=nand
+mtdparts=mtdparts=nand:1m(fw1),2m(uboot0),2m(uboot1),1m(env),8m(kernel0),8m(kernel1),116m(rfs0),116m(rfs1)
+prog_boot=dcache off;sf probe;sf erase $flash_boot_ofs +$flash_boot_sz;sf write $loadaddr $flash_boot_ofs $flash_boot_sz;sf read $verifyaddr $flash_boot_ofs $flash_boot_sz;dcache on;cmp.b $loadaddr $verifyaddr $flash_boot_sz
+prog_kernel=dcache off;sf probe;sf erase $flash_kernel_ofs +$flash_kernel_sz;sf write $loadaddr $flash_kernel_ofs $flash_kernel_sz;sf read $verifyaddr $flash_kernel_ofs $flash_kernel_sz;dcache on;cmp.b $loadaddr $verifyaddr $flash_kernel_sz
+rgmii=yes
+sata_clkfreq=100
+sata_ssmode=1
+scsidevs=1
+serverip=192.168.0.1
+set_bootargs=setenv bootargs ethaddr=00:0b:6b:eb:13:E3 ethaddr1=00:88:43:84:47:81 root=/dev/mtdblock7 rw rootfstype=yaffs2
+verifyaddr=0x20000000
+watchdog=off
+
+Environment size: 1705/4092 bytes
+XC6SDK # sf
+sf - SPI flash sub-system
+
+Usage:
+sf probe [[bus:]cs] [hz] [mode]	- init flash device on given SPI bus
+				  and chip select
+sf read addr offset len 	- read `len' bytes starting at
+				  `offset' to memory at `addr'
+sf write addr offset len	- write `len' bytes from memory
+				  at `addr' to flash at `offset'
+sf erase offset [+]len		- erase `len' bytes from `offset'
+				  `+len' round up `len' to block size
+sf update addr offset len	- erase and write `len' bytes from memory
+				  at `addr' to flash at `offset'
+XC6SDK # 
