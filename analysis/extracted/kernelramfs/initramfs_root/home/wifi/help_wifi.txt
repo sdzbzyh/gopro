@@ -1,0 +1,65 @@
+#****************************************************************************
+
+#  Copyright(c) 2014 by Morega Systems Inc. ALL RIGHTS RESERVED.
+
+#  This Information is proprietary to Morega Systems Inc., Toronto, Ontario
+#  (Morega) and MAY NOT be copied by any method or incorporated into
+#  another program without the express written consent of Morega. This
+#  Information or any portion thereof remains the property of Morega. The
+#  Information contained herein is believed to be accurate and Morega
+#  assumes no responsibility or liability for its use in any way and conveys
+#  no license or title under any patent or copyright and makes no
+#  representation or warranty that this Information is free from patent or
+#  copyright infringement.
+
+#****************************************************************************
+
+usage: -h #help
+-m [on|off]  #turn on/off WIFI
+-s #get WIFI status
+-l #scan/list SSID
+--ssid "SSID" #specify WIFI SSID
+-c --key xxx #connect to a Visible WIFI with specified SSID
+-u --wep xxx --psk xxx --security <none> #connect to an Invisible/Specific WIFI with specified SSID
+--config "IP=<dhcp><x.x.x.x> mask=<x.x.x.x> gateway=<x.x.x.x> DNS1=<x.x.x.x> DNS2=<x.x.x.x>" #config IP to specified SSID
+--auto <on|off> #Enable/Disable auto connect to spedified SSID
+--verbose  #display Debug Info
+--deamon <on|off> #start a deamon to auto connect WIFI
+--eth0 "IP=<dhcp><x.x.x.x> mask=<x.x.x.x> gateway=<x.x.x.x> DNS1=<x.x.x.x> DNS2=<x.x.x.x>" #config eth0 IP 
+    default:IP=dhcp auto_connect=off
+examples:
+1, turn on|off WIFI
+   ./wifi_connect.sh -m on|off
+2, get current WIFI Status
+   ./wifi_connect.sh -s
+3, get wifi list
+   ./wifi_connect.sh -l
+4, connect to wifi with SSID and WPA/WPA2 keys #SSID="DR-B901" WPA_Key="DR-B901901"
+   ./wifi_connect.sh -c --ssid "DR-B901" --key "DR-B901901" 
+5, connect to a remembed SSID WIFI,use pre-set IP rules, or DHCP as default
+   ./wifi_connect.sh -c --ssid "DR-B901"
+6, connect to a opened SSID WIFI
+   ./wifi_connect.sh -c --ssid "MSI-Guest"
+7, connect to an Invisible WIFI or with specific WEP/WPA keys
+   ./wifi_connect.sh -u --ssid "Invisible" --wep "12345" 
+   ./wifi_connect.sh -u --ssid "DR-B901" --psk "DR-B901901" 
+8, specify WIFI connection with DHCP or Static IP
+   ./wifi_connect.sh --ssid "DR-B901" --config "IP=192.168.1.100 mask=255.255.255.0 gateway=192.168.1.1 DNS1=223.225.226.226 DNS2=4.5.6.7"
+   ./wifi_connect.sh --ssid "DR-B901" --config "IP=dhcp"
+9, Enable/Disable auto connect to spedified SSID 
+   ./wifi_connect.sh --ssid "DR-B901" --auto on|off
+10, combined setting
+    ./wifi_connect.sh -c --ssid "MSI-Guest" --config "IP=dhcp" #connect to a opened WIFI
+    ./wifi_connect.sh -c --ssid "MSI-Guest" --config "IP=192.168.200.200 mask=255.255.255.0 gateway=192.168.1.1" --auto on
+    ./wifi_connect.sh -c --ssid "DR-B901" --key "DR-B901901" --config "IP=192.168.5.100"
+11, start/stop wifi deamon to auto config WIFI
+    ./wifi_connect.sh --deamon on|off
+12, turn on wifi then connect previous WIFI setting
+    ./wifi_connect.sh -m on 
+    ./wifi_connect.sh -c #reconnect current WIFI
+13, config eth0 ip
+    ./wifi_connect.sh --eth0 "ip=dhcp"  #config eth0 to DHCP
+    ./wifi_connect.sh --eth0 "IP=192.168.1.100 mask=255.255.255.0 gateway=192.168.1.1 DNS1=10.0.1.5 DNS2=10.0.1.9"  #config to static IP
+14, echo "auto" > /system/configs/network_connection.config  #auto: auto switch between eth0 and wifi, eth0 has the higher priority
+    echo "eth0" > /system/configs/network_connection.config  #eth0 only,disable wifi
+    echo "wifi" > /system/configs/network_connection.config #wifi only,disable eth0

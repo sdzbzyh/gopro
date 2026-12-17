@@ -1,0 +1,436 @@
+    <!-- admin-tab-content -->
+
+    <div class="row">
+        <div class="col-xs-12 col-md-12 vmar6">
+            <form class="form-horizontal" role="form" ng-submit="setDeviceName()">
+                <div class="form-group">
+                    <div class="col-xs-8 col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-addon">Device Name</span>
+                            <input type="text" class="form-control" ng-model="deviceName" placeholder="Enter new device name" style="width: 80%" required>
+                        </div>
+                    </div>
+                    <div class="col-xs-4 col-md-6">
+                        <button type="submit" class="btn btn-default btn-sm" ng-disabled="isSettingDongle" >Apply</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Network configuration</div>
+        <div class="col-xs-4 col-md-6">
+            <form class="form-horizontal" role="form" ng-submit="configNetwork()">
+                <div class="form-group">
+                    <div class="col-xs-5 col-sm-4 vmar6">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" ng-model="networkConfig.isStatic" ng-check="networkConfig.isStatic" ng-disabled="isSettingDongle" /> Static
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-default btn-sm" ng-class="{rightWithMargin: networkConfig.isStatic}" ng-disabled="isSettingDongle">Apply</button>
+                </div>
+                <hr ng-show="networkConfig.isStatic" />
+                <div class="form-group" ng-show="networkConfig.isStatic">
+                    <label for="inputIP" class="col-sm-4 control-label">IP Address</label>
+                    <div class="col-sm-8">
+                        <input type="text" class="form-control" id="inputIP" placeholder="Enter IP Address" ng-model="networkConfig.IP" ng-required="networkConfig.isStatic" ng-pattern="/^([0-2]?[0-9]?[0-9]\.){3}[0-2]?[0-9]?[0-9]$/">
+                    </div>
+                </div>
+                <div class="form-group" ng-show="networkConfig.isStatic">
+                    <label for="inputNetMask" class="col-sm-4 control-label">Net Mask</label>
+                    <div class="col-sm-8">
+                        <input type="text" class="form-control" id="inputNetMask" placeholder="Enter Net Mask" ng-model="networkConfig.netMask" ng-init="255.255.255.0" ng-required="networkConfig.isStatic">
+                    </div>
+                </div>
+                <div class="form-group" ng-show="networkConfig.isStatic">
+                    <label for="inputGateway" class="col-sm-4 control-label">Gateway</label>
+                    <div class="col-sm-8">
+                        <input type="text" class="form-control" id="inputGateway" placeholder="Enter Gateway" ng-model="networkConfig.gateway" ng-required="networkConfig.isStatic">
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <hr />
+
+    <!-- not to show this one, it is always "on"
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Wireless radio</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm" ng-class="wirelessRadioOn ? 'btn-primary':''" ng-click="setWirelessRadio(true)" ng-disabled="isSettingDongle">On</button>
+                <button type="button" class="btn btn-default btn-sm" ng-class="wirelessRadioOn ? '':'btn-primary'" ng-click="setWirelessRadio(false)" ng-disabled="isSettingDongle">Off</button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    -->
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Connecting to wireless network</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" ng-disabled="isSettingDongle">
+                    Connect to <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li ng-repeat="wireless in wirelessInfo.ssids_in_range" ng-click="connectToWireless(wireless)"><a href="#">{{wireless.ssid | trimQuotes}}</a></li>
+                </ul>
+                <button type="button" class="btn btn-default btn-sm gap8" ng-click="connectToWirelessManually()" ng-disabled="isSettingDongle">Connect Manually ...</button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Delete a SSID from the cache</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" ng-disabled="isSettingDongle">
+                    Delete <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li ng-repeat="wireless in wirelessInfo.cached_ssids" ng-click="deleteWirelessInCache(wireless.ssid)"><a href="#">{{wireless.ssid}}</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Clear All SSIDs in cache</div>
+        <div class="col-xs-4 col-md-6">
+            <button type="button" class="btn btn-default btn-sm" ng-click="clearAllWirelessInCache()" ng-disabled="isSettingDongle">Clear</button>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">DLNA Features</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm" ng-class="isDlnaFeaturesOn ? 'btn-primary':''" ng-click="setDlnaFeatures(true)" ng-disabled="isSettingDongle">On</button>
+                <button type="button" class="btn btn-default btn-sm" ng-class="isDlnaFeaturesOn ? '':'btn-primary'" ng-click="setDlnaFeatures(false)" ng-disabled="isSettingDongle">Off</button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">File Share</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm" ng-class="isFileShareOn ? 'btn-primary':''" ng-click="setFileShare(true)" ng-disabled="isSettingDongle">On</button>
+                <button type="button" class="btn btn-default btn-sm" ng-class="isFileShareOn ? '':'btn-primary'" ng-click="setFileShare(false)" ng-disabled="isSettingDongle">Off</button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Upload originals from camera after transfer</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm" ng-class="isUploadOriginalOn ? 'btn-primary':''" ng-click="setUploadOriginal(true)" ng-disabled="isSettingDongle">On</button>
+                <button type="button" class="btn btn-default btn-sm" ng-class="isUploadOriginalOn ? '':'btn-primary'" ng-click="setUploadOriginal(false)" ng-disabled="isSettingDongle">Off</button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Delete originals from camera after transfer</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm" ng-class="isDeleteOriginalOn ? 'btn-primary':''" ng-click="setDeleteOriginal(true)" ng-disabled="isSettingDongle">On</button>
+                <button type="button" class="btn btn-default btn-sm" ng-class="isDeleteOriginalOn ? '':'btn-primary'" ng-click="setDeleteOriginal(false)" ng-disabled="isSettingDongle">Off</button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Enable automatic firmware update from network server</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm" ng-class="isAutoNsUpdateOn ? 'btn-primary':''" ng-click="setAutoNsUpdate(true)" ng-disabled="isSettingDongle">On</button>
+                <button type="button" class="btn btn-default btn-sm" ng-class="isAutoNsUpdateOn ? '':'btn-primary'" ng-click="setAutoNsUpdate(false)" ng-disabled="isSettingDongle">Off</button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Format Disk</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" ng-disabled="isSettingDongle">
+                    Format <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li ng-repeat="disk in externalDiskInfo" ng-click="formatDisk(disk.uuid)"><a href="#">{{disk.device_path}} - {{disk.uuid}}</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Unmount External Disk</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" ng-disabled="isSettingDongle">
+                    Unmount <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li ng-repeat="disk in externalDiskInfo | filter:{connection_type:'removable'}" ng-click="unmountDisk(disk.uuid)"><a href="#">{{disk.device_path}} - {{disk.uuid}}</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">External Disk of Unknown Storage Type</div>
+        <div class="col-xs-4 col-md-6">
+            <ul class="list-group">
+                <li ng-repeat="disk in externalDiskInfo | filter:{storage_type:'unknown'}" class="list-group-item">
+                    {{disk.device_path}} - {{disk.uuid}}
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-default btn-xs" ng-disabled="isSettingDongle" ng-click="setDiskStorageType(disk.uuid, 'sync')">SYNC</button>
+                        <button type="button" class="btn btn-default btn-xs" ng-disabled="isSettingDongle" ng-click="setDiskStorageType(disk.uuid, 'expansion')">EXPANSION</button>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Reset to default</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" ng-disabled="isSettingDongle">
+                    Apply <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li ng-click="resetToDefault(1)"><a href="#">Reboot</a></li>
+                    <li ng-click="resetToDefault(2)"><a href="#">Reset network settings to default</a></li>
+                    <li ng-click="resetToDefault(3)"><a href="#">Remove all user settings</a></li>
+                    <li ng-click="resetToDefault(4)"><a href="#">Remove all user settings and delete all content</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+	<!-- Currently disable this feature from View because no server available
+	<div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Send Log</div>
+        <div class="col-xs-4 col-md-6">
+            <button type="button" class="btn btn-default btn-sm" ng-click="sendLog()" ng-disabled="isSettingDongle">Send</button>
+        </div>
+    </div>
+
+    <hr />
+	-->
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Retrieve Log</div>
+        <div class="col-xs-4 col-md-6">
+            <button type="button" class="btn btn-default btn-sm" ng-click="getLog()" ng-disabled="isSettingDongle">Download</button>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-12 col-md-12 vmar6">
+            <form class="form-horizontal" role="form" ng-submit="setJakartaUrl()">
+                <div class="form-group">
+                    <div class="col-xs-8 col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-addon">Jakarta URL</span>
+                            <input type="text" class="form-control" ng-model="jakartaUrl" placeholder="Enter Jakarta URL" required>
+                        </div>
+                    </div>
+                    <div class="col-xs-4 col-md-6">
+                         <button type="submit" class="btn btn-default btn-sm" ng-disabled="isSettingDongle">Apply</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Jakarta Security</div>
+        <div class="col-xs-4 col-md-6">
+            <form class="form-horizontal" role="form" ng-submit="setJakartaSecurity()">
+                <div class="form-group">
+                    <label class="col-sm-4 control-label">Authentication Method</label>
+                    <div class="col-sm-6">{{authenticationInfo.method}}</div>
+                </div>
+                <div class="form-group">
+                    <label for="inputUsername" class="col-sm-4 control-label">Username</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputUsername" placeholder="Enter Username" ng-model="authenticationInfo.username" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputPassword" class="col-sm-4 control-label">Password</label>
+                    <div class="col-sm-6">
+                        <input type="password" class="form-control" id="inputPassword" placeholder="Enter Password" ng-model="jakartaConfig.password" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputClientID" class="col-sm-4 control-label">Client ID</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputClientID" placeholder="Enter Client ID" ng-model="jakartaConfig.client_id" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputClientSecret" class="col-sm-4 control-label">Client Secret</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputClientSecret" placeholder="Enter Client Secret" ng-model="jakartaConfig.client_secret" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputUserAgent" class="col-sm-4 control-label">User Agent</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputUserAgent" placeholder="Enter User Agent" ng-model="jakartaConfig.user_agent" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputServerScope" class="col-sm-4 control-label">Server Scope</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputServerScope" placeholder="Enter Server Scope" ng-model="jakartaConfig.server_scope" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-4 col-sm-6">
+                        <button type="submit" class="btn btn-default btn-sm" ng-disabled="isSettingDongle">Apply</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Transcoding Parameters</div>
+        <div class="col-xs-4 col-md-6">
+            <form class="form-horizontal" role="form" ng-submit="setTranscodingParameters()">
+                <div class="form-group">
+                    <label for="inputResolutionX" class="col-sm-4 control-label">Horizontal resolution</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputResolutionX" placeholder="Enter Horizontal resolution" ng-model="transcodingConfig.resolution_x" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputResolutionY" class="col-sm-4 control-label">Vertical resolution</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputResolutionY" placeholder="Enter Vertical resolution" ng-model="transcodingConfig.resolution_y" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputBitrate" class="col-sm-4 control-label">Bitrate (bps)</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputBitrate" placeholder="Enter Bitrate in bps" ng-model="transcodingConfig.bitrate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputFramerate" class="col-sm-4 control-label">Framerate</label>
+                    <div class="col-sm-6">
+                        <input type="text" class="form-control" id="inputFramerate" placeholder="Enter Framerate" ng-model="transcodingConfig.framerate" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-4 col-sm-6">
+                        <button type="submit" class="btn btn-default btn-sm" ng-disabled="isSettingDongle">Apply</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-8 col-md-6 vmar6">Streaming Resolution</div>
+        <div class="col-xs-4 col-md-6">
+            <div class="btn-group">
+                <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" ng-disabled="isSettingDongle">
+                    Set Resolution To <span class="caret"></span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li ng-repeat="resolution in streamingParameters.available_resolutions" ng-click="setStreamingParameters(resolution)"><a href="#">{{resolution}}</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row" ng-show="canUpgradeFirmware">
+        <div class="col-xs-12 col-md-12">
+            <form class="form" role="form" ng-submit="upgradeFirmwareByFile()">
+                <div class="col-xs-8 col-md-6" style="padding-left:0">
+                    <div class="input-group" style="display:inline-table; width:99%;">
+	                    <span class="input-group-btn">
+		                    <span class="btn btn-default btn-file"><span class="glyphicon glyphicon-folder-open"></span>
+			                    <input id="firmwareFile" type="file" ng-file-select="onSelectedFirmwareFile($files)">
+		                    </span>
+	                    </span>
+	                    <input type="text" id="firmwareFileText" class="form-control"  placeholder="Firmware file path" value="{{firmwareFilePath}}" required>
+                    </div>
+                </div>
+                <div class="col-xs-4 col-md-6">
+                    <button type="submit" class="btn btn-default btn-sm" ng-disabled="isSettingDongle">Firmware Upgrade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row" ng-show="canUpgradeFirmware && upgradePercentage > 0">
+        <div class="col-xs-8 col-md-6">
+            <div class="progress">
+                <div class="progress-bar progress-bar-danger" role="progressbar" aria-valuenow="{{upgradePercentage}}" aria-valuemin="0" aria-valuemax="100" style="width:{{upgradePercentage}}%;"></div>
+            </div>        
+        </div>
+        <div class="col-xs-4 col-md-6">
+            <span>{{upgradePercentage}}%</span>
+        </div>
+    </div>
+
+    <hr ng-show="canUpgradeFirmware" />
+
+    <!-- iframe for downloading binary files -->
+    <iframe ng-show="false" width="1%" height="1%" ng-src="{{downloadingUrl}}"/>
+
+
+
+

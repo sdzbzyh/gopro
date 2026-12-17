@@ -1,0 +1,112 @@
+#!/bin/sh
+# ViXS Systems Inc. Prioprietary and Confidential
+#
+# VIXS xcode6 driver install script
+# Install driver and estabish the device file nodes that we will be using
+#
+ 
+module="xcdrv"
+name="xcode"
+device="xcodedrv"
+dir="/dev/vixs"
+group="wheel"
+mode="666"
+
+#
+# Kernel 2.6 and up use module extension name .ko
+#
+module_name=$module.ko
+
+if [ -f $module_name ]
+then
+	echo Found module file $module_name
+else
+	echo Can not find module file $module_name
+	exit 1
+fi
+
+#
+# step 1: remove driver from kernel if existing
+#
+/sbin/rmmod $module 2>/dev/null 
+
+#
+# step 2: load driver module into kernel
+#
+# invoke insmod with all the arguments
+/sbin/insmod $module_name $* 2>/dev/null >/dev/null 
+errnum=$?
+if [ $errnum -eq 0 ]
+then
+	echo Loaded xcode6 driver module $module
+else
+	# try to force load driver
+	/sbin/insmod -f $module_name $* 2>/dev/null >/dev/null 
+	errnum=$?
+	if [ $errnum -eq 0 ]
+	then
+		echo Loaded xcode6 driver module $module
+	else
+		echo Loaded xcode6 driver module $module
+		echo Failed to load module $module_name into kernel
+		echo Error number = $errnum
+		echo Maybe incorrect module file or kernel version
+		exit 2
+	fi
+fi
+
+#
+# step 3: create device node
+#
+# create dir if necessary
+if [ -d $dir ]
+then 
+	echo "Found directory $dir"
+else
+	#install -d $dir
+	mkdir -p /dev/vixs
+	echo "Created directory $dir" 
+fi
+
+# remove stale nodes.
+# rm -f $dir/${device} $dir/${device}2 $dir/${device}3 $dir/${device}4
+
+xcode=`grep -e $name /proc/devices`
+
+# create node with correct device major number if needed
+if [ -n "$xcode" ]
+then
+	if [ -e $dir/${device} ]
+	then 
+		echo "Found device node $dir/${device}"
+	else
+   	 	major=`echo $xcode | cut -b-3 2>/dev/null`
+    	errnum=$?
+    	if [ $errnum -ne 0 ]
+    	then
+       		major=120
+    	fi
+
+		mknod $dir/${device}  c $major 0
+		mknod $dir/${device}2 c $major 1
+		mknod $dir/${device}3 c $major 2
+		mknod $dir/${device}4 c $major 3
+		echo Created device node $dir/$device
+
+		# give the appropriate group/permissions
+		#chgrp $group $dir/${device} $dir/${device}2 $dir/${device}3 $dir/${device}4
+		chmod $mode $dir/${device} $dir/${device}2 $dir/${device}3 $dir/${device}4
+		
+		# force to write/flush to disk
+		sync
+	fi
+	echo Done! Enjoy!
+else
+	echo No xcode6 hardware found
+	echo Failed to create device node
+	exit 3
+fi
+
+#
+# end of script rc.xcode6
+#

@@ -1,0 +1,26 @@
+
+<!-- After Action dialogbox template -->
+
+<div id="afterActionDlg" us-spinner spinner-key="after-action-spin">
+    <div class="row" ng-show="!isLoaded">
+        <div class="col-md-12">
+            <br />
+            <p>{{warningInfo}}</p>
+        </div>
+    </div>
+
+    <div class="row" ng-show="isLoaded">
+        <div class="col-md-12">
+            <br />
+            <p>Internal error occurred.</p>
+            <p>Please restart Supertubes board and reload the page after 2 minutes</p>
+        </div>
+    </div>
+
+    <div class="row" ng-show="isLoaded">
+        <div class="col-md-12" style="text-align: right;">
+            <button type="button" class="btn btm-sm btn-default" ng-click="closeThisDialog()">Close</button>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,33 @@
+    <!-- support-tab-content -->
+
+    <div class="row">
+        <div class="col-xs-8 col-md-8">
+            <address>
+                <strong>Morega Systems Inc.</strong><br/>
+                1210 Sheppard Ave. East, Suite 102<br/>
+                Toronto, ON<br/>
+                M2K-1E3 CANADA<br/>
+                <abbr title="Phone">Phone:</abbr> (416) 494-8765
+            </address>                
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-xs-2 col-md-1">
+            <label><strong>Logs:</strong></label>
+        </div>
+        <div class="col-xs-2 col-md-1">
+            <div class="checkbox">
+                <label>
+                    <input type="checkbox" ng-model="showLog" ng-init="showLog == true" /> Show
+                </label>
+            </div>            
+        </div>
+    </div>
+    <div class="row" ng-show="showLog">
+        <div class="col-md-12">
+			<textarea readonly="true" rows="32">{{log}}</textarea>
+        </div>
+    </div>

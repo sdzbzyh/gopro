@@ -1,0 +1,69 @@
+
+
+    <div class="row">
+        <div class="col-xs-8 col-md-8 vmar6">
+            <h3>Content Management</h3>
+        </div>
+        <div class="col-xs-4 col-md-4 rightDivWithPadding">
+            <button type="button" class="btn btn-link refreshIcon" ng-click="getContents()" ng-disabled="isSettingDongle || isChromecasting" data-toggle="tooltip" data-placement="right" title="Refresh">
+                <span class="glyphicon glyphicon-refresh" style="font-size:22px;"></span>
+            </button>                
+        </div>
+    </div>
+
+    <hr />
+
+    <div ng-repeat="content in contents.content_items | limitContent : contentStartIndex : contentWindowSize">
+        <div class="row">
+            <div class="col-xs-3 col-md-3">
+                <img class="img-thumbnail" width="160" height="90" ng-src="{{content.imgUrl}}">
+            </div>
+            <div class="col-xs-5 col-md-5 vmar6">
+                <span>{{content.filename}}</span>
+                <div class="row" ng-if="isChromeDesktop" ng-show="content.isChromecasting">
+                    <div class="col-xs-12 col-md-12" ng-controller="ChromecastController" ng-init="ownedContent = content">
+                        <div class="castDeviceDiv">
+                            <img src="images/AirPlay.png" width="24" height="24" />
+                            <span>{{castDeviceInfo}}</span>
+                        </div>                        
+                        <div class="castPlayerDiv">
+                            <button type="button" class="btn btn-link castPlayerBtn" ng-click="castContent()" ng-disabled="!csatDeviceReady || isCasting" data-toggle="tooltip" data-placement="right" title="Play">
+                                <span class="glyphicon glyphicon-play" style="font-size:22px;"></span>
+                            </button>                
+                            <button type="button" class="btn btn-link castPlayerBtn" ng-click="stopChromecasting()" data-toggle="tooltip" data-placement="right" title="Stop and Close">
+                                <span class="glyphicon glyphicon-stop" style="font-size:20px;"></span>
+                            </button>                
+                            <span class="castPlayerSpan">{{castStatusInfo}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-4 col-md-4 rightDivWithPadding">
+                <button type="button" class="btn btn-link refreshIcon" ng-click="promptDeletingContentItem(content.gumi)" ng-disabled="isSettingDongle || content.isChromecasting" data-toggle="tooltip" data-placement="right" title="Delete">
+                    <span class="glyphicon glyphicon-remove" style="font-size:20px;"></span>
+                </button>                
+                <button type="button" ng-if="isChromeDesktop" ng-show="content.type === 'mp4'" class="btn btn-link refreshIcon" ng-click="startChromecasting(content)" ng-disabled="isSettingDongle || content.isChromecasting" data-toggle="tooltip" data-placement="right" title="Play on Chromecast">
+                    <img src="images/cast-logo.png" />
+                </button>
+                <button type="button" ng-if="isSafariDesktop" ng-show="content.type === 'mp4'" class="btn btn-link refreshIcon" ng-click="castContentInSafari(content)" ng-disabled="isSettingDongle || content.isSafaricasting" data-toggle="tooltip" data-placement="right" title="Play on Safari">
+                    <img src="images/cast-logo.png" />
+                </button>                 
+            </div>
+        </div>
+        <hr />
+    </div>
+
+    <div class="row">
+        <div class="col-xs-1 col-md-1">
+            <button type="button" class="btn btn-link refreshIcon" title="Previous" ng-click="previousContent()">
+                <span class="glyphicon glyphicon-chevron-left" style="font-size:20px;"></span>
+            </button>                
+        </div>
+        <div class="col-xs-10 col-md-10">
+        </div>
+        <div class="col-xs-1 col-md-1">
+            <button type="button" class="btn btn-link refreshIcon" title="Next" ng-click="nextContent()">
+                <span class="glyphicon glyphicon-chevron-right" style="font-size:20px;"></span>
+            </button>                
+        </div>
+    </div>

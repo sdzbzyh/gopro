@@ -1,0 +1,25 @@
+setenv ipaddr 192.168.2.100
+tftp $loaddaddr 192.168.2.1:uboot.bin
+sf erase 0x80000 0x100000
+sf write $loadaddr 0x80000 0x80000
+sf write $loadaddr 0x100000 0x80000
+sf read $verifyaddr 0x80000 0x80000
+mp.b $loadaddr $verifyaddr 0x80000
+sf read $verifyaddr 0x100000 0x80000
+cmp.b $loadaddr $verifyaddr 0x80000
+tftpboot $loadaddr 192.168.2.1:uenv.bin
+sf erase 0x7ff000 0x1000
+sf write $loadaddr 0x7ff000 0x1000
+sf read $verifyaddr 0x7ff000 0x1000
+cmp.b $loadaddr $verifyaddr 0x1000
+tftpboot $loadaddr 192.168.2.1:kernelramfs.gz.uimage
+sf erase 0x180000 0x620000
+sf write $loadaddr 0x180000 0x620000
+sf read $verifyaddr 0x180000 0x620000
+cmp.b $loadaddr $verifyaddr 0x620000
+run boot_tiny_linux.
+opkg  update       
+opkg list aria*   
+opkg install aria2  
+http://aria2c.com/,
+http://token:Passw0rd@192.168.1.24:6800/jsonrpc

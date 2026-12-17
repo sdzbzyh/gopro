@@ -1,0 +1,30 @@
+# start at sdb to ignore the system hard drive
+KERNEL=="sd[b-z]*|mmcblk[0-9]*", GOTO="my_media_automount_start"
+GOTO="my_media_automount_end"
+LABEL="my_media_automount_start"
+ENV{ID_FS_TYPE}=="", GOTO="my_media_automount_end"
+ENV{ID_FS_USAGE}!="filesystem", GOTO="my_media_automount_end"
+ACTION=="add", PROGRAM!="/sbin/blkid %N", GOTO="my_media_automount_end"
+# import some useful filesystem info as variables
+IMPORT{program}="/sbin/blkid -o udev -p %N"
+ 
+# get the label if present, otherwise assign one based on device/partition
+ENV{ID_FS_LABEL}!="", ENV{dir_name}="%k-%E{ID_FS_LABEL}"
+ENV{ID_FS_LABEL}=="", ENV{dir_name}="%k-%E{ID_FS_TYPE}"
+ 
+# create the dir in /media and symlink it to /mnt
+ACTION=="add", RUN+="/bin/mkdir -p '/media/%E{dir_name}'"
+ 
+# global mount options
+ACTION=="add", ENV{mount_options}="nosuid,nodev"
+ 
+# automount ntfs filesystems using ntfs-3g driver
+ACTION=="add", ENV{ID_FS_TYPE}!="", RUN+="/mnt/list.sh add %E{ID_FS_TYPE} /dev/%k '/media/%E{dir_name}'"
+ACTION=="add", ENV{ID_FS_TYPE}!="", RUN+="/mnt/list.sh notify add /dev/%k '/media/%E{dir_name}' %E{ID_BUS} %E{ID_SERIAL} %E{ID_SERIAL_SHORT}"
+ 
+# clean up after device removal
+ACTION=="remove", ENV{dir_name}!="", RUN+="/mnt/list.sh remove '/media/%E{dir_name}'"
+ACTION=="remove", ENV{dir_name}!="", RUN+="/mnt/list.sh notify remove /dev/%k '/media/%E{dir_name}' %E{ID_BUS} %E{ID_SERIAL} %E{ID_SERIAL_SHORT}"
+ 
+# exit
+LABEL="my_media_automount_end"

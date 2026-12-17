@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:ng="http://angularjs.org" lang="en" id="ng-app" ng-app="GoPro">
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta charset="utf-8" />
+	<title>GoPro</title>
+	<link rel="stylesheet" type="text/css" href="css/bootstrap.min.css" />		
+	<link rel="stylesheet" type="text/css" href="css/bootstrap-theme.min.css" />		
+	<link rel="stylesheet" type="text/css" href="css/ngDialog.css" />	
+	<link rel="stylesheet" type="text/css" href="css/ngDialog-theme-default.css" />	
+	<link rel="stylesheet" type="text/css" href="css/ngDialog-theme-plain.css" />	
+	<link rel="stylesheet" type="text/css" href="css/main.css" />	
+	<script charset="UTF-8" src="lib/jquery-1.11.1.min.js"></script>
+</head>
+
+<body>
+    <div id="root" class="container" ng-controller="RootController">
+
+        <!-- Title bar, showing logo and menu to switch tabs -->
+        <div id="titleBar" class="row titleBarRow">
+		    <div class="col-xs-12 col-md-4 titleBarCol1">			    <h1>GoPro</h1>		    </div>            <div class="col-xs-12 col-md-8 titleBarCol2">
+			    <ul class="nav nav-pills">				    <li class="active"><a href="#status" data-toggle="tab">Status</a></li>				    <li><a href="#admin" data-toggle="tab">Administration</a></li>				    <li><a href="#contents" data-toggle="tab" ng-click="onTabChanged('contents')">Contents</a></li>				    <li><a href="#support" data-toggle="tab">Support</a></li>			    </ul>            </div>        </div>  <!-- end of titleBar -->
+
+        <!-- Tabs -->
+        <div id="dongleContents" class="tab-content" ng-controller="DongleController">
+	        <div id="status" class="tab-pane active">
+                <button type="button" class="btn btn-link refreshIcon" ng-click="getAllInfos()" ng-disabled="isGettingInfo" data-toggle="tooltip" data-placement="right" title="Refresh">
+                    <span class="glyphicon glyphicon-refresh" style="font-size:22px;"></span>
+                </button>                
+                <status-tab-content us-spinner spinner-key="status-spin" />
+	        </div>
+
+	        <div id="admin" class="tab-pane">
+                <admin-tab-content us-spinner spinner-key="admin-spin" />
+	        </div>
+
+	        <div id="contents" class="tab-pane">
+                <contents-tab-content us-spinner spinner-key="contents-spin" />
+	        </div>
+
+	        <div id="support" class="tab-pane">
+                <support-tab-content />
+	        </div> 
+        </div>  <!-- end of dongleContents -->
+
+    </div>  <!-- end of root -->
+
+    <popup-holder></popup-holder>
+
+    <!-- dialogbox templates-->
+    <connect-wireless-dlg-content></connect-wireless-dlg-content>
+    <prompt-action-dlg-content></prompt-action-dlg-content>
+		
+    <!-- -------------------------------------------------------------------------- -->
+	<!-- scripts, place them at the bottom of body to improve loading speed -->
+	<script charset="UTF-8" src="lib/bootstrap.min.js"></script>
+	<script charset="UTF-8" src="lib/underscore-min.js"></script>
+	<script charset="UTF-8" src="lib/angular-file-upload-shim.js"></script>
+	<script charset="UTF-8" src="lib/angular.min.js"></script>
+	<script charset="UTF-8" src="lib/ng-device-detector.js"></script>
+	<script charset="UTF-8" src="lib/angular-file-upload.js"></script> 
+	<script charset="UTF-8" src="lib/angular-route.min.js"></script>
+	<script charset="UTF-8" src="lib/angular-resource.min.js"></script>
+	<script charset="UTF-8" src="lib/ngDialog.js"></script>
+	<script charset="UTF-8" src="lib/spin.min.js"></script>
+	<script charset="UTF-8" src="lib/angular-spinner.min.js"></script>
+	<script charset="UTF-8" src="js/filters.js"></script>
+	<script charset="UTF-8" src="js/directives.js"></script>
+	<script charset="UTF-8" src="js/dongle-service.js"></script>
+	<script charset="UTF-8" src="js/dongle-controller.js"></script>
+	<script charset="UTF-8" src="js/chromecast-service.js"></script>
+	<script charset="UTF-8" src="js/chromecast-controller.js"></script>
+	<script charset="UTF-8" src="js/app-module.js"></script>
+	<script charset="UTF-8" src="js/app-manager.js"></script>
+</body>
+</html>	

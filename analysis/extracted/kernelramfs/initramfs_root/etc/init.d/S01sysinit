@@ -1,0 +1,95 @@
+#!/bin/sh
+#****************************************************************************
+
+#  Copyright(c) 2014 by Morega Systems Inc. ALL RIGHTS RESERVED.
+
+#  This Information is proprietary to Morega Systems Inc., Toronto, Ontario
+#  (Morega) and MAY NOT be copied by any method or incorporated into
+#  another program without the express written consent of Morega. This
+#  Information or any portion thereof remains the property of Morega. The
+#  Information contained herein is believed to be accurate and Morega
+#  assumes no responsibility or liability for its use in any way and conveys
+#  no license or title under any patent or copyright and makes no
+#  representation or warranty that this Information is free from patent or
+#  copyright infringement.
+
+#****************************************************************************
+
+AES_SYSTEM_IMG=/mnt/extmnt/.system.img
+SYSTEM_LOOP_DEV=/dev/loop4
+ENCRYPTED_FS=no
+
+mount_aes_system()
+{
+if [ "${ENCRYPTED_FS}" = "yes" ]; then
+    [ -d /ext_config ] || mkdir /ext_config
+    [ -b ${SYSTEM_LOOP_DEV} ] || mknod ${SYSTEM_LOOP_DEV} b 7 4
+    cat /etc/system_key.bin | losetup -p 0 -e aes ${SYSTEM_LOOP_DEV} ${AES_SYSTEM_IMG} || { losetup -d ${SYSTEM_LOOP_DEV}; return 1; }
+    e2fsck -y ${SYSTEM_LOOP_DEV}
+    mount -t ext4 ${SYSTEM_LOOP_DEV} /ext_config || { umount ${SYSTEM_LOOP_DEV}; return 1; }
+else
+    [ -d /mnt/extmnt/system ] && ln -s /mnt/extmnt/system /ext_config
+fi
+    return 0
+}
+
+get_ext_paras()
+{
+    local mount_result=1
+    local apps_mt=/mnt/extmnt
+    mkdir -p /system/configs
+    cp -af /usr/default_configs/wpa_supplicant /system/configs/.
+    cp -f /usr/default_configs/network/interfaces /etc/network/interfaces
+    touch /etc/resolv.conf
+}
+
+init_system()
+{
+    echo "S01: system init enter.................................................."
+    trap "" SIGHUP
+    mount | grep '/proc' || mount -o rw,nodev,nosuid,noexec -t proc proc /proc
+    chmod 700 /proc
+    mount -o rw,nosuid,noexec -t devpts devpts /dev/pts
+    mount | grep '/sys' || mount -o rw,nodev,nosuid,noexec -t sysfs sys /sys
+    chmod 700 /sys
+    mount -o mode=0777 -t tmpfs tmpfs /dev/shm
+
+    [ -b /dev/sda ]  || mknod /dev/sda  b 8 0
+    [ -b /dev/sda1 ] || mknod /dev/sda1 b 8 1
+    [ -b /dev/sda2 ] || mknod /dev/sda2 b 8 2      
+    [ -b /dev/sda3 ] || mknod /dev/sda3 b 8 3
+
+    echo "init system time"
+    if [ -f /home/defaultdate.txt ]; then
+	date -u $(cat /home/defaultdate.txt)
+    else
+        date -u 010101012013
+    fi
+
+    MAC_ADDR=$(ifconfig -a|grep eth0) 
+    MAC_ADDR=$(echo $MAC_ADDR|sed s/://g|sed s/\ //g)
+    LEN=${#MAC_ADDR}
+    LEN1=$(( $LEN - 5 ))
+    MAC_ADDR=$(echo $MAC_ADDR|cut -b$LEN1-$LEN) 
+    export HOSTNAME="Supertube${MAC_ADDR}"
+
+    hostname $HOSTNAME
+    get_ext_paras
+}
+
+case "$1" in
+  start)
+        init_system
+	;;
+  stop)
+	echo -n "Stopping System: "
+	echo "OK"
+	;;
+  restart|reload)
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?

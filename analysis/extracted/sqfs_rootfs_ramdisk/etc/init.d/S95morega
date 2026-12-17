@@ -1,0 +1,189 @@
+#!/bin/sh
+#****************************************************************************
+
+#  Copyright(c) 2014 by Morega Systems Inc. ALL RIGHTS RESERVED.
+
+#  This Information is proprietary to Morega Systems Inc., Toronto, Ontario
+#  (Morega) and MAY NOT be copied by any method or incorporated into
+#  another program without the express written consent of Morega. This
+#  Information or any portion thereof remains the property of Morega. The
+#  Information contained herein is believed to be accurate and Morega
+#  assumes no responsibility or liability for its use in any way and conveys
+#  no license or title under any patent or copyright and makes no
+#  representation or warranty that this Information is free from patent or
+#  copyright infringement.
+
+#****************************************************************************
+FW1_START_SECTOR=0x1000 #in sectors
+FW2_START_SECTOR=0x52000 #in sectors
+FW_TOTAL_SIZE=0x50000 #in sectors
+DEBUG_LOG=/system/.debugLog/morega.log
+VERBOSE=0
+
+debug ()
+{
+    if [ ${VERBOSE} -eq 1 ]; then
+	echo `date` "S95morega: $@" | tee -a ${DEBUG_LOG}
+    else
+	echo "$@"
+    fi
+}
+
+[ -f ${DEBUG_LOG} ] && VERBOSE=1
+
+. /etc/init.d/common.sh
+
+create_swap()
+{
+    local mt=$(mountpoint -d ${APPS_MT})
+    if [ -n "${mt}" ] && [ "${mt}" = "8:1" ]; then
+        [ -f ${APPS_MT}/${SWAPFILE} ] || { dd if=/dev/zero of=${APPS_MT}/${SWAPFILE} bs=1M count=512; }
+        chmod 600 ${APPS_MT}/${SWAPFILE}
+        mkswap ${APPS_MT}/${SWAPFILE}
+        swapon ${APPS_MT}/${SWAPFILE}
+    fi
+}
+
+process_reset_button()
+{
+	local reset_button=0
+	for i in $(cat /proc/cmdline); do
+	    case ${i} in
+		button\=*)
+		reset_button=$(echo "${i}" | cut -d "=" -f 2)
+		;;
+    	    esac
+	done	
+	echo "Reset button pressed for ${reset_button} seconds."
+	if [ ${reset_button} -le 9 ]; then
+	    debug  "less equal to 9 seconds. Regular running..."
+	else
+	    debug "longer than 9 seconds."
+	    cd /mnt/moregafw/webadmin
+	    debug "Current path is `pwd`."
+	    if [ ${reset_button} -le 15 ]; then
+		debug "less equal to 15 seconds. Reset network..."
+		./reset_network.sh
+                reboot
+                echo 10 > /sys/class/reset/main_dongle_keepalive
+	    else
+		debug "longer than 15 seconds."
+	        if [ ${reset_button} -le 30 ]; then
+		    debug "less equal to 30 seconds. Factory default..."
+		    ./reset_factory_default.sh
+                    reboot
+                    echo 10 > /sys/class/reset/main_dongle_keepalive
+		else
+		    debug "longer than 30 seconds."
+		    if [ ${reset_button} -le 45 ]; then
+			debug "less equal to 45 seconds. Delete all..."
+			./delete_all.sh
+                        reboot
+                        echo 10 > /sys/class/reset/main_dongle_keepalive
+		    else
+			debug "longer than 45 seconds. Should not go here..."
+                        reboot
+                        echo 10 > /sys/class/reset/main_dongle_keepalive
+		    fi
+		fi
+	    fi
+	fi
+}
+
+mount_medias()
+{
+    local device=""
+    echo "Auto mount disk"
+    blkid | 
+    while read line           
+    do           
+        device=$(echo ${line} | cut -f1 -d":")
+        cat /proc/mounts | grep ${device}
+        if [ $? -ne 0 ]; then
+            udevadm trigger --sysname-match=`basename ${device}` --action=add
+	    sleep 1
+        fi
+    done
+    [ -d ${APPS_MT}/contents ] || mkdir ${APPS_MT}/contents
+    [ -d /media/contents ] || mkdir /media/contents
+    mount ${APPS_MT}/contents /media/contents || echo "mount contents error"
+
+    echo "Up Bluetooth"
+    hciconfig dev | head -n 1 | grep "^hci0:" && udevadm trigger --sysname-match=hci0 --action=add
+}
+
+start_morega_apps()
+{
+    echo "S95morega"
+    echo "Starting telnetd..."
+    telnetd -l /bin/login
+
+    echo "Enable core dump..."
+    ulimit -c unlimited
+    [ -d /system/Crash_CoreDump ] || mkdir /system/Crash_CoreDump
+    echo '/system/Crash_CoreDump/core.%t' | tee /proc/sys/kernel/core_pattern
+
+    mount_medias
+    /home/netdetect/get_ntp_time.sh &
+    /home/netdetect/get_ip.sh &
+    /home/oc_status/get_oc_status.sh &
+    create_swap
+    /home/tools/verify_firmware.sh &
+    if [ -f /morega/morega.sh ]; then
+	cd /morega
+	./morega.sh
+    fi
+    if [ -f /dev/moregafw.tar ]; then
+	diff -q /dev/moregafw.tar /system/.moregafw.img
+	if [ $? -ne 0 ]; then
+	    echo "Upgrade moregafw..."
+	    cp -af /dev/moregafw.tar /system/.moregafw.img || echo "Error: moregafw cp failed!"
+	fi
+	rm -rf /dev/moregafw.tar
+	mount -t squashfs /system/.moregafw.img /mnt/moregafw
+
+	process_reset_button
+  
+	if [ -f /mnt/moregafw/xc6drv/rc.xcode6 ]; then
+	    cd /mnt/moregafw/xc6drv/
+    	    ./rc.xcode6
+	fi
+        echo "load wifi modules"
+        /home/wifi/load_wifi_drv.sh &
+	[ -f /mnt/moregafw/morega_init.sh ] &&	{ /mnt/moregafw/morega_init.sh; }
+    fi
+    /home/tools/logzip.sh &
+}
+
+stop_morega_apps()
+{
+    [ -f ${APPS_MT}/${SWAPFILE} ] && { swapoff ${APPS_MT}/${SWAPFILE}; echo "swapoff ${APPS_MT}/${SWAPFILE}"; }
+    killall telnetd
+    #rmmod xcdrv
+    killall get_ip.sh
+    killall get_ntp_time.sh
+    killall get_oc_status.sh
+    killall logzip.sh
+    killall morega_init.sh
+    killall stubes_main
+    umount  /mnt/moregafw
+}
+
+case "$1" in
+  start)
+	start_morega_apps
+	echo "OK"
+	;;
+  stop)
+	echo -n "Stopping S95morega: "
+	stop_morega_apps
+	echo "OK"
+	;;
+  restart|reload)
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?

@@ -1,0 +1,248 @@
+    <!-- status-tab-content -->
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Firmware</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Version</dt>
+        <dd>{{firmwareInfo.firmware | default : 'N/A'}}</dd>
+        <dt>Date Stamp</dt>
+        <dd>{{firmwareInfo.datetime | default : 'N/A'}}</dd>
+        <dt>Serial Number</dt>
+        <dd>{{firmwareInfo.serial_number | default : 'N/A'}}</dd>
+        <dt>Device Name</dt>
+        <dd>{{deviceInfo.name | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Network</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Static</dt>
+        <dd>{{networkInfo.static | default : 'N/A'}}</dd>
+        <dt>Address</dt>
+        <dd>{{networkInfo.address | default : 'N/A'}}</dd>
+        <dt>Net Mask</dt>
+        <dd>{{networkInfo.netmask | default : 'N/A'}}</dd>
+        <dt>Gateway</dt>
+        <dd>{{networkInfo.gateway | default : 'N/A'}}</dd>
+        <dt>MAC Address</dt>
+        <dd>{{networkInfo.mac | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Wireless</h4></div>
+    </div>
+    <!-- not to show this one, it is always "on"
+    <dl class="dl-horizontal">
+        <dt>Radio</dt>
+        <dd>{{wirelessInfo.status.radio | default : 'N/A'}}</dd>
+    </dl>
+    -->
+    <div class="row">
+        <div class="col-md infoTitle"><h4>SSIDs in range</h4></div>
+    </div>
+    <dl class="dl-horizontal" ng-repeat="ssid in wirelessInfo.ssids_in_range">
+        <dt class="dt1st">SSID</dt>
+        <dd>{{ssid.ssid | trimQuotes}}</dd>
+        <dt>Password required</dt>
+        <dd>{{ssid.password_required}}</dd>
+    </dl>
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Cached SSIDs</h4></div>
+    </div>
+    <dl class="dl-horizontal" ng-repeat="ssid in wirelessInfo.cached_ssids">
+        <dt class="dt1st">SSID</dt>
+        <dd>{{ssid.ssid | trimQuotes}}</dd>
+        <dt>Password</dt>
+        <dd>{{ssid.password | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>DLNA Features</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Status</dt>
+        <dd>{{dlnaFeatures.status | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>File Share</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Status</dt>
+        <dd>{{fileShare.status | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Upload originals from camera after transfer</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Status</dt>
+        <dd>{{uploadOriginal.status | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Delete originals from camera after transfer</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Status</dt>
+        <dd>{{deleteOriginal.status | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Enable automatic firmware update from network server</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Status</dt>
+        <dd>{{autoNsUpdate.status | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Jakarta URL</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>URL</dt>
+        <dd>{{jakartaServer.url | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Jakarta Security</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Authentication Method</dt>
+        <dd>{{authenticationInfo.method | default : 'N/A'}}</dd>
+        <dt>Username</dt>
+        <dd>{{authenticationInfo.username | default : 'N/A'}}</dd>
+        <dt>Password</dt>
+        <dd>********</dd>
+        <dt>Client ID</dt>
+        <dd>{{jakartaSecurity.client_id | default : 'N/A'}}</dd>
+        <dt>Client Secret</dt>
+        <dd>{{jakartaSecurity.client_secret | default : 'N/A'}}</dd>
+        <dt>User Agent</dt>
+        <dd>{{jakartaSecurity.user_agent | default : 'N/A'}}</dd>
+        <dt>Server Scope</dt>
+        <dd>{{jakartaSecurity.server_scope | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Transcoding Parameters</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Horizontal resolution</dt>
+        <dd>{{transcodingParameters.resolution_x | default : 'N/A'}}</dd>
+        <dt>Vertical resolution</dt>
+        <dd>{{transcodingParameters.resolution_y | default : 'N/A'}}</dd>
+        <dt>Bitrate (bps)</dt>
+        <dd>{{transcodingParameters.bitrate | default : 'N/A'}}</dd>
+        <dt>Framerate</dt>
+        <dd>{{transcodingParameters.framerate | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Streaming Parameters</h4></div>
+    </div>
+    <dl class="dl-horizontal">
+        <dt>Horizontal resolution</dt>
+        <dd>{{streamingParameters.current_resolution.horizontal | default : 'N/A'}}</dd>
+        <dt>Vertical resolution</dt>
+        <dd>{{streamingParameters.current_resolution.vertical | default : 'N/A'}}</dd>
+    </dl>
+
+    <hr />
+
+    <!--
+
+    <div class="row">
+        <div class="col-md-8 infoTitle"><h4>Disks</h4></div>
+    </div>
+    <dl class="dl-horizontal" ng-repeat="disk in diskInfo">
+        <dt class="dt1st">ID</dt>
+        <dd>{{disk.id}}</dd>
+        <dt>File System</dt>
+        <dd>{{disk.filesystem}}</dd>
+        <dt>Mount Point</dt>
+        <dd>{{disk.mount_point}}</dd>
+        <dt>Internal</dt>
+        <dd>{{disk.is_internal}}</dd>
+        <dt>Type</dt>
+        <dd>{{disk.fs_type}}</dd>
+        <dt>Total Space</dt>
+        <dd>{{disk.total_space | number : 0}} bytes</dd>
+        <dt>Free Space</dt>
+        <dd>{{disk.free_space | number : 0}} bytes</dd>
+    </dl>
+
+    <hr />
+
+    -->
+
+    <div class="row">
+        <div class="col-md-2 infoTitle"><h4>Disks</h4></div>
+    </div>
+    <dl class="dl-horizontal" ng-repeat="disk in externalDiskInfo">
+        <dt class="dt1st dt1stEx">Disk</dt>
+        <dd>
+            {{disk.device_path}}
+            <button type="button" class="btn btn-link btn-sm infoIconButton" ng-click="getDiskSmartInfo(disk.uuid)" ng-disabled="isSettingDongle" data-toggle="tooltip" data-placement="right" title="Disk Smart Info">
+                <span class="glyphicon glyphicon-info-sign" style="font-size:20px;"></span>
+            </button>
+        </dd>
+        <dt>UUID</dt>
+        <dd>{{disk.uuid}}</dd>
+        <dt>Port</dt>
+        <dd>{{disk.port}}</dd>
+        <dt>Model Name</dt>
+        <dd>{{disk.model_name}}</dd>
+        <dt>Serial Number</dt>
+        <dd>{{disk.serial_number | default : 'N/A'}}</dd>
+        <dt>Total Capacity</dt>
+        <dd>{{disk.total_capacity | number : 0}} bytes</dd>
+        <dt>Connection Type</dt>
+        <dd>{{disk.connection_type}}</dd>
+        <dt>Storage Type</dt>
+        <dd>{{disk.storage_type}}</dd>
+        <dl class="dl-horizontal" ng-repeat="partition in disk.partitions">
+            <dt class="dt1st">Partition</dt>
+            <dd>&nbsp;</dd>
+            <dt>ID</dt>
+            <dd>{{partition.id}}</dd>
+            <dt>File System</dt>
+            <dd>{{partition.filesystem}}</dd>
+            <dt>Mount Point</dt>
+            <dd>{{partition.mount_point}}</dd>
+            <dt>Total Space</dt>
+            <dd>{{partition.total_space | number : 0}} bytes</dd>
+            <dt>Free Space</dt>
+            <dd>{{partition.free_space | number : 0}} bytes</dd>
+        </dl>
+    </dl>
+
+    <hr />
+
+    
+
+

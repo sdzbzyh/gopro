@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Config>
+    <NetworkServer>
+        <url>https://firmware-qa-api-20160805.gopro.com/v2/firmware/catalog</url>
+		<authentication>1</authentication>
+		<userid>stormypants</userid>
+		<passwd>u2sEPxQAStVPv9Qj</passwd>
+    </NetworkServer>
+    <Content>
+        <JakartaServer>
+            <url>https://api.staging.gopro.com</url>
+        </JakartaServer>
+    </Content>
+    <FirmwareUpdate>
+        <FirmwareUpgradePath>/system/morega/</FirmwareUpgradePath>
+        <TempMd5FileName>image_temp.md5</TempMd5FileName>
+        <Md5FileName>image_current.md5</Md5FileName>
+        <FWUpdateAgent>
+            <Enable>1</Enable>
+            <OnlyMandatoryType>0</OnlyMandatoryType>
+            <FWAutoUpdatePeriodSec>600</FWAutoUpdatePeriodSec>
+        </FWUpdateAgent>
+    </FirmwareUpdate>
+    <TestMode>
+        <UseTestCertificates>1</UseTestCertificates>
+        <UseUnsignedImageFile>1</UseUnsignedImageFile>
+    </TestMode> 
+</Config>
+
+

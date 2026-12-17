@@ -1,0 +1,17 @@
+
+<script type="text/ng-template" id="promptActionDlg">
+    <form class="form-horizontal" role="form" ng-submit="closeThisDialog(); promptReturningYes()">
+	    <div class="form-group">
+	        <div class="col-sm-12 col-md-12">
+                <h4>{{promptMessageText}}</h4>
+	        </div>
+	    </div>
+        <hr />
+	    <div class="form-group">
+	        <div class="col-sm-12 rightDivWithPadding">
+                <button type="submit" class="btn btm-sm btn-default">Yes</button>
+                <button type="button" class="btn btm-sm btn-default" ng-click="closeThisDialog()">No</button>
+	        </div>
+	    </div>
+    </form>
+</script>
