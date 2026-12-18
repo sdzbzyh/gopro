@@ -144,7 +144,7 @@ udhcpc -i wlan0
 | 端口 | 服务 | 说明 |
 |---|---|---|
 | 22/tcp | OpenSSH | `ssh root@<ip>` (root/gopro, 首次登录改密) |
-| 80/tcp | lighttpd + **aria2 Web 前端** | AriaNg (失败自动回退 webui-aria2), 管理下载任务 |
+| 80/tcp | **Supertube Web 桌面** (自研, 中文) + lighttpd | 图标桌面聚合各服务; AriaNg 在 `/aria/`, CGI API 在 `/api/*.sh` (状态/关机/重启/在线升级) |
 | 8080/tcp | **filebrowser** | 文件管理器, 浏览/上传整个文件系统, 默认 `admin/admin` (务必修改) |
 | 6800/tcp | aria2 RPC | 按需启动, 见下方命令 |
 | 1900/udp | minidlna (DLNA/UPnP) | 媒体库默认扫描 `/var/lib/minidlna`, 媒体目录改 `/etc/minidlna.conf` 的 `media_dir=` |
@@ -165,6 +165,20 @@ aria2c --enable-rpc --rpc-listen-all --rpc-allow-origin-all --rpc-secret=changem
 wpa_supplicant -B -Dnl80211 -iwlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf && udhcpc -i wlan0   # Alpine
 wpa_supplicant -B -Dnl80211 -iwlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf && dhclient wlan0     # Debian
 ```
+
+### 2.7 Web 桌面与在线升级
+
+- **桌面入口**: `http://<ip>/` — 中文图标桌面 (文件管理/下载中心/媒体服务/网络共享/系统管理/关于),
+  窗口化打开 filebrowser(:8080) 与 AriaNg(/aria/), 右侧内存/运行时间/存储实时小组件。
+- **关机/重启**: 桌面「系统管理」按钮, 或 SSH/串口 `poweroff` / `reboot`。
+  若硬件不支持断电, 停稳在最后一条日志后可直接拔电 (等效安全关机)。
+- **在线升级 (覆盖式 v1)**: 桌面「系统管理 → 在线升级」→ 下载 Release `rootfs-latest` 最新包 →
+  sha256 校验 → 备份 /etc,/root → 解包覆盖 `/` → 自动重启。**升级期间勿断电** (约 2–5 分钟)。
+  内核 (uImage, 裸扇区) 不在覆盖范围: 内核变更仍需重刷。
+- **控制台降噪**: ViXS watchdog 心跳 (`Watchdog:flag=… count=…`) 已在引导层降为不上屏
+  (`kernel.printk=5`, 见 `assets/bootstrap/init` + `/etc/sysctl.d/99-console.conf`), `dmesg` 仍完整。
+- **安全模型**: 局域网信任 (root CGI, `X-Desk` 请求头防 CSRF 误触) — **勿将 80 端口暴露公网**;
+  filebrowser 默认 admin/admin 务必修改。
 
 ---
 
@@ -224,6 +238,9 @@ python3 mk_uimage.py verify out.uimage
 | `build_rootfs_alpine.sh` | 构建 Alpine armv7 rootfs (推荐, 自动探测 latest-stable) |
 | `build_rootfs_debian.sh` | 构建 Debian trixie armhf + sysvinit rootfs |
 | `fetch_webui.sh` | 下载 aria2 前端 + filebrowser 到 rootfs (构建脚本自动调用) |
+| `assets/webui/{index.html,desktop.css,desktop.js}` | Web 桌面前端: 中文图标桌面 + 拖拽窗口 + 状态小组件 + 操作按钮 |
+| `assets/webapi/{status.sh,action.sh,upgrade.sh}` | CGI API: 状态 JSON / 关机重启 / 在线自升级 (覆盖式 v1, 校验+备份+覆盖+重启) |
+| `assets/lighttpd.conf.in` | lighttpd 配置模板 (root 运行 + mod_cgi; 构建期替换 `@DOCROOT@`) |
 | `../.github/workflows/build-rootfs.yml` | Actions: 矩阵构建两套 rootfs → Release `rootfs-latest` |
 | `prepare_disk.sh` | PC 端刷盘 (GPT + 保留区 image0/image1 分段 + ext4 rootfs + 引导层 squash) |
 | `install_to_sda1.sh` | 设备端备选安装 (恢复 shell 内解包 + 写 image0/image1) |

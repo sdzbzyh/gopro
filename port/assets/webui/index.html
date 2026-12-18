@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supertube 桌面</title>
+<link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<header id="topbar">
+  <span class="brand"> supertube</span>
+  <span class="chip" id="ipchip">…</span>
+  <span class="chip" id="svchip">…</span>
+  <span class="grow"></span>
+  <span class="chip clock" id="clock">--:--:--</span>
+</header>
+
+<main id="icons">
+  <button class="ico" data-win="w-files"><i> </i><span>文件管理</span></button>
+  <button class="ico" data-win="w-dl"><i>⬇️</i><span>下载中心</span></button>
+  <button class="ico" data-win="w-media"><i> </i><span>媒体服务</span></button>
+  <button class="ico" data-win="w-smb"><i> </i><span>网络共享</span></button>
+  <button class="ico" data-win="w-sys"><i>⚙️</i><span>系统管理</span></button>
+  <button class="ico" data-win="w-about"><i> </i><span>关于本机</span></button>
+</main>
+
+<aside id="widgets">
+  <div class="wg"><b>内存</b>
+    <div class="bar"><i id="memb"></i></div>
+    <span id="memt" class="sub">–</span>
+  </div>
+  <div class="wg"><b>运行时间</b>
+    <span id="upt" class="big">–</span>
+    <span id="loadt" class="sub">负载 –</span>
+  </div>
+  <div class="wg"><b>存储 (/)</b>
+    <div class="bar"><i id="diskb"></i></div>
+    <span id="diskt" class="sub">–</span>
+  </div>
+</aside>
+
+<!-- ============ 窗口 ============ -->
+<section class="win" id="w-files" hidden>
+  <div class="wbar"><span> 文件管理 · filebrowser</span><button class="x">✕</button></div>
+  <iframe data-src="/files/" data-port="8080" title="文件管理"></iframe>
+</section>
+
+<section class="win" id="w-dl" hidden>
+  <div class="wbar"><span>⬇️ 下载中心 · AriaNg</span><button class="x">✕</button></div>
+  <iframe data-src="/aria/" title="下载中心"></iframe>
+</section>
+
+<section class="win" id="w-media" hidden>
+  <div class="wbar"><span> 媒体服务 · DLNA</span><button class="x">✕</button></div>
+  <div class="body">
+    <p>minidlna 已把 <code>/var/lib/minidlna</code> 作为媒体库对外广播。</p>
+    <ul>
+      <li><b>电视/投屏</b>：在支持 DLNA 的设备上搜索主机 <b>supertube</b> 即可发现媒体库。</li>
+      <li><b>媒体目录</b>：改 <code>/etc/minidlna.conf</code> 的 <code>media_dir=</code>，然后 <code>rc-service minidlna restart</code>。</li>
+      <li><b>扫描</b>：新增文件后执行 <code>minidlnad -R</code> 强制重建数据库。</li>
+      <li id="media-svc">服务状态：–</li>
+    </ul>
+    <p class="hint">提示：文件也可通过左侧「文件管理」上传，或用 Samba 拷入媒体目录。</p>
+  </div>
+</section>
+
+<section class="win" id="w-smb" hidden>
+  <div class="wbar"><span>💾 网络共享 · Samba</span><button class="x">✕</button></div>
+  <div class="body">
+    <p>Samba 提供 <code>[homes]</code> 家目录共享（默认）：</p>
+    <ul>
+      <li>地址：<code id="smb-addr">\\\\…\\root</code></li>
+      <li>账号：<code>root</code> / 密码 <code>gopro</code>（登录后请尽快改密）</li>
+      <li>Linux 挂载：<code id="smb-mount">mount -t cifs //…/root /mnt -o user=root,pass=gopro</code></li>
+    </ul>
+    <p>加共享：编辑 <code>/etc/samba/smb.conf</code> 添加 <code>[share]</code> 段（path=目录），然后 <code>rc-service smbd restart</code>。</p>
+    <p class="hint">Windows：文件资源管理器 → 地址栏输入上面的 <code>\\…</code> 地址。</p>
+  </div>
+</section>
+
+<section class="win" id="w-sys" hidden>
+  <div class="wbar"><span>⚙️ 系统管理</span><button class="x">✕</button></div>
+  <div class="body">
+    <div class="grid" id="sysgrid">
+      <div class="cell"><b>主机名</b><span id="s-host">–</span></div>
+      <div class="cell"><b>IP 地址</b><span id="s-ip">–</span></div>
+      <div class="cell"><b>系统版本</b><span id="s-ver">–</span></div>
+      <div class="cell"><b>运行时间</b><span id="s-up">–</span></div>
+      <div class="cell"><b>内存</b><span id="s-mem">–</span></div>
+      <div class="cell"><b>根分区</b><span id="s-disk">–</span></div>
+      <div class="cell"><b>负载</b><span id="s-load">–</span></div>
+      <div class="cell"><b>服务</b><span id="s-svc">–</span></div>
+    </div>
+    <div class="btns">
+      <button class="btn danger" id="btn-power">⏻ 关机</button>
+      <button class="btn warn" id="btn-reboot">↻ 重启</button>
+      <button class="btn primary" id="btn-upgrade">⬆ 在线升级</button>
+    </div>
+    <pre id="uplog" hidden></pre>
+    <p class="hint">在线升级：下载最新 rootfs → 校验 → 备份 /etc → 覆盖安装 → 自动重启。
+       升级期间请勿断电；内核(uImage)更新仍需重刷。</p>
+  </div>
+</section>
+
+<section class="win" id="w-about" hidden>
+  <div class="wbar"><span>ℹ️ 关于本机</span><button class="x">✕</button></div>
+  <div class="body">
+    <p><b>GoPro Supertube 移植系统</b></p>
+    <ul>
+      <li>版本：<code id="a-ver">–</code></li>
+      <li>平台：ViXS XCode 6406 · 双核 Cortex-A9 · 1 GiB DDR3L · 主线无关内核 3.10.12</li>
+      <li>服务：SSH · Samba · aria2 · minidlna · lighttpd · filebrowser</li>
+      <li>仓库：<code>github.com/sdzbzyh/gopro</code>（port/ 移植套件 · analysis/ 逆向报告）</li>
+    </ul>
+    <p class="hint">桌面与 CGI API 由本仓库 port/assets/webui 与 port/assets/webapi 提交，
+       通过「系统管理 → 在线升级」整体更新。</p>
+  </div>
+</section>
+
+<div id="toast" hidden></div>
+<script src="desktop.js"></script>
+</body>
+</html>

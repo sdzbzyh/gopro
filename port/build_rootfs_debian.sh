@@ -153,6 +153,28 @@ timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/html" \
 chmod -R a+rX "$ROOTFS/var/www" 2>/dev/null || true
 chmod a+rX "$ROOTFS/var" 2>/dev/null || true
 
+# --- Web 桌面 + CGI API + 自定义 lighttpd.conf ---
+WEBROOT="$ROOTFS/var/www/html"
+# AriaNg (fetch 产物, 占满根目录) → aria/ 子目录, 根目录让给桌面 index.html
+if [ -f "$WEBROOT/index.html" ] && [ ! -f "$WEBROOT/aria/index.html" ]; then
+  mkdir -p "$WEBROOT/aria"
+  for f in "$WEBROOT"/* "$WEBROOT"/.[!.]*; do
+    if [ ! -e "$f" ] || [ "$f" = "$WEBROOT/aria" ]; then continue; fi
+    mv "$f" "$WEBROOT/aria/" 2>/dev/null || true
+  done
+fi
+install -d -m 0755 "$WEBROOT/api"
+install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
+install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh "$WEBROOT/api/"
+sed "s|@DOCROOT@|$WEBROOT|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
+if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then
+  echo "WARN: mod_cgi.so 缺失, 降级移除 CGI (API 不可用)"
+  sed -i '/mod_cgi/d; /cgi.assign/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"
+fi
+SHA="${GIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
+echo "gopro-debian $(date -u +%Y%m%d) ${SHA}" > "$ROOTFS/etc/gopro-release"
+echo "[stage] web-desktop ok (桌面 + AriaNg → /aria/ + CGI API)"
+
 # --- 引导层 bootstrap squashfs (出厂 initramfs 要求盘上有 /supertube_rootfs.squash) ---
 echo "[stage] 构建 bootstrap squashfs ..."
 STAGE="$PWD/build/bootstrap"

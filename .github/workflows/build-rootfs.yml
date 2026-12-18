@@ -61,6 +61,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          export GIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
           if sudo ./port/build_rootfs_${{ matrix.variant }}.sh 2>&1 | tee /tmp/build.log; then
             sudo chown -R "$(id -u):$(id -g)" port/
           else
@@ -90,12 +91,16 @@ jobs:
           chk() { grep -q "/$1\$" /tmp/list.txt || missing="$missing $1"; }
           for f in etc/os-release boot/uImage_arm_gz \
                    lib/modules/3.10.12/AR6004/ath6kl_usb.ko \
-                   usr/local/bin/filebrowser supertube_rootfs.squash; do
+                   usr/local/bin/filebrowser supertube_rootfs.squash \
+                   etc/lighttpd/lighttpd.conf etc/gopro-release; do
             chk "$f"
           done
           if [ "${{ matrix.variant }}" = "alpine" ]; then
             for f in sbin/init etc/init.d/sshd etc/local.d/filebrowser.start \
                      var/www/localhost/htdocs/index.html \
+                     var/www/localhost/htdocs/desktop.js \
+                     var/www/localhost/htdocs/api/status.sh \
+                     var/www/localhost/htdocs/aria/index.html \
                      usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlnad \
                      etc/init.d/minidlna; do
               chk "$f"
@@ -103,6 +108,9 @@ jobs:
           else
             for f in sbin/init etc/init.d/ssh etc/rc.local \
                      var/www/html/index.html \
+                     var/www/html/desktop.js \
+                     var/www/html/api/status.sh \
+                     var/www/html/aria/index.html \
                      usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlnad; do
               chk "$f"
             done
