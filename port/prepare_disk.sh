@@ -96,46 +96,82 @@ if [ ! -f "$MNT/supertube_rootfs.squash" ]; then
   echo "[3/5] 引导层已构建: $(du -h "$MNT/supertube_rootfs.squash" | cut -f1)"
 fi
 
-# 备好内核分段镜像的源文件, 然后卸载
-UIMG_TMP="$(mktemp)"
+# 备好三段链的源文件, 然后卸载
+# 三段链 (load.sh 的 load() 硬性要求, 缺一段即重启循环):
+#   kernel_initrd = uImage | rootfs = 引导层 squash (load.sh 会 cp 到盘上) | moregafw_tar = 占位空 tar
+# md5 规则 (U-Boot boot_hdd 与 load.sh 一致, 由 recovery.bin 三个分段实测确认):
+#   tail md5 = md5(26字节分段头 + 载荷), 尾部 = [u16BE 0x0020][md5hex32]
+UIMG_TMP="$(mktemp)"; SQ_TMP="$(mktemp)"; MG_TMP="$(mktemp)"; IMG_TMP="$(mktemp)"
 cp "$MNT/boot/uImage_arm_gz" "$UIMG_TMP"
+cp "$MNT/supertube_rootfs.squash" "$SQ_TMP"
+tar -cf "$MG_TMP" -T /dev/null          # moregafw 占位 (load.sh 只解出移入 /dev, 内容不限)
 sync
 umount "$MNT"
 rmdir "$MNT"
 
-echo "[4/5] 写入引导分段镜像 image0 @2MiB + image1 @164MiB ..."
-python3 - "$UIMG_TMP" > "$UIMG_TMP.section" <<'PYEOF'
+echo "[4/5] 写入三段引导镜像 image0 @2MiB + image1 @164MiB ..."
+python3 - "$UIMG_TMP" "$SQ_TMP" "$MG_TMP" > "$IMG_TMP" <<'PYEOF'
 import struct, hashlib, sys
-u = open(sys.argv[1], 'rb').read()
-if len(u) > 167772160 - 60:
-    sys.exit("uImage too large")
-sec = b'kernel_initrd'.ljust(22, b'\0')
-sec += struct.pack('>I', len(u))
-sec += u
-sec += struct.pack('>H', 32)
-sec += hashlib.md5(u).hexdigest().encode()
-sys.stdout.buffer.write(sec)
-PYEOF
-dd if="$UIMG_TMP.section" of="$DEV" bs=512 seek=4096    conv=notrunc status=none
-dd if="$UIMG_TMP.section" of="$DEV" bs=512 seek=335872  conv=notrunc status=none
-rm -f "$UIMG_TMP" "$UIMG_TMP.section"
 
-echo "[5/5] 回读校验 ..."
-python3 - "$DEV" <<'PYEOF'
-import struct, sys
-with open(sys.argv[1], 'rb') as f:
-    for off in (4096 * 512, 335872 * 512):
-        f.seek(off)
-        head = f.read(26)
-        name = head[:22].rstrip(b'\0')
-        size = struct.unpack('>I', head[22:26])[0]
-        magic = f.read(4)
-        ok = name == b'kernel_initrd' and size > 0 and magic == b'\x27\x05\x19\x56'
-        print(f"  @LBA {off//512}: name={name.decode()} size={size} magic={magic.hex()} {'OK' if ok else 'FAIL'}")
-        if not ok:
-            sys.exit("verify FAILED")
-print("引导镜像校验通过")
+def section(name: bytes, data: bytes) -> bytes:
+    head = name.ljust(22, b'\0') + struct.pack('>I', len(data))
+    # md5 覆盖 head+data (recovery.bin 实测: 与 U-Boot 日志三个哈希逐一吻合)
+    return head + data + struct.pack('>H', 32) + hashlib.md5(head + data).hexdigest().encode()
+
+u, sq, mg = (open(a, 'rb').read() for a in sys.argv[1:4])
+chain = section(b'kernel_initrd', u) + section(b'rootfs', sq) + section(b'moregafw_tar', mg)
+if len(chain) > 167772160:
+    sys.exit("chain too large (>160MiB)")
+sys.stdout.buffer.write(chain)
 PYEOF
+dd if="$IMG_TMP" of="$DEV" bs=512 seek=4096    conv=notrunc status=none
+dd if="$IMG_TMP" of="$DEV" bs=512 seek=335872  conv=notrunc status=none
+rm -f "$UIMG_TMP" "$SQ_TMP" "$MG_TMP"
+
+echo "[5/5] 回读校验 (逐段解析 + md5 重算) ..."
+python3 - "$DEV" <<'PYEOF'
+import struct, hashlib, sys
+
+def verify(path, base, expect):
+    with open(path, 'rb') as f:
+        f.seek(base)
+        # 逐段走链
+        off = 0
+        got = []
+        while len(got) < 3:
+            f.seek(base + off)
+            head = f.read(26)
+            if len(head) < 26:
+                break
+            name = head[:22].rstrip(b'\0')
+            size = struct.unpack('>I', head[22:26])[0]
+            if not name or size == 0 or size > 167772160:
+                break
+            f.seek(base + off + 26)
+            data = f.read(size)
+            tail = f.read(34)
+            flag = struct.unpack('>H', tail[:2])[0]
+            md5hex = tail[2:].decode(errors='replace')
+            ok = (flag == 0x20 and hashlib.md5(head + data).hexdigest() == md5hex)
+            got.append((name.decode(errors='replace'), size, ok))
+            off += 26 + size + 34
+        # uImage magic 位于 kernel 段载荷起始
+        f.seek(base + 26)
+        magic = f.read(4)
+        uok = magic == b'\x27\x05\x19\x56'
+        names_ok = [g[0] for g in got] == expect and all(g[2] for g in got) and uok
+        detail = ' | '.join(f"{n}({s}{'✓' if o else '✗'})" for n, s, o in got)
+        print(f"  @LBA {base//512}: {detail} uImage_magic={'OK' if uok else 'FAIL'}")
+        return bool(names_ok) and len(got) == 3
+
+ok = True
+for base in (4096 * 512, 335872 * 512):
+    ok = verify(sys.argv[1], base, ['kernel_initrd', 'rootfs', 'moregafw_tar']) and ok
+if not ok:
+    sys.exit("verify FAILED")
+print("三段镜像校验通过 (name/size/md5(head+data)/uImage magic 全部 OK)")
+PYEOF
+rm -f "$IMG_TMP"
 
 echo ""
 echo "=== 完成 ==="

@@ -23,21 +23,29 @@
 | 蓝牙 | Atheros AR3k (固件 `ar3k/1020201/*`, MAC 来自 Sparam 0x10) | 出厂 rootfs |
 | 串口 | `ttyS0 115200` (inittab getty) | 出厂 rootfs |
 | 持久存储 | 任意 SATA 盘 / USB 盘 (无 SATA 时 USB 盘枚举为 `sda`) | 启动链 |
+| boot_hdd 内建 bootargs | `earlyprintk loglevel=8 console=ttyS0,115200 initcall_debug=0 ethaddr=… rootfstype=yaffs2 mem=255M button=0 bootver=…` — **可用内存仅 255 MiB**, 无 `root=` (load.sh 默认 /dev/sda1) | com13.log 实机 |
 
 ---
 
 ## 1. 总体思路 (路线 A: 不动内核)
 
-**实际启动链 (由 com13.log 实机日志 + 出厂 load.sh/verify_firmware.sh 逆向确认):**
+**实际启动链 (由 com13.log 实机日志 + 出厂 load.sh/recovery.bin 逐字节逆向确认):**
 
 ```
 U-Boot bootcmd = boot_hdd clear
-  → 扫 image0 @LBA 4096 (2MiB): [name22=kernel_initrd][size4BE][uImage][md5尾34B]
+  → 扫 image0 @LBA 4096 (2MiB): 三段链 [kernel_initrd][rootfs][moregafw_tar]
+      每段 = [name22][size4BE][data][尾34B = u16BE 0x0020 + md5hex32]
+      ★ md5 = md5(26字节段头 + data)  ← U-Boot 与 load.sh 统一规则, 由 recovery.bin 实测确认
+  → 校验整条链 (三段 name/size/md5 全过) → 跳过 26B 段头 cp.b → bootm → 出厂 3.10.12 内核
   → 失败则扫 image1 @LBA 335872 (164MiB); 两槽皆败 → 进 NOR 恢复循环
-  → 校验通过: 跳过 26B 分段头 cp.b → bootm → 出厂 3.10.12 内核 (内嵌 initramfs)
-  → initramfs init → load.sh: mount /dev/sda1 → mount squashfs /mnt/esquash/supertube_rootfs.squash
-  → switch_root 进 squashfs = 引导层 (busybox + pivot 脚本, 内容来自 rootfs tarball)
-  → 引导层 pivot_root 到 sda1 上的 ext4 → 真实系统 /sbin/init (OpenRC / sysvinit)
+      (恢复会联网下载 recovery.bin 重写 image 槽, 且 prepare_sda 可能因 e2fsck I/O 失败
+       触发 mkfs 清盘 — 所以失败后必须用 prepare_disk.sh 整盘重刷)
+  → initramfs init → load.sh load():
+      1) 按名 kernel_initrd 找到槽 → 取其 rootfs 段 → 校验 md5 → 解出到 tmpfs
+      2) mount /dev/sda1 → 与盘上 /supertube_rootfs.squash 比对, 不同则用镜像的覆盖
+      3) mount -t squashfs 盘上 squash → /newroot → switch_root 进引导层
+  → 引导层 (busybox + pivot 脚本) pivot_root 到 sda1 ext4 → 真实系统 /sbin/init
+  注: boot_hdd 内建 bootargs 含 mem=255M (无 root=, load.sh 用默认 /dev/sda1)
 ```
 
 ```
@@ -106,10 +114,13 @@ d411 login:        (或 getty on ttyS0)
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| U-Boot 反复 `image header invalid` ×2 后进恢复 | image0/image1 分段没写入或损坏 | 重跑 `prepare_disk.sh` (看 `[5/5] 回读校验` 是否 OK) |
-| `Failed to switch_root` 后 reboot 循环 | sda1 上没有 `supertube_rootfs.squash` | 用新版 tarball (含 squash) 重刷; 或旧包重跑 `prepare_disk.sh` (会现场构建) |
+| U-Boot 反复 `image header invalid` ×2 后进恢复 | 分段 md5/链格式错 (md5 必须覆盖段头), 或分段没写入 | 重跑新版 `prepare_disk.sh` (看 `[5/5] 回读校验` 是否三段全 OK) |
+| 恢复流程跑起来 (自动下载/写盘/风扇响) | image 两槽都被判无效 → NOR 恢复 | 等它跑完或直接断电 (不写 NOR, 不会砖); 然后整盘重刷 |
+| load.sh 打印 `can't find rootfs` 后 reboot 循环 | 镜像缺 rootfs/moregafw 段 (load() 要求三段齐全) | 用新版 `prepare_disk.sh` 重刷 (已自动拼三段链) |
+| `Failed to switch_root` 后 reboot 循环 | sda1 上没有 `supertube_rootfs.squash` 且镜像 rootfs 段缺失 | 同上, 重刷 |
 | 卡在 `[bootstrap] FATAL ... 调试 shell` | sda1 没有 `/sbin/init` 或分区没挂上 | shell 里 `mount /dev/sda1 /mnt/newroot` 看内容; 重跑刷盘 |
 | 内核起来但网口/WiFi 不工作 | 驱动模块未加载 | WiFi 见 §2.5; 网口应内置 (boot log 有 SynopGMAC) |
+| 串口大量 `ata1.00: WRITE FPDMA QUEUED ... ATA bus error` | 盘/线/控制器写链路不稳 (曾导致恢复写 image0 失败、e2fsck 失败触发 mkfs) | 换线/重插、 Debian 上 `smartctl -A` 看盘健康; 见 `disk_probe.sh` |
 
 ### 2.4 备选: 不拔盘, 设备内安装 (盘已分好区但没装系统)
 见 `install_to_sda1.sh` 头注释 (TFTP/nc 把 tarball 送进恢复 shell 再解包)。
@@ -214,6 +225,7 @@ python3 mk_uimage.py verify out.uimage
 | `install_to_sda1.sh` | 设备端备选安装 (恢复 shell 内解包 + 写 image0/image1) |
 | `elf_deps.py` | ELF 依赖收集 (PT_INTERP/DT_NEEDED 闭包), 构建引导层时抽取 busybox 动态库 |
 | `assets/bootstrap/init` | squashfs 引导层 init: pivot_root 到 sda1 真实系统, 失败进串口调试 shell |
+| `disk_probe.sh` | Debian PC 端只读取证 (image 槽解析+md5、sda1 内容、ATA/SMART 健康) → 输出文本推回仓库分析 |
 | `mk_uimage.py` | 厂商 uImage 打包/校验 (hcrc@4 变体) |
 | `assets/lib/modules/3.10.12/AR6004/` | 出厂 WiFi 模块 (vermagic 3.10.12) |
 | `assets/lib/firmware/{ath6k,ar3k}/` | WiFi/BT 固件 |

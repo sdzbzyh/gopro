@@ -49,24 +49,44 @@ if [ ! -f /newroot/supertube_rootfs.squash ]; then
   echo "警告: 包内无 supertube_rootfs.squash — boot 会在 load.sh 处失败, 请用含该文件的 tarball"
 fi
 
-# 写入 boot_hdd 需要的 image0/image1 分段镜像 (kernel_initrd 段)
+# 写入 boot_hdd 需要的 image0/image1 三段链镜像
+# (kernel_initrd + rootfs + moregafw_tar, 缺一段 load.sh 会重启循环;
+#  尾部 md5 = md5(26字节头+载荷) — U-Boot/load.sh 统一规则)
 UIMG=/newroot/boot/uImage_arm_gz
-if [ -f "$UIMG" ]; then
-  echo "写入引导分段 image0/image1 ..."
-  SZ=$(wc -c < "$UIMG")
-  MD5=$(md5sum "$UIMG" | cut -d' ' -f1)
-  {
-    printf 'kernel_initrd'
-    printf '\0\0\0\0\0\0\0\0\0'                 # name 填充到 22 字节
-    printf "$(printf '\\%03o\\%03o\\%03o\\%03o' $((SZ >> 24 & 255)) $((SZ >> 16 & 255)) $((SZ >> 8 & 255)) $((SZ & 255)))"  # size BE
-    cat "$UIMG"
-    printf '\0\040'                             # tail: u16 BE 0x0020
-    printf '%s' "$MD5"                          # tail: md5 hex32
-  } > /tmp/image_section.bin
-  dd if=/tmp/image_section.bin of="$DISK" bs=512 seek=4096   conv=notrunc 2>/dev/null
-  dd if=/tmp/image_section.bin of="$DISK" bs=512 seek=335872 conv=notrunc 2>/dev/null
-  rm -f /tmp/image_section.bin
-  echo "引导分段已写入 $DISK (4096/335872 扇区)"
+SQ=/newroot/supertube_rootfs.squash
+if [ -f "$UIMG" ] && [ -f "$SQ" ]; then
+  echo "写入三段引导镜像 image0/image1 ..."
+  # moregafw 占位: 空 tar (load.sh 只解出移入 /dev)
+  mkdir -p /tmp/mgdir
+  tar -cf /tmp/moregafw.tar -C /tmp/mgdir . 2>/dev/null || printf 'placeholder' > /tmp/moregafw.tar
+
+  # mksec <name> <datafile> <outfile> — 拼一个分段 (head+data md5)
+  mksec() {
+    _name="$1"; _data="$2"; _out="$3"
+    _sz=$(wc -c < "$_data")
+    {
+      printf '%s' "$_name"
+      _pad=$((22 - ${#_name}))
+      while [ "$_pad" -gt 0 ]; do printf '\0'; _pad=$((_pad - 1)); done
+      printf "$(printf '\\%03o\\%03o\\%03o\\%03o' $((_sz >> 24 & 255)) $((_sz >> 16 & 255)) $((_sz >> 8 & 255)) $((_sz & 255)))"
+      cat "$_data"
+    } > "$_out.h"
+    _md5=$(md5sum "$_out.h" | cut -d' ' -f1)     # md5(head+data)
+    { cat "$_out.h"; printf '\0\040'; printf '%s' "$_md5"; } > "$_out"
+    rm -f "$_out.h"
+  }
+
+  mksec kernel_initrd "$UIMG" /tmp/sec1.bin
+  mksec rootfs        "$SQ"   /tmp/sec2.bin
+  mksec moregafw_tar  /tmp/moregafw.tar /tmp/sec3.bin
+  cat /tmp/sec1.bin /tmp/sec2.bin /tmp/sec3.bin > /tmp/image_chain.bin
+  dd if=/tmp/image_chain.bin of="$DISK" bs=512 seek=4096   conv=notrunc 2>/dev/null
+  dd if=/tmp/image_chain.bin of="$DISK" bs=512 seek=335872 conv=notrunc 2>/dev/null
+  rm -f /tmp/sec1.bin /tmp/sec2.bin /tmp/sec3.bin /tmp/image_chain.bin /tmp/moregafw.tar
+  rmdir /tmp/mgdir 2>/dev/null || true
+  echo "三段镜像已写入 $DISK (4096/335872 扇区)"
+elif [ -f "$UIMG" ]; then
+  echo "警告: 无 $SQ — 跳过镜像写入 (load.sh 会因缺 rootfs 段重启循环)"
 else
   echo "警告: 无内核文件, 跳过 image0/image1 写入"
 fi
