@@ -42,8 +42,10 @@ extract_zip() {
 }
 
 # ---------- aria2 Web UI ----------
+# AriaNg 是纯静态站 (AllInOne.zip, 无架构之分); 仓库为 mayswind/AriaNg (注意大小写)
 GOT_UI=0
-URL="$(jget https://api.github.com/repos/mayswind/aria-ng/releases/latest 'linux-arm(32v7|v7)')"
+URL="$(jget https://api.github.com/repos/mayswind/AriaNg/releases/latest 'AllInOne\.zip$')"
+[ -n "$URL" ] || URL="$(jget https://api.github.com/repos/mayswind/AriaNg/releases/latest '^AriaNg-[0-9][^/]*\.zip$')"
 if [ -n "$URL" ]; then
   tmp="$(mktemp -d)"
   if curl -fsSL --max-time 60 -o "$tmp/ui.zip" "$URL" && extract_zip "$tmp/ui.zip" "$WEBROOT"; then
@@ -52,9 +54,10 @@ if [ -n "$URL" ]; then
   rm -rf "$tmp"
 fi
 if [ "$GOT_UI" -eq 0 ]; then
+  # 回退: webui-aria2 (原 aria2/webui-aria2 已迁移至 ziahamza/webui-aria2)
   tmp="$(mktemp -d)"
   if curl -fsSL --max-time 60 -o "$tmp/w.zip" \
-       https://github.com/aria2/webui-aria2/archive/refs/heads/master.zip \
+       https://github.com/ziahamza/webui-aria2/archive/refs/heads/master.zip \
      && extract_zip "$tmp/w.zip" "$WEBROOT"; then
     echo "[webui] webui-aria2 → $WEBROOT"; GOT_UI=1
   fi
@@ -63,11 +66,11 @@ fi
 [ "$GOT_UI" -eq 1 ] || echo "[webui] 警告: aria2 前端下载失败 (lighttpd 仍会启动, 可稍后手动放入 $WEBROOT)"
 
 # ---------- filebrowser ----------
-# 首选免 API 直链 (asset 名无版本号, 不受 api.github.com 限流影响), 失败再走 release API
-FB_URL="https://github.com/filebrowser/filebrowser/releases/latest/download/filebrowser-linux-armv7.tar.gz"
+# 首选免 API 直链 (asset 命名: linux-armv7-filebrowser.tar.gz), 失败再走 release API
+FB_URL="https://github.com/filebrowser/filebrowser/releases/latest/download/linux-armv7-filebrowser.tar.gz"
 tmp="$(mktemp -d)"
 if ! curl -fsSL --max-time 60 -o "$tmp/fb.tgz" "$FB_URL"; then
-  FB_URL="$(jget https://api.github.com/repos/filebrowser/filebrowser/releases/latest 'filebrowser-linux-armv7\.tar\.gz$')"
+  FB_URL="$(jget https://api.github.com/repos/filebrowser/filebrowser/releases/latest 'linux-armv7-filebrowser\.tar\.gz$')"
   if [ -z "$FB_URL" ] || ! curl -fsSL --max-time 60 -o "$tmp/fb.tgz" "$FB_URL"; then
     echo "[webui] 警告: filebrowser armv7 下载失败 (跳过)"
     rm -rf "$tmp"; exit 0
