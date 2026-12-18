@@ -20,12 +20,35 @@ jobs:
       matrix:
         variant: [alpine, debian]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install dependencies
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-user-static binfmt-support debootstrap unzip curl python3
+          set -eo pipefail
+          echo "::notice::runner OS: $(. /etc/os-release; echo "$PRETTY_NAME")"
+          # apt-get update 带重试 (镜像偶发抖动)
+          for i in 1 2 3; do
+            if sudo apt-get update 2>&1 | tee /tmp/apt-update.log; then break; fi
+            echo "::warning::apt-get update 第 ${i} 次失败, 10s 后重试"
+            sleep 10
+          done
+          if ! sudo apt-get update >/dev/null 2>&1; then
+            echo "::error::apt-get update 最终失败: $(tail -n 20 /tmp/apt-update.log | tr '\n' '|' | cut -c1-1500)"
+            exit 1
+          fi
+          # 安装失败时: 输出尾部 + 逐包诊断写入 annotation (annotation 走 api.github.com 可读)
+          if ! sudo apt-get install -y --no-install-recommends \
+                qemu-user-static binfmt-support debootstrap unzip curl python3 \
+                2>&1 | tee /tmp/apt-install.log; then
+            echo "::error::apt-get install 失败: $(tail -n 30 /tmp/apt-install.log | tr '\n' '|' | cut -c1-2000)"
+            for p in qemu-user-static binfmt-support debootstrap; do
+              if ! sudo apt-get install -y --no-install-recommends "$p" >/tmp/one.log 2>&1; then
+                echo "::error::单包定位 $p 失败: $(tail -n 8 /tmp/one.log | tr '\n' '|' | cut -c1-800)"
+              fi
+            done
+            exit 1
+          fi
 
       - name: Verify qemu-arm binfmt
         run: ls -l /proc/sys/fs/binfmt_misc/qemu-arm
