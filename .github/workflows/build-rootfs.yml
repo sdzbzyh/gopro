@@ -120,7 +120,9 @@ jobs:
             exit 1
           fi
           # docroot 必须是设备路径 — 曾误写宿主机构建路径导致实机 lighttpd 全站 404
-          tar -xzf "$T" -C /tmp/rc etc/lighttpd/lighttpd.conf 2>/dev/null || true
+          mkdir -p /tmp/rc
+          tar -xzf "$T" -C /tmp/rc ./etc/lighttpd/lighttpd.conf 2>/dev/null \
+            || tar -xzf "$T" -C /tmp/rc etc/lighttpd/lighttpd.conf 2>/dev/null || true
           if ! grep -q 'server.document-root = "/var/www' /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null; then
             echo "::error::lighttpd docroot 非设备路径: $(grep document-root /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null || echo 未找到conf)"
             exit 1
