@@ -59,6 +59,12 @@ chmod +x /usr/sbin/policy-rc.d
 printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf
 
 echo 'supertube' > /etc/hostname
+
+# 控制台降噪持久化 (与 bootstrap init 的 printk=5 呼应): ViXS watchdog 心跳刷屏
+mkdir -p "$ROOTFS/etc/sysctl.d"
+cat > "$ROOTFS/etc/sysctl.d/99-console.conf" <<'EOF'
+kernel.printk = 5 4 1 5
+EOF
 cat > /etc/apt/sources.list <<EOF
 deb http://deb.debian.org/debian ${SUITE} main contrib non-free-firmware
 deb http://deb.debian.org/debian ${SUITE}-updates main contrib non-free-firmware

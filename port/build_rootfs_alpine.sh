@@ -106,6 +106,13 @@ echo "[stage] apk-workload ok"
 echo supertube > /etc/hostname
 ln -sf /usr/share/zoneinfo/Asia/Hong_Kong /etc/localtime
 
+# 控制台降噪持久化 (与 bootstrap init 的 printk=5 呼应, 双保险):
+# ViXS watchdog 心跳持续刷串口 — 降 console 级别, dmesg 仍完整
+mkdir -p "$ROOTFS/etc/sysctl.d"
+cat > "$ROOTFS/etc/sysctl.d/99-console.conf" <<'EOF'
+kernel.printk = 5 4 1 5
+EOF
+
 # 串口控制台 (ttyS0 115200)
 grep -q '^ttyS0:' /etc/inittab || echo 'ttyS0::respawn:/sbin/getty -L ttyS0 115200 vt100' >> /etc/inittab
 
