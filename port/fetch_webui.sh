@@ -44,25 +44,30 @@ extract_zip() {
 # ---------- aria2 Web UI ----------
 # AriaNg 是纯静态站 (AllInOne.zip, 无架构之分); 仓库为 mayswind/AriaNg (注意大小写)
 GOT_UI=0
-URL="$(jget https://api.github.com/repos/mayswind/AriaNg/releases/latest 'AllInOne\.zip$')"
-[ -n "$URL" ] || URL="$(jget https://api.github.com/repos/mayswind/AriaNg/releases/latest '^AriaNg-[0-9][^/]*\.zip$')"
-if [ -n "$URL" ]; then
-  tmp="$(mktemp -d)"
-  if curl -fsSL --max-time 60 -o "$tmp/ui.zip" "$URL" && extract_zip "$tmp/ui.zip" "$WEBROOT"; then
-    echo "[webui] AriaNg → $WEBROOT"; GOT_UI=1
+tmp="$(mktemp -d)"
+# 首选固定版直链: 不占 api.github.com 无鉴权限额 (CI 限流曾致 aria/ 缺失 -> 内容验收失败)
+if curl -fsSL --retry 3 --max-time 60 -o "$tmp/ui.zip" \
+     "https://github.com/mayswind/AriaNg/releases/download/1.3.15/AriaNg-1.3.15-AllInOne.zip" \
+   && extract_zip "$tmp/ui.zip" "$WEBROOT"; then
+  echo "[webui] AriaNg 1.3.15 (直链) -> $WEBROOT"; GOT_UI=1
+fi
+if [ "$GOT_UI" -eq 0 ]; then
+  URL="$(jget https://api.github.com/repos/mayswind/AriaNg/releases/latest 'AllInOne\.zip$')"
+  [ -n "$URL" ] || URL="$(jget https://api.github.com/repos/mayswind/AriaNg/releases/latest '^AriaNg-[0-9][^/]*\.zip$')"
+  if [ -n "$URL" ] && curl -fsSL --retry 3 --max-time 60 -o "$tmp/ui.zip" "$URL" \
+     && extract_zip "$tmp/ui.zip" "$WEBROOT"; then
+    echo "[webui] AriaNg (API 后备) -> $WEBROOT"; GOT_UI=1
   fi
-  rm -rf "$tmp"
 fi
 if [ "$GOT_UI" -eq 0 ]; then
   # 回退: webui-aria2 (原 aria2/webui-aria2 已迁移至 ziahamza/webui-aria2)
-  tmp="$(mktemp -d)"
-  if curl -fsSL --max-time 60 -o "$tmp/w.zip" \
+  if curl -fsSL --retry 3 --max-time 60 -o "$tmp/w.zip" \
        https://github.com/ziahamza/webui-aria2/archive/refs/heads/master.zip \
      && extract_zip "$tmp/w.zip" "$WEBROOT"; then
-    echo "[webui] webui-aria2 → $WEBROOT"; GOT_UI=1
+    echo "[webui] webui-aria2 -> $WEBROOT"; GOT_UI=1
   fi
-  rm -rf "$tmp"
 fi
+rm -rf "$tmp"
 [ "$GOT_UI" -eq 1 ] || echo "[webui] 警告: aria2 前端下载失败 (lighttpd 仍会启动, 可稍后手动放入 $WEBROOT)"
 
 # ---------- filebrowser ----------
