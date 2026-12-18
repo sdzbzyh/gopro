@@ -144,6 +144,19 @@ insmod /lib/modules/3.10.12/AR6004/ath6kl_usb.ko debug_quirks=0x800220 2>/dev/nu
 EOF
 chmod +x /etc/local.d/mods.start
 
+# aria2 RPC 自启 (桌面"下载中心" AriaNg 依赖; 局域网信任模型, 无 rpc-secret)
+mkdir -p /var/lib/aria2
+cat > /etc/local.d/aria2.start <<'EOF'
+#!/bin/sh
+command -v aria2c >/dev/null 2>&1 || exit 0
+mkdir -p /var/lib/aria2
+start-stop-daemon -S -q -b -m -p /run/aria2.pid -- \
+  aria2c --enable-rpc --rpc-listen-all --rpc-allow-origin-all \
+  --dir=/var/lib/aria2 --max-concurrent-downloads=4 \
+  >>/var/log/aria2.log 2>&1
+EOF
+chmod +x /etc/local.d/aria2.start
+
 # filemanager (filebrowser) 自启: http://<ip>:8080  (默认 admin/admin, 首次登录请改)
 mkdir -p /var/lib
 cat > /etc/local.d/filebrowser.start <<'EOF'

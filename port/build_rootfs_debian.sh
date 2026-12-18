@@ -133,6 +133,14 @@ fi
   fi
   swapon /swapfile 2>/dev/null || true
 ) &
+# aria2 RPC 自启 (桌面"下载中心" AriaNg 依赖; 局域网信任模型, 无 rpc-secret)
+if command -v aria2c >/dev/null 2>&1; then
+  mkdir -p /var/lib/aria2
+  start-stop-daemon -S -q -b -m -p /run/aria2.pid -- \
+    aria2c --enable-rpc --rpc-listen-all --rpc-allow-origin-all \
+    --dir=/var/lib/aria2 --max-concurrent-downloads=4 \
+    >>/var/log/aria2.log 2>&1 || true
+fi
 exit 0
 EOF
 chmod +x /etc/rc.local
