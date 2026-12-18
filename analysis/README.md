@@ -13,7 +13,7 @@
 |---|---|
 | 设备 | GoPro 无线转码/投屏盒, 代号 **supertube01**, 主板丝印 `d411-3-dvt1` (参数区写 D411-2-EVT2, 见 §6) |
 | SoC | **ViXS XCode 6 系列** (丝印 `xcode 6406`), 双核 ARM Cortex-A9 (CPUID 414fc091, L2 L310 1MiB) + XCODE 媒体引擎 + ARC600/700 DSP |
-| 内存 | 1 GiB **DDR3-1600 单通道** (U-Boot 报 "Memory Channel 0 presents", Channel 1 缺席; "Memory Init Board: 0x1601") |
+| 内存 | 1 GiB **DDR3L-1600 单通道**: 2× **D9PXV = Micron MT41K256M16HA-125:E** (4Gb, 256M×16, 96-ball FBGA), 板上另有 **2 处空焊盘** (可补焊升级, 见 §16.2); U-Boot 报 "Memory Channel 0 presents", Channel 1 缺席 |
 | 存储 | SPI NOR **N25Q64 8 MiB** (无 NAND); SATA HDD (**缺失**, `boot from hdd failed`); SD/USB 恢复 |
 | 原厂系统 | Buildroot 2013.11 + Linux 3.10.12, 固件版本 **ST1.01.00.00.25** (svn131751/131759, 2016-10-11), Morega Systems (多伦多) 提供底层, GoPro QA 云端配置 |
 | 引导 | BootROM → (FW2) → U-Boot 2013.01-rc2-svn105296 (2015-01-13, "XCode6 SDK") → 硬盘 `/boot/uImage_arm_gz` → ext4 `/dev/sda1`; 失败则 NOR 内核 initramfs 自动恢复 |
@@ -323,14 +323,25 @@ DES3(key=`morega`)+base64 封装的 SHA256 签名文件, 写入 U 盘 `GoProTran
 | SoC 替代信息 | 固件内驱动符号与寄存器 (见下) + U-Boot/内核源 (Linux 3.10 vendor tree) | 本仓库已可逆向出大部分 |
 | 关键寄存器 | `0xffeefcc0` (硬件版本, bit14-18), DRAM init `Board 0x1601`, `Memory Channel 0/1`, `/dev/vixs`, `xcode-ahci` | 已知 |
 
-### 16.2 RAM 升级评估
+### 16.2 RAM 升级评估 (已按实物丝印更新)
 
-- 现状: **1 GiB DDR3-1600, 单通道 (Channel 1 空)**, U-Boot 明确打印两通道检测与 "Total memory less than expected" 失败分支 → DRAM 初始化代码支持双通道。
-- 可行路径 (风险从低到高):
-  1. **换更大容量单颗颗粒** (若现为单颗 8Gb x8 → 换 16Gb/32Gb): 需确认颗粒封装/位宽, U-Boot `Memory Init` 自动探测密度, 但可能受 strap/`Board_ID 0x1601` 与 SPD/密度表限制 → 上电试机即可验证。
-  2. **补第二通道颗粒**: PCB 若有空焊盘 (DVT 板常见), 可加焊; U-Boot 已支持双通道。
-  3. 软件侧: `mem=` cmdline (现 255M 是早期保守值) 与 `uenv.bin memsize=0x20000000` (512M) 均**低于**物理 1G → 即使不换颗粒, 放开 `mem=` 也能立刻多用 ~750 MB (需内核支持, 3.10 对 >1G 无问题; 设备树/memory节点检查 fdt_fixup)。
-- 需要的信息: 内存颗粒丝印照片 (主板正面 DRAM 芯片), 空焊盘有无, 即可确定 1/2 路径。
+- **颗粒确认**: 丝印 `D9PXV` = **Micron MT41K256M16HA-125:E** — 4Gb (256M×16) **DDR3L-1600** (1.35V), 96-ball FBGA (9×14mm)。
+  现状 = 2 颗 × 4Gb = **1 GiB**; 主板另有 **2 处空焊盘**。
+- 升级路径 (风险从低到高):
+  1. **补焊 2 处空焊盘** (同款 D9PXV, 便宜易得) → 预期 **2 GiB**; U-Boot 已有双通道探测逻辑, 上电看是否打印 `Memory Channel 1 presents` 即验证; 注意 U-Boot 有 "Total memory less than expected" 校验分支, 若 strap 密度表不含 2G 配置需改 env/表。
+  2. **4 颗全换 8Gb x16** (MT41K512M16, 需确认仍为兼容 96-ball 封装与板上走线等长) → 理论 **4 GiB**; 内核无 LPAE 但 32-bit 物理寻址上限即 4 GiB, `HIGHMEM=y` 已开, 风险最高。
+  3. **软件侧零成本**: 现 cmdline `mem=255M`、uenv `memsize=0x20000000` (512M) 均远低于物理 1 GiB → 新系统 bootargs 不写 `mem=` 即可用满 1 GiB (移植套件已如此处理)。
+- 即使不换颗粒, 仅放开 `mem=` 立刻多用 ~750 MB。
+
+### 16.3 移植专用逆向补充 (为 `port/` 服务)
+
+- 内核 `.config` 已从 IKCONFIG 提取: `analysis/extracted/kernelramfs_config` (启动内核, KALLSYMS_ALL) 与 `flashkernel_config` (NOR p13 内核); 运行设备上亦可 `/proc/config.gz`。
+- **启动方式 = ATAGS (无 DTB)**, `CONFIG_MACH_XCODE6_SDK`, CROSS_COMPILE=arm-eabi-; bootargs 由 U-Boot CMDLINE_EXTEND 拼接。
+- **无 CGROUPS / USER_NS / SECCOMP** → 用户态选型排除 systemd, 采用 Alpine(OpenRC)/Debian(sysvinit)。
+- 驱动清单: `SATA_VIXS_AHCI`, SynopGMAC(DesignWare GMAC), `MMC_XCODE_SDH`, XHCI/EHCI/OHCI+`USB_SDUH_HCD`, WiFi=**ath6kl USB (out-of-tree 模块+固件已提取入 `port/assets/``)**, BT=AR3k。
+- U-Boot `boot_hdd1` 路径: `scsi read ... 0x1000; cp.b 0x2000001a ...` → **跳过 26B 头 (name22+size4) 后 bootm**, 即 HDD 固件槽 (load.sh 同款镜像) 直接可启动。
+- `orsonzou` HDD 内核与 `kernelramfs` 恢复内核**同源但不同构建** (尺寸同为 15,966,400, md5 不同, 均含 initramfs cpio@0x637EE4)。
+- **移植套件 → `port/README.md`** (rootfs 构建、刷盘、WiFi、RAM 升级、主线评估、救砖)。
 
 ---
 
