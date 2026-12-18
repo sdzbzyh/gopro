@@ -150,6 +150,9 @@ udhcpc -i wlan0
 | — | Samba | 默认 `[homes]` 共享, 加共享改 `/etc/samba/smb.conf` |
 | — | ffmpeg | 软件转码/推流 (双 A9 软解能力有限; ViXS 硬件转码引擎为专有栈, 新系统不可用) |
 
+> 内存: boot_hdd 内建 bootargs 只有 `mem=255M` (与出厂相同, 出厂系统也自建 512MB swapfile)。
+> 两套 rootfs 首启会**后台**创建 `/swapfile` (512MB) 并 swapon——首启约 1 分钟内 `free` 可见 swap。
+
 常用命令:
 ```sh
 # 启动 aria2 RPC 供 Web 界面控制 (下载目录示例 /mnt/data 下载)

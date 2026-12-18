@@ -117,6 +117,16 @@ if [ -x /usr/local/bin/filebrowser ]; then
     /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db --port 8080 \
     >>/var/log/filebrowser.log 2>&1 || true
 fi
+# swap: boot_hdd 内建 bootargs 只有 mem=255M (出厂系统同样自建 512MB swapfile)。
+# 后台创建不阻塞启动, 首启约 1 分钟内自动 swapon。
+(
+  if [ ! -f /swapfile ]; then
+    fallocate -l 512M /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=512
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null 2>&1 || true
+  fi
+  swapon /swapfile 2>/dev/null || true
+) &
 exit 0
 EOF
 chmod +x /etc/rc.local

@@ -148,6 +148,21 @@ start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
 EOF
 chmod +x /etc/local.d/filebrowser.start
 
+# swap: boot_hdd 内建 bootargs 只有 mem=255M (出厂系统同样自建 512MB swapfile)。
+# 后台创建, 不阻塞启动; 首启约 1 分钟内自动 swapon。
+cat > /etc/local.d/swap.start <<'EOF'
+#!/bin/sh
+(
+  if [ ! -f /swapfile ]; then
+    fallocate -l 512M /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=512
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null 2>&1 || true
+  fi
+  swapon /swapfile 2>/dev/null || true
+) &
+EOF
+chmod +x /etc/local.d/swap.start
+
 # WiFi 配置模板
 cat > /etc/wpa_supplicant/wpa_supplicant.conf <<'EOF'
 ctrl_interface=/var/run/wpa_supplicant
