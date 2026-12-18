@@ -16,9 +16,11 @@ ROOTFS="$PWD/build/alpine-rootfs"
 OUT="$PWD/rootfs-alpine-armv7.tar.gz"
 ALPINE_VER="${1:-latest}"
 
-command -v qemu-arm-static >/dev/null || { echo "需要 qemu-arm-static (apt install qemu-user-static)"; exit 1; }
+# 找 ARM 解释器 (兼容旧包 qemu-user-static 的 qemu-arm-static 与 Ubuntu 26.04 qemu-user 的 qemu-arm)
+QEMU_ARM="$(command -v qemu-arm-static 2>/dev/null || command -v qemu-arm 2>/dev/null || true)"
+[ -n "$QEMU_ARM" ] || { echo "需要 qemu ARM 解释器: apt install qemu-user-static 或 qemu-user qemu-user-binfmt"; exit 1; }
 [ -d /proc/sys/fs/binfmt_misc ] || { echo "binfmt_misc 未挂载"; exit 1; }
-ls /proc/sys/fs/binfmt_misc/qemu-arm >/dev/null 2>&1 || { echo "qemu-arm binfmt 未注册 (apt install binfmt-support)"; exit 1; }
+ls /proc/sys/fs/binfmt_misc/qemu-arm >/dev/null 2>&1 || { echo "qemu-arm binfmt 未注册 (apt install binfmt-support 或 qemu-user-binfmt)"; exit 1; }
 command -v curl >/dev/null || { echo "需要 curl"; exit 1; }
 
 mkdir -p build
@@ -46,8 +48,9 @@ fi
 rm -rf "$ROOTFS"; mkdir -p "$ROOTFS"
 tar -xzf "build/$TAR" -C "$ROOTFS"
 
-# 便于 chroot 执行 ARM 二进制
-cp "$(command -v qemu-arm-static)" "$ROOTFS/usr/bin/"
+# 双名拷入 chroot: 旧 binfmt 注册指向 qemu-arm-static, 新 (26.04) 指向 qemu-arm
+cp -f "$QEMU_ARM" "$ROOTFS/usr/bin/qemu-arm-static"
+cp -f "$QEMU_ARM" "$ROOTFS/usr/bin/qemu-arm"
 
 # 仓库版本与下载版本一致 (chroot 内为单引号 heredoc, 故在此处写入)
 cat > "$ROOTFS/etc/apk/repositories" <<EOF
@@ -156,7 +159,7 @@ for s in minidlna; do
 done
 
 # 清理
-rm -f /usr/bin/qemu-arm-static
+rm -f /usr/bin/qemu-arm-static /usr/bin/qemu-arm
 apk cache clean 2>/dev/null || true
 CHROOT
 

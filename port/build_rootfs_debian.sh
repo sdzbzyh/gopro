@@ -18,7 +18,9 @@ ROOTFS="$PWD/build/debian-rootfs"
 OUT="$PWD/rootfs-debian-armhf.tar.gz"
 SUITE="${1:-trixie}"
 
-command -v qemu-arm-static >/dev/null || { echo "需要 qemu-arm-static (apt install qemu-user-static)"; exit 1; }
+# 找 ARM 解释器 (兼容旧包 qemu-user-static 的 qemu-arm-static 与 Ubuntu 26.04 qemu-user 的 qemu-arm)
+QEMU_ARM="$(command -v qemu-arm-static 2>/dev/null || command -v qemu-arm 2>/dev/null || true)"
+[ -n "$QEMU_ARM" ] || { echo "需要 qemu ARM 解释器: apt install qemu-user-static 或 qemu-user qemu-user-binfmt"; exit 1; }
 command -v debootstrap >/dev/null || { echo "需要 debootstrap (apt install debootstrap)"; exit 1; }
 
 mkdir -p build
@@ -27,7 +29,9 @@ if [ ! -d "$ROOTFS/debootstrap" ]; then
   # 第一阶段 (只解包基础系统)
   debootstrap --arch=armhf --foreign --variant=minbase "$SUITE" "$ROOTFS" http://deb.debian.org/debian
 fi
-cp "$(command -v qemu-arm-static)" "$ROOTFS/usr/bin/"
+# 双名拷入 chroot: 旧 binfmt 注册指向 qemu-arm-static, 新 (26.04) 指向 qemu-arm
+cp -f "$QEMU_ARM" "$ROOTFS/usr/bin/qemu-arm-static"
+cp -f "$QEMU_ARM" "$ROOTFS/usr/bin/qemu-arm"
 
 # 携带出厂资产
 mkdir -p "$ROOTFS/lib" "$ROOTFS/boot"
@@ -113,7 +117,7 @@ chmod +x /etc/rc.local
 
 # 恢复服务启动策略, 移除构建期防护
 rm -f /usr/sbin/policy-rc.d
-rm -f /usr/bin/qemu-arm-static
+rm -f /usr/bin/qemu-arm-static /usr/bin/qemu-arm
 apt-get clean
 CHROOT
 

@@ -57,7 +57,8 @@ Ubuntu runner 上构建两套 rootfs 并发布到 **Release `rootfs-latest`**:
 
 **方式二: 本地构建** (x86_64 Linux, 需外网):
 ```bash
-sudo apt install qemu-user-static binfmt-support curl python3 unzip debootstrap
+sudo apt install qemu-user-static binfmt-support curl python3 unzip debootstrap   # Ubuntu <= 25.10
+# Ubuntu 26.04+: sudo apt install qemu-user qemu-user-binfmt curl python3 unzip debootstrap
 cd port
 ./build_rootfs_alpine.sh          # 推荐: Alpine armv7 + OpenRC, 自动探测 latest-stable (默认 root/gopro)
 # 或

@@ -37,17 +37,21 @@ jobs:
             echo "::error::apt-get update 最终失败: $(tail -n 20 /tmp/apt-update.log | tr '\n' '|' | cut -c1-1500)"
             exit 1
           fi
-          # 安装失败时: 输出尾部 + 逐包诊断写入 annotation (annotation 走 api.github.com 可读)
-          if ! sudo apt-get install -y --no-install-recommends \
+          # 安装: 优先传统包名 (Ubuntu <= 25.10); 失败则回退 26.04 新包名 (qemu-user-static 已成虚拟包)
+          if sudo apt-get install -y --no-install-recommends \
                 qemu-user-static binfmt-support debootstrap unzip curl python3 \
                 2>&1 | tee /tmp/apt-install.log; then
-            echo "::error::apt-get install 失败: $(tail -n 30 /tmp/apt-install.log | tr '\n' '|' | cut -c1-2000)"
-            for p in qemu-user-static binfmt-support debootstrap; do
-              if ! sudo apt-get install -y --no-install-recommends "$p" >/tmp/one.log 2>&1; then
-                echo "::error::单包定位 $p 失败: $(tail -n 8 /tmp/one.log | tr '\n' '|' | cut -c1-800)"
-              fi
-            done
-            exit 1
+            echo "::notice::qemu 包: 传统 qemu-user-static"
+          else
+            echo "::warning::传统包名失败 (Ubuntu 26.04+ 预期), 回退 qemu-user + qemu-user-binfmt"
+            if sudo apt-get install -y --no-install-recommends \
+                  qemu-user qemu-user-binfmt debootstrap unzip curl python3 \
+                  2>&1 | tee -a /tmp/apt-install.log; then
+              echo "::notice::qemu 包: 新版 qemu-user + qemu-user-binfmt"
+            else
+              echo "::error::apt-get install 最终失败: $(tail -n 40 /tmp/apt-install.log | tr '\n' '|' | cut -c1-2500)"
+              exit 1
+            fi
           fi
 
       - name: Verify qemu-arm binfmt
