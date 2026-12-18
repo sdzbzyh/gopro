@@ -119,6 +119,12 @@ jobs:
             echo "::error::${{ matrix.variant }} rootfs 缺失关键文件:$missing (共 $total 项)"
             exit 1
           fi
+          # docroot 必须是设备路径 — 曾误写宿主机构建路径导致实机 lighttpd 全站 404
+          tar -xzf "$T" -C /tmp/rc etc/lighttpd/lighttpd.conf 2>/dev/null || true
+          if ! grep -q 'server.document-root = "/var/www' /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null; then
+            echo "::error::lighttpd docroot 非设备路径: $(grep document-root /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null || echo 未找到conf)"
+            exit 1
+          fi
           echo "::notice::${{ matrix.variant }} 内容验收通过 ($total 项, 关键文件齐全)"
           # os-release 摘要 + webui 抓取日志
           mkdir -p /tmp/rc

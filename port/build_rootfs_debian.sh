@@ -60,11 +60,11 @@ printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf
 
 echo 'supertube' > /etc/hostname
 
-# 控制台降噪持久化 (与 bootstrap init 的 printk=5 呼应): ViXS watchdog 心跳刷屏
+# 控制台降噪持久化 (与 bootstrap init 的 printk=4 呼应): ViXS watchdog 心跳(warning级)刷屏
 # 注意: 本段在 chroot 内执行 (sh -eux), 必须用 chroot 绝对路径, 禁引 $ROOTFS!
 mkdir -p /etc/sysctl.d
 cat > /etc/sysctl.d/99-console.conf <<'EOF'
-kernel.printk = 5 4 1 5
+kernel.printk = 4 4 1 4
 EOF
 cat > /etc/apt/sources.list <<EOF
 deb http://deb.debian.org/debian ${SUITE} main contrib non-free-firmware
@@ -175,7 +175,8 @@ fi
 install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh "$WEBROOT/api/"
-sed "s|@DOCROOT@|$WEBROOT|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
+# 注意: @DOCROOT@ 必须替换成【设备上的绝对路径】, 不能用 $WEBROOT (宿主机构建路径 → 全站 404)
+sed "s|@DOCROOT@|/var/www/html|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
 if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then
   echo "WARN: mod_cgi.so 缺失, 降级移除 CGI (API 不可用)"
   sed -i '/mod_cgi/d; /cgi.assign/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"

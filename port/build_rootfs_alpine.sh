@@ -106,12 +106,12 @@ echo "[stage] apk-workload ok"
 echo supertube > /etc/hostname
 ln -sf /usr/share/zoneinfo/Asia/Hong_Kong /etc/localtime
 
-# 控制台降噪持久化 (与 bootstrap init 的 printk=5 呼应, 双保险):
-# ViXS watchdog 心跳持续刷串口 — 降 console 级别, dmesg 仍完整
+# 控制台降噪持久化 (与 bootstrap init 的 printk=4 呼应, 双保险):
+# ViXS watchdog 心跳为 warning 级 — console=4 只上屏 error+, dmesg 仍完整
 # 注意: 本段在 chroot 内执行 (sh -eux), 必须用 chroot 绝对路径, 禁引 $ROOTFS!
 mkdir -p /etc/sysctl.d
 cat > /etc/sysctl.d/99-console.conf <<'EOF'
-kernel.printk = 5 4 1 5
+kernel.printk = 4 4 1 4
 EOF
 
 # 串口控制台 (ttyS0 115200)
@@ -246,7 +246,9 @@ fi
 install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh "$WEBROOT/api/"
-sed "s|@DOCROOT@|$WEBROOT|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
+# 注意: @DOCROOT@ 必须替换成【设备上的绝对路径】, 不能用 $WEBROOT (那是宿主机构建路径,
+# 写进 conf 会导致设备上 lighttpd docroot 指向不存在的目录 → 全站 404, 实机踩坑)
+sed "s|@DOCROOT@|/var/www/localhost/htdocs|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
 if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then
   echo "WARN: mod_cgi.so 缺失, 降级移除 CGI (API 不可用)"
   sed -i '/mod_cgi/d; /cgi.assign/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"

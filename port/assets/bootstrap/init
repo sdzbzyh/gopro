@@ -12,9 +12,9 @@ mount -t sysfs sysfs /sys 2>/dev/null
 
 echo "[bootstrap] 引导层启动, root=$(mount 2>/dev/null | grep ' / ' | head -1)"
 
-# 控制台降噪: ViXS 内核 watchdog 驱动心跳 (Watchdog:flag=… count=…) 持续刷屏。
-# 只降 console 级别 (5=warning+), dmesg 环形缓冲完整保留, ATA 等告警仍可见。
-echo 5 > /proc/sys/kernel/printk 2>/dev/null || true
+# 控制台降噪: ViXS 内核 watchdog 驱动心跳 (Watchdog:flag=… count=…) 持续刷屏,
+# 实测为 warning(4) 级 — console 须降到 4 (只上屏 error+), dmesg 完整保留。
+echo 4 > /proc/sys/kernel/printk 2>/dev/null || true
 
 # 解析 root= (boot_hdd 通常传 root=/dev/sda1; 缺省也用 sda1)
 ROOTDEV=/dev/sda1

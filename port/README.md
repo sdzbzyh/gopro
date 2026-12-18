@@ -175,8 +175,9 @@ wpa_supplicant -B -Dnl80211 -iwlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf &
 - **在线升级 (覆盖式 v1)**: 桌面「系统管理 → 在线升级」→ 下载 Release `rootfs-latest` 最新包 →
   sha256 校验 → 备份 /etc,/root → 解包覆盖 `/` → 自动重启。**升级期间勿断电** (约 2–5 分钟)。
   内核 (uImage, 裸扇区) 不在覆盖范围: 内核变更仍需重刷。
-- **控制台降噪**: ViXS watchdog 心跳 (`Watchdog:flag=… count=…`) 已在引导层降为不上屏
-  (`kernel.printk=5`, 见 `assets/bootstrap/init` + `/etc/sysctl.d/99-console.conf`), `dmesg` 仍完整。
+- **控制台降噪**: ViXS watchdog 心跳 (`Watchdog:flag=… count=…`, warning 级) 已在引导层降为
+  不上屏 (`kernel.printk=4` 只上屏 error+, 见 `assets/bootstrap/init` + `/etc/sysctl.d/99-console.conf`),
+  `dmesg` 环形缓冲仍完整保留。
 - **安全模型**: 局域网信任 (root CGI, `X-Desk` 请求头防 CSRF 误触) — **勿将 80 端口暴露公网**;
   filebrowser 默认 admin/admin 务必修改。
 
