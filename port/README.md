@@ -28,22 +28,37 @@
 
 ## 1. 总体思路 (路线 A: 不动内核)
 
+**实际启动链 (由 com13.log 实机日志 + 出厂 load.sh/verify_firmware.sh 逆向确认):**
+
 ```
-PC: build_rootfs_*.sh  →  rootfs-*.tar.gz
-PC: prepare_disk.sh /dev/sdX  →  成品盘 (GPT + 352MiB 固件保留区 + ext4 rootfs + /boot/uImage_arm_gz)
-设备: 插盘上电 → U-Boot `boots`(ext2load /boot/uImage_arm_gz) → 3.10.12 内核
-      → 内嵌 initramfs (Morega init: 挂 /dev/sda1, switch_root) → 新系统 /sbin/init
+U-Boot bootcmd = boot_hdd clear
+  → 扫 image0 @LBA 4096 (2MiB): [name22=kernel_initrd][size4BE][uImage][md5尾34B]
+  → 失败则扫 image1 @LBA 335872 (164MiB); 两槽皆败 → 进 NOR 恢复循环
+  → 校验通过: 跳过 26B 分段头 cp.b → bootm → 出厂 3.10.12 内核 (内嵌 initramfs)
+  → initramfs init → load.sh: mount /dev/sda1 → mount squashfs /mnt/esquash/supertube_rootfs.squash
+  → switch_root 进 squashfs = 引导层 (busybox + pivot 脚本, 内容来自 rootfs tarball)
+  → 引导层 pivot_root 到 sda1 上的 ext4 → 真实系统 /sbin/init (OpenRC / sysvinit)
+```
+
+```
+PC: build_rootfs_*.sh  →  rootfs-*.tar.gz (内含 supertube_rootfs.squash 引导层 + /boot/uImage_arm_gz)
+PC: prepare_disk.sh /dev/sdX → 成品盘:
+      GPT | 保留区[0..352MiB): image0@2MiB + image1@164MiB | sda1 ext4@352MiB: rootfs + squash
+设备: 插盘上电 → 上述启动链 → 新系统 (root/gopro)
 ```
 
 - **NOR/恢复区完全不动**: 硬盘坏了/系统崩了, 拔盘即回到自动恢复 (SD/USB/网络下载 recovery.bin), 串口永远可救。
 - 内核复用出厂能力 (SATA/USB/网卡/WiFi 全驱动已内置), 现代化全部发生在用户态。
+- 引导层存在的原因: 出厂 init 只认 `supertube_rootfs.squash` 文件, 且内核**无 overlayfs**
+  → squashfs 只读, 必须借它 pivot 到可写 ext4 (脚本 `assets/bootstrap/init`)。
 
 ### 三条可用的内核来源 (任选)
 | 路径 | 说明 |
 |---|---|
-| **A1. 盘上 `/boot/uImage_arm_gz`** (推荐) | U-Boot env `boots=scsi scan;ext2load scsi 0 10000000 /boot/uImage_arm_gz;bootm`; 我们已把该内核放入 rootfs (`assets/boot/`, orsonzou 构建, 含同一 initramfs) |
-| **A2. NOR 内核 (已刷)** | env `bootf`: `sf read $loadaddr 0x180000 0x650000; bootm` — 盘上无需内核, 但需 env 指向 bootf |
-| **A3. HDD 固件槽 (FW1/FW2)** | U-Boot `boot_hdd1`: `scsi read 20000000 1000 5000; cp.b 2000001a 10000000 a00000; bootm` — 跳过 26B 头 (name22+size4) 后 bootm, 即 load.sh 同款镜像 |
+| **A1. image0 分段 @2MiB** (推荐, `prepare_disk.sh` 自动写) | U-Boot 默认 `bootcmd=boot_hdd clear`: 扫 2MiB 处 `kernel_initrd` 分段 → bootm; 分段格式与 recovery.bin 完全一致 (name22+size4+uImage+md5尾) |
+| **A2. image1 分段 @164MiB** (备槽) | `boot_hdd` 第一槽失败后的回退; `prepare_disk.sh` 写入相同分段, 双槽互备 |
+| **A3. 盘上 `/boot/uImage_arm_gz`** (手动回退) | env `boots=scsi scan;ext2load scsi 0 10000000 /boot/uImage_arm_gz;bootm` — **仅手动**; 注意 U-Boot ext2load 对 ext4 (extents/64bit) 兼容性差, `boot_hdd` 不依赖文件系统 |
+| **A4. NOR 内核 (已刷)** | env `bootf`: `sf read $loadaddr 0x180000 0x650000; bootm` — 盘上无需内核, 但需 env 指向 bootf |
 
 ---
 
@@ -57,24 +72,44 @@ Ubuntu runner 上构建两套 rootfs 并发布到 **Release `rootfs-latest`**:
 
 **方式二: 本地构建** (x86_64 Linux, 需外网):
 ```bash
-sudo apt install qemu-user-static binfmt-support curl python3 unzip debootstrap   # Ubuntu <= 25.10
-# Ubuntu 26.04+: sudo apt install qemu-user qemu-user-binfmt curl python3 unzip debootstrap
+sudo apt install qemu-user-static binfmt-support curl python3 unzip debootstrap squashfs-tools   # Ubuntu <= 25.10
+# Ubuntu 26.04+: sudo apt install qemu-user qemu-user-binfmt curl python3 unzip debootstrap squashfs-tools
 cd port
 ./build_rootfs_alpine.sh          # 推荐: Alpine armv7 + OpenRC, 自动探测 latest-stable (默认 root/gopro)
 # 或
 ./build_rootfs_debian.sh          # Debian trixie armhf + sysvinit (可传参 bookworm)
 ```
 > Debian 脚本**不装 systemd**: 目标内核无 CGROUPS/USER_NS/SECCOMP, sysvinit-core 是硬性要求。
+> 构建脚本会自动生成 `supertube_rootfs.squash` 引导层并打进 tarball (需 `mksquashfs` + `python3`)。
 
 ### 2.2 刷盘 (PC)
 ```bash
 sudo ./prepare_disk.sh /dev/sdX rootfs-alpine-armv7.tar.gz
 # sdX = SATA SSD/U盘 (会二次确认防误抹)
+# 做三件事: GPT+ext4 分区、解包 rootfs、写入 image0/image1 引导分段并回读校验
 ```
 
-### 2.3 上电
-- 插盘 → 上电 → 串口 (GND TX RX VCC, 底部近螺丝→顶部, 115200) 应看到: U-Boot → `loading kernel from HDD` → Linux → switch_root → getty。
-- 登录 `root / gopro`, 然后: `passwd` 改密码, `ip addr` / SSH (端口 22)。
+### 2.3 上电与预期串口日志
+插盘 → 上电 → 串口 (GND TX RX VCC, 底部近螺丝→顶部, 115200) 预期:
+```
+U-Boot ... boot_hdd ...
+<3.10.12 内核启动, SATA 枚举 Hitachi ...>
+[    x.x] squashfs: ...
+[bootstrap] 引导层启动 ...          ← squashfs 引导层被 switch_root 进入
+[bootstrap] pivot_root 完成, 启动真实系统 /sbin/init
+OpenRC (Alpine) / sysvinit (Debian) 启动日志 ...
+d411 login:        (或 getty on ttyS0)
+```
+登录 `root / gopro`, 然后: `passwd` 改密码, `ip addr` / SSH (端口 22)。
+
+**排障表:**
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| U-Boot 反复 `image header invalid` ×2 后进恢复 | image0/image1 分段没写入或损坏 | 重跑 `prepare_disk.sh` (看 `[5/5] 回读校验` 是否 OK) |
+| `Failed to switch_root` 后 reboot 循环 | sda1 上没有 `supertube_rootfs.squash` | 用新版 tarball (含 squash) 重刷; 或旧包重跑 `prepare_disk.sh` (会现场构建) |
+| 卡在 `[bootstrap] FATAL ... 调试 shell` | sda1 没有 `/sbin/init` 或分区没挂上 | shell 里 `mount /dev/sda1 /mnt/newroot` 看内容; 重跑刷盘 |
+| 内核起来但网口/WiFi 不工作 | 驱动模块未加载 | WiFi 见 §2.5; 网口应内置 (boot log 有 SynopGMAC) |
 
 ### 2.4 备选: 不拔盘, 设备内安装 (盘已分好区但没装系统)
 见 `install_to_sda1.sh` 头注释 (TFTP/nc 把 tarball 送进恢复 shell 再解包)。
@@ -175,8 +210,10 @@ python3 mk_uimage.py verify out.uimage
 | `build_rootfs_debian.sh` | 构建 Debian trixie armhf + sysvinit rootfs |
 | `fetch_webui.sh` | 下载 aria2 前端 + filebrowser 到 rootfs (构建脚本自动调用) |
 | `../.github/workflows/build-rootfs.yml` | Actions: 矩阵构建两套 rootfs → Release `rootfs-latest` |
-| `prepare_disk.sh` | PC 端刷盘 (GPT + 352MiB 保留区 + ext4 + rootfs) |
-| `install_to_sda1.sh` | 设备端备选安装 (恢复 shell 内解包) |
+| `prepare_disk.sh` | PC 端刷盘 (GPT + 保留区 image0/image1 分段 + ext4 rootfs + 引导层 squash) |
+| `install_to_sda1.sh` | 设备端备选安装 (恢复 shell 内解包 + 写 image0/image1) |
+| `elf_deps.py` | ELF 依赖收集 (PT_INTERP/DT_NEEDED 闭包), 构建引导层时抽取 busybox 动态库 |
+| `assets/bootstrap/init` | squashfs 引导层 init: pivot_root 到 sda1 真实系统, 失败进串口调试 shell |
 | `mk_uimage.py` | 厂商 uImage 打包/校验 (hcrc@4 变体) |
 | `assets/lib/modules/3.10.12/AR6004/` | 出厂 WiFi 模块 (vermagic 3.10.12) |
 | `assets/lib/firmware/{ath6k,ar3k}/` | WiFi/BT 固件 |

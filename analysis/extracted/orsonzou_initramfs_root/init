@@ -1,0 +1,129 @@
+#!/bin/sh
+#****************************************************************************
+
+#  Copyright(c) 2014 by Morega Systems Inc. ALL RIGHTS RESERVED.
+
+#  This Information is proprietary to Morega Systems Inc., Toronto, Ontario
+#  (Morega) and MAY NOT be copied by any method or incorporated into
+#  another program without the express written consent of Morega. This
+#  Information or any portion thereof remains the property of Morega. The
+#  Information contained herein is believed to be accurate and Morega
+#  assumes no responsibility or liability for its use in any way and conveys
+#  no license or title under any patent or copyright and makes no
+#  representation or warranty that this Information is free from patent or
+#  copyright infringement.
+
+#****************************************************************************
+
+#Mount things needed by this script
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+
+#Create device nodes
+mknod /dev/loop2 b 7 2
+mknod /dev/loop3 b 7 3
+
+#Function for parsing command line options with "=" in them
+# get_opt("init=/sbin/init") will return "/sbin/init"
+get_opt() {
+    echo "$@" | cut -d "=" -f 2
+}
+
+wait_root_ready() {
+    local rootdev=`basename $1`
+    local timeout=0
+    while [ 1 ]; do
+        [ -e /sys/class/block/${rootdev} ] && return 0
+	echo "waiting for $1 ready..."
+	sleep 2
+	timeout=$((timeout+1))
+	[ ${timeout} -ge 10 ] && { echo "timeout, use default root=/dev/sda1"; root="/dev/sda1"; return 1; }
+    done
+}
+
+upgrade_firmware()
+{
+    exec 0</dev/console
+    exec 1>/dev/console
+    exec 2>/dev/console
+    exec ${init} $*
+}
+
+reboot_board()
+{
+    echo "Rebooting board..."
+    mount | grep '/proc' || mount -o rw,nodev,nosuid,noexec -t proc proc /proc
+    chmod 700 /proc
+    mount | grep '/sys' || mount -o rw,nodev,nosuid,noexec -t sysfs sys /sys
+    chmod 700 /sys
+    echo -10 > /sys/class/reset/main_dongle_keepalive
+    sleep 100
+}
+
+#Defaults
+init="/sbin/init"
+root="/dev/sda1"
+rootdelay=1
+shell=default
+reset_button=0
+esquash_rootfs=/mnt/esquash/supertube_rootfs.squash
+ST_DEBUG_MODE=$(dd if=/dev/mtdblock2 bs=1 skip=$((0x10000)) count=16 2>/dev/null)
+
+#Process command line options
+for i in $(cat /proc/cmdline); do
+    case $i in
+	root\=*)
+	    root=$(get_opt $i)
+	    ;;
+	init\=*)
+	    init=$(get_opt $i)
+	    ;;
+	rootdelay\=*)
+	    rootdelay=$(get_opt $i)
+	    ;;
+	shell\=*)
+	    shell=$(get_opt $i)
+	    ;;
+	button\=*)
+	    reset_button=$(get_opt $i)
+	    ;;
+    esac
+done
+
+echo "sleep ${rootdelay} seconds,${ST_DEBUG_MODE}"
+sleep ${rootdelay}
+
+if [ "${shell}" = "shell" ]; then
+    /bin/echo "'shell=on' found in /proc/cmdline"
+    #Disable kernel messages from popping onto the screen
+    echo 0 > /proc/sys/kernel/printk
+    exec sh
+elif [ "${shell}" = "upgrade" ] || [ ! -e "/load.sh" ]; then
+    /bin/echo "'shell=upgrade', continue..."
+    upgrade_firmware
+else
+    #home/tools/prepare_sda.sh ${reset_button} || { echo "Errors found in HDD"; reboot_board; }
+    /bin/echo "'shell=default', switch root"
+    if [ `echo ${ST_DEBUG_MODE} | grep "^ST_DEBUG=ON"` ]; then
+        echo "get load.sh from ${root}"
+        wait_root_ready "${root}"
+        mount "${root}" /media
+        [ -f /media/load.sh ] && cp -f /media/load.sh /.
+        umount /media
+    fi
+    . /load.sh
+    load || { echo "Errors found in loading Rootfs or Firmware"; reboot_board; }
+    #Check if $init exists and is executable
+    if [[ -x "/newroot/${init}" ]] ; then
+	#Unmount all other mounts so that the ram used by
+	#the initramfs can be cleared after switch_root
+	umount /sys /proc
+	
+	#Switch to the new root and execute init
+	exec switch_root /newroot "${init}"
+    fi
+
+    #This will only be run if the exec above failed
+    echo "Failed to switch_root"
+    reboot_board
+fi

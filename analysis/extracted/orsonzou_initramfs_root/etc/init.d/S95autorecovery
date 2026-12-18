@@ -1,0 +1,60 @@
+#!/bin/sh
+#****************************************************************************
+
+#  Copyright(c) 2014 by Morega Systems Inc. ALL RIGHTS RESERVED.
+
+#  This Information is proprietary to Morega Systems Inc., Toronto, Ontario
+#  (Morega) and MAY NOT be copied by any method or incorporated into
+#  another program without the express written consent of Morega. This
+#  Information or any portion thereof remains the property of Morega. The
+#  Information contained herein is believed to be accurate and Morega
+#  assumes no responsibility or liability for its use in any way and conveys
+#  no license or title under any patent or copyright and makes no
+#  representation or warranty that this Information is free from patent or
+#  copyright infringement.
+
+#****************************************************************************
+
+tryNtpConnect()
+{
+    local NTPSITE=''
+    while [ 1 ]; do
+        for NTPSITE in "time.gopro.com" "time.windows.com" "time.nrc.ca" "time.nist.gov" "nist1.aol-ca.truetime.com"; do
+            NtpReturn=$(ntpdate ${NTPSITE})
+            if [ $? -eq 0 ]; then
+	        echo "Got time from ${NTPSITE}"
+		return 0
+            fi
+        done
+	sleep 10
+        echo "FAILED TO SYNC WITH ALL NTP SERVERS, Try again!"
+    done
+    return 1
+}
+
+autorecovery_apps()
+{
+    cat /proc/cmdline | grep " Autorecovery=yes " && return
+    echo "S95autorecovery"
+    tryNtpConnect &
+    #touch /root/force_wifi_on
+    /home/tools/auto_recovery.sh &
+}
+
+case "$1" in
+  start)
+	autorecovery_apps
+	echo "OK"
+	;;
+  stop)
+	echo -n "Stopping S95morega: "
+	echo "OK"
+	;;
+  restart|reload)
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?

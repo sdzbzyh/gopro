@@ -22,6 +22,8 @@ SUITE="${1:-trixie}"
 QEMU_ARM="$(command -v qemu-arm-static 2>/dev/null || command -v qemu-arm 2>/dev/null || true)"
 [ -n "$QEMU_ARM" ] || { echo "需要 qemu ARM 解释器: apt install qemu-user-static 或 qemu-user qemu-user-binfmt"; exit 1; }
 command -v debootstrap >/dev/null || { echo "需要 debootstrap (apt install debootstrap)"; exit 1; }
+command -v python3 >/dev/null || { echo "需要 python3"; exit 1; }
+command -v mksquashfs >/dev/null || { echo "需要 mksquashfs (apt install squashfs-tools)"; exit 1; }
 
 mkdir -p build
 if [ ! -d "$ROOTFS/debootstrap" ]; then
@@ -68,9 +70,10 @@ apt-get update
 apt-get install -y --no-install-recommends sysvinit-core
 
 # --- 基础系统 (必须成功) ---
+# busybox: 引导层 bootstrap squashfs 需要 (elf_deps 抽取其动态库)
 apt-get install -y --no-install-recommends \
   openssh-server sudo iproute2 ifupdown wpasupplicant \
-  e2fsprogs fdisk less vim htop curl ca-certificates tzdata iw rsync tmux lighttpd
+  e2fsprogs fdisk less vim htop curl ca-certificates tzdata iw rsync tmux lighttpd busybox
 
 # DHCP 客户端 (trixie 仍为 isc-dhcp-client; 缺失时回退 dhcpcd-base)
 apt-get install -y --no-install-recommends isc-dhcp-client \
@@ -129,6 +132,31 @@ mkdir -p "$ROOTFS/root"
 timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/html" \
   2>&1 | tee "$ROOTFS/root/webui-fetch.log" || true
 
+# --- 引导层 bootstrap squashfs (出厂 initramfs 要求盘上有 /supertube_rootfs.squash) ---
+echo "[stage] 构建 bootstrap squashfs ..."
+STAGE="$PWD/build/bootstrap"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"/bin "$STAGE"/sbin "$STAGE"/lib "$STAGE"/etc "$STAGE"/proc \
+         "$STAGE"/sys "$STAGE"/dev "$STAGE"/mnt/newroot "$STAGE"/tmp "$STAGE"/root \
+         "$STAGE"/var "$STAGE"/run
+cp -a "$ROOTFS/bin/busybox" "$STAGE/bin/busybox"
+DEPS=$(python3 elf_deps.py "$ROOTFS" bin/busybox)
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  mkdir -p "$STAGE/$(dirname "$rel")"
+  cp -a "$ROOTFS/$rel" "$STAGE/$rel"
+done <<< "$DEPS"
+for a in sh mount umount mkdir pivot_root switch_root echo sleep cat ln ps kill grep sed; do
+  ln -sf busybox "$STAGE/bin/$a"
+done
+cp assets/bootstrap/init "$STAGE/sbin/init"
+chmod 0755 "$STAGE/sbin/init"
+rm -f "$ROOTFS/supertube_rootfs.squash"
+mksquashfs "$STAGE" "$ROOTFS/supertube_rootfs.squash" -comp gzip -noappend -all-root >/dev/null
+rm -rf "$STAGE"
+echo "[stage] bootstrap squashfs: $(du -h "$ROOTFS/supertube_rootfs.squash" | cut -f1)"
+
+echo "[stage] 打包 $OUT ..."
 timeout 900 tar -czf "$OUT" -C "$ROOTFS" .
 echo "=================================================="
 echo "完成: $OUT ($(du -h "$OUT" | cut -f1))  [Debian ${SUITE} armhf]"

@@ -22,6 +22,8 @@ QEMU_ARM="$(command -v qemu-arm-static 2>/dev/null || command -v qemu-arm 2>/dev
 [ -d /proc/sys/fs/binfmt_misc ] || { echo "binfmt_misc 未挂载"; exit 1; }
 ls /proc/sys/fs/binfmt_misc/qemu-arm >/dev/null 2>&1 || { echo "qemu-arm binfmt 未注册 (apt install binfmt-support 或 qemu-user-binfmt)"; exit 1; }
 command -v curl >/dev/null || { echo "需要 curl"; exit 1; }
+command -v python3 >/dev/null || { echo "需要 python3"; exit 1; }
+command -v mksquashfs >/dev/null || { echo "需要 mksquashfs (apt install squashfs-tools / apk add squashfs-tools)"; exit 1; }
 
 mkdir -p build
 
@@ -189,6 +191,32 @@ echo "[stage] chroot 完成, 已卸载"
 mkdir -p "$ROOTFS/root"
 timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs" \
   2>&1 | tee "$ROOTFS/root/webui-fetch.log" || true
+
+# --- 引导层 bootstrap squashfs ---
+# 出厂 initramfs 启动流程要求盘上有 /supertube_rootfs.squash: 它被 mount 后
+# switch_root 进入, 内容 = busybox + pivot 脚本, 再 pivot 到 sda1 上的本 rootfs。
+echo "[stage] 构建 bootstrap squashfs ..."
+STAGE="$PWD/build/bootstrap"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"/bin "$STAGE"/sbin "$STAGE"/lib "$STAGE"/etc "$STAGE"/proc \
+         "$STAGE"/sys "$STAGE"/dev "$STAGE"/mnt/newroot "$STAGE"/tmp "$STAGE"/root \
+         "$STAGE"/var "$STAGE"/run
+cp -a "$ROOTFS/bin/busybox" "$STAGE/bin/busybox"
+DEPS=$(python3 elf_deps.py "$ROOTFS" bin/busybox)
+while IFS= read -r rel; do
+  [ -n "$rel" ] || continue
+  mkdir -p "$STAGE/$(dirname "$rel")"
+  cp -a "$ROOTFS/$rel" "$STAGE/$rel"
+done <<< "$DEPS"
+for a in sh mount umount mkdir pivot_root switch_root echo sleep cat ln ps kill grep sed; do
+  ln -sf busybox "$STAGE/bin/$a"
+done
+cp assets/bootstrap/init "$STAGE/sbin/init"
+chmod 0755 "$STAGE/sbin/init"
+rm -f "$ROOTFS/supertube_rootfs.squash"
+mksquashfs "$STAGE" "$ROOTFS/supertube_rootfs.squash" -comp gzip -noappend -all-root >/dev/null
+rm -rf "$STAGE"
+echo "[stage] bootstrap squashfs: $(du -h "$ROOTFS/supertube_rootfs.squash" | cut -f1)"
 
 echo "[stage] 打包 $OUT ..."
 timeout 900 tar -czf "$OUT" -C "$ROOTFS" .

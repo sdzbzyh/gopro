@@ -1,0 +1,66 @@
+#!/bin/sh
+# GoPro Supertube 引导层 (位于 supertube_rootfs.squash, 由出厂 initramfs switch_root 进入)
+#
+# 出厂 initramfs 流程: mount /dev/sda1 → mount squashfs → switch_root 到本脚本。
+# 本脚本再 pivot_root 到 sda1 上的真实 rootfs (可写 ext4), 之后 exec 真正的 /sbin/init。
+# 任何一步失败都会在串口打印 [bootstrap] 标记并进入调试 shell, 便于诊断。
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+
+echo "[bootstrap] 引导层启动, root=$(mount 2>/dev/null | grep ' / ' | head -1)"
+
+# 过程文件系统 (devtmpfs 已由出厂 load.sh 挂载于 /dev)
+mount -t proc proc /proc 2>/dev/null
+mount -t sysfs sysfs /sys 2>/dev/null
+
+# 解析 root= (boot_hdd 通常传 root=/dev/sda1; 缺省也用 sda1)
+ROOTDEV=/dev/sda1
+for w in $(cat /proc/cmdline 2>/dev/null); do
+  case "$w" in
+    root=*) ROOTDEV="${w#root=}" ;;
+  esac
+done
+case "$ROOTDEV" in
+  /dev/*) ;;
+  *) ROOTDEV=/dev/sda1 ;;
+esac
+
+NEWROOT=/mnt/newroot
+mkdir -p "$NEWROOT"
+
+# 重新挂载真实 root 分区 (出厂 load.sh 挂载点在旧根上, 切换后路径已不可见)
+if ! mount "$ROOTDEV" "$NEWROOT" 2>/dev/null; then
+  echo "[bootstrap] 挂载 $ROOTDEV 失败, 试 /dev/sda1"
+  ROOTDEV=/dev/sda1
+  mount "$ROOTDEV" "$NEWROOT" || {
+    echo "[bootstrap] FATAL: 无法挂载 root 分区, 进入调试 shell"
+    exec sh
+  }
+fi
+
+if [ ! -x "$NEWROOT/sbin/init" ]; then
+  echo "[bootstrap] FATAL: $ROOTDEV 上没有可执行的 /sbin/init, 进入调试 shell"
+  exec sh
+fi
+
+# 在新根上预挂载 (pivot_root 之后挂载点路径才正确)
+mount -t proc proc "$NEWROOT/proc" 2>/dev/null
+mount -t sysfs sysfs "$NEWROOT/sys" 2>/dev/null
+mount -t devtmpfs devtmpfs "$NEWROOT/dev" 2>/dev/null
+
+cd "$NEWROOT" || { echo "[bootstrap] FATAL: cd 失败"; exec sh; }
+mkdir -p .oldroot
+
+if pivot_root . .oldroot 2>/dev/null; then
+  umount -l /.oldroot 2>/dev/null
+  echo "[bootstrap] pivot_root 完成, 启动真实系统 /sbin/init"
+  exec /sbin/init
+fi
+
+# 兜底: 部分 busybox 无 pivot_root applet 时用 switch_root
+echo "[bootstrap] pivot_root 不可用, 尝试 switch_root"
+if switch_root . /sbin/init 2>/dev/null; then
+  : # switch_root 成功则不会返回
+fi
+
+echo "[bootstrap] FATAL: 切换 root 失败, 进入调试 shell"
+exec sh

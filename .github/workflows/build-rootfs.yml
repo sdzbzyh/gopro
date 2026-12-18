@@ -39,13 +39,13 @@ jobs:
           fi
           # 安装: 优先传统包名 (Ubuntu <= 25.10); 失败则回退 26.04 新包名 (qemu-user-static 已成虚拟包)
           if sudo apt-get install -y --no-install-recommends \
-                qemu-user-static binfmt-support debootstrap unzip curl python3 \
+                qemu-user-static binfmt-support debootstrap unzip curl python3 squashfs-tools \
                 2>&1 | tee /tmp/apt-install.log; then
             echo "::notice::qemu 包: 传统 qemu-user-static"
           else
             echo "::warning::传统包名失败 (Ubuntu 26.04+ 预期), 回退 qemu-user + qemu-user-binfmt"
             if sudo apt-get install -y --no-install-recommends \
-                  qemu-user qemu-user-binfmt debootstrap unzip curl python3 \
+                  qemu-user qemu-user-binfmt debootstrap unzip curl python3 squashfs-tools \
                   2>&1 | tee -a /tmp/apt-install.log; then
               echo "::notice::qemu 包: 新版 qemu-user + qemu-user-binfmt"
             else
@@ -90,7 +90,7 @@ jobs:
           chk() { grep -q "/$1\$" /tmp/list.txt || missing="$missing $1"; }
           for f in etc/os-release boot/uImage_arm_gz \
                    lib/modules/3.10.12/AR6004/ath6kl_usb.ko \
-                   usr/local/bin/filebrowser; do
+                   usr/local/bin/filebrowser supertube_rootfs.squash; do
             chk "$f"
           done
           if [ "${{ matrix.variant }}" = "alpine" ]; then
@@ -109,9 +109,9 @@ jobs:
           fi
           if [ -n "$missing" ]; then
             echo "::error::${{ matrix.variant }} rootfs 缺失关键文件:$missing (共 $total 项)"
-          else
-            echo "::notice::${{ matrix.variant }} 内容验收通过 ($total 项, 关键文件齐全)"
+            exit 1
           fi
+          echo "::notice::${{ matrix.variant }} 内容验收通过 ($total 项, 关键文件齐全)"
           # os-release 摘要 + webui 抓取日志
           mkdir -p /tmp/rc
           tar -xzf "$T" -C /tmp/rc ./etc/os-release 2>/dev/null || tar -xzf "$T" -C /tmp/rc etc/os-release
