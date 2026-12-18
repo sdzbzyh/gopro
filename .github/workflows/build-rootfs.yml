@@ -58,9 +58,16 @@ jobs:
         run: ls -l /proc/sys/fs/binfmt_misc/qemu-arm
 
       - name: Build rootfs (${{ matrix.variant }})
+        shell: bash
         run: |
-          sudo ./port/build_rootfs_${{ matrix.variant }}.sh
-          sudo chown -R "$(id -u):$(id -g)" port/
+          set -o pipefail
+          if sudo ./port/build_rootfs_${{ matrix.variant }}.sh 2>&1 | tee /tmp/build.log; then
+            sudo chown -R "$(id -u):$(id -g)" port/
+          else
+            rc=${PIPESTATUS[0]}
+            echo "::error::build_rootfs_${{ matrix.variant }} 失败 rc=$rc: $(tail -n 50 /tmp/build.log | tr '\n' '|' | cut -c1-3000)"
+            exit $rc
+          fi
 
       - name: Checksums
         run: |

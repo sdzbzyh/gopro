@@ -74,6 +74,7 @@ mount -t sysfs sysfs "$ROOTFS/sys"
 mount --bind /dev "$ROOTFS/dev"
 mount --bind /dev/pts "$ROOTFS/dev/pts"
 
+echo "[stage] chroot 配置开始"
 chroot "$ROOTFS" /bin/sh -eux <<'CHROOT'
 apk update
 
@@ -162,10 +163,12 @@ done
 rm -f /usr/bin/qemu-arm-static /usr/bin/qemu-arm
 apk cache clean 2>/dev/null || true
 CHROOT
+echo "[stage] chroot 完成"
 
 # Web 界面资产 (宿主机下载, 尽力而为)
 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs"
 
+echo "[stage] 打包 $OUT ..."
 tar -czf "$OUT" -C "$ROOTFS" .
 echo "=================================================="
 echo "完成: $OUT ($(du -h "$OUT" | cut -f1))  [Alpine ${ALPINE_VER} armv7]"
