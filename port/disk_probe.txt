@@ -1,0 +1,93 @@
+########## disk_probe 2026-12-18 09:13:58 UTC dev=/dev/sdb ##########
+
+===== 1. 盘与分区 =====
+NAME     SIZE FSTYPE LABEL MOUNTPOINT
+sdb    465.8G              
+└─sdb1 465.4G ext4         
+--- fdisk -l ---
+Disk /dev/sdb: 465.76 GiB, 500107862016 bytes, 976773168 sectors
+Disk model:                 
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+Disklabel type: gpt
+Disk identifier: 1CA726C4-852F-47C9-A04C-F6851FD7B190
+
+Device      Start       End   Sectors   Size Type
+/dev/sdb1  720896 976773134 976052239 465.4G Linux filesystem
+--- blkid ---
+/dev/sdb1: UUID="01d982c7-5d67-42e5-b4b8-a1058bdf7aaf" BLOCK_SIZE="4096" TYPE="ext4" PARTLABEL="goproroot" PARTUUID="eec152c8-8b68-47df-b919-50cda8cd1216"
+
+===== 2. image0 @2MiB (LBA4096) 与 image1 @164MiB (LBA335872) =====
+--- @LBA 4096 头2块 (name22+size4+uImage魔数) ---
+0000000 6b 65 72 6e 65 6c 5f 69 6e 69 74 72 64 00 00 00  >kernel_initrd...<
+0000016 00 00 00 00 00 00 00 65 1e 0a 27 05 19 56 95 df  >.......e..'..V..<
+0000032 13 8b 59 07 20 45 00 65 1d ca 60 00 00 00 60 00  >..Y. E.e..`...`.<
+0000048 00 00 b3 95 72 c4 05 02 02 03 6f 72 73 6f 6e 7a  >....r.....orsonz<
+0000064 6f 75 5f 72 65 63 6f 76 65 72 79 00 00 00 00 00  >ou_recovery.....<
+0000080 00 00 00 00 00 00 00 00 00 00 5d 00 00 80 00 ff  >..........].....<
+0000096 ff ff ff ff ff ff ff 00 03 00 34 4b db 62 6c 5b  >..........4K.bl[<
+0000112 86 ab 04 72 08 c2 0e 11 cd ad 9a dd b0 5c 3e 81  >...r.........\>.<
+--- @LBA 335872 头2块 (name22+size4+uImage魔数) ---
+0000000 6b 65 72 6e 65 6c 5f 69 6e 69 74 72 64 00 00 00  >kernel_initrd...<
+0000016 00 00 00 00 00 00 00 64 f9 37 27 05 19 56 c7 44  >.......d.7'..V.D<
+0000032 59 1d 57 fd 04 c3 00 64 f8 f7 60 00 00 00 60 00  >Y.W....d..`...`.<
+0000048 00 00 b9 f8 cd d6 05 02 02 03 73 75 70 65 72 74  >..........supert<
+0000064 75 62 65 30 31 5f 76 53 54 31 2e 30 31 2e 30 30  >ube01_vST1.01.00<
+0000080 2e 30 30 2e 32 35 5f 31 33 31 5d 00 00 00 04 ff  >.00.25_131].....<
+0000096 ff ff ff ff ff ff ff 00 03 00 34 4b db 62 6c 5b  >..........4K.bl[<
+0000112 86 ab 04 72 08 c2 0e 11 cd ad 9a dd b0 5c 3e 81  >...r.........\>.<
+--- python3 解析+md5 校验 (三段链) ---
+@LBA 4096:
+  +0: kernel_initrd size=6626826 md5=FAIL(flag=0x0020 tail=e163dffcfcba423f090fc86ba241f9f6 calc=8467d0ebae66b745fcadde3b77e5bfd5) [uImage size=6626762 name='orsonzou_recovery']
+  +6626886: 链结束或非法 (name=b'\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff')
+@LBA 335872:
+  +0: kernel_initrd size=6617399 md5=OK [uImage size=6617335 name='supertube01_vST1.01.00.00.25_131']
+  +6617459: rootfs size=12623872 md5=OK
+  +19241391: moregafw_tar size=15949824 md5=OK
+  +35191275: 链结束或非法 (name=b'\x00supertube01_vST1.01.0')
+
+===== 3. sda1 文件系统内容 (只读挂载) =====
+--- 根目录 (出厂布局特征 vs 我们的 rootfs) ---
+总计 536648
+drwxr-xr-x  5 root root      4096 2016年10月11日 .
+drwxrwxrwt 17 root root       500 12月18日 17:13 ..
+drwxr-xr-x  2 root root      4096 2016年10月11日 contents
+drwx------  2 root root     16384 2015年 1月13日 lost+found
+-rw-r--r--  1 root root  12623872 1970年 1月 1日 supertube_rootfs.squash
+-rw-------  1 root root 536870912 12月18日 16:35 .swapfile
+drwxr-xr-x 10 root root      4096 12月18日 17:04 system
+--- 关键文件 ---
+  有: supertube_rootfs.squash (12623872 字节) hsqs���W<��h������������>��`�ފ�ؒ��7zX
+  无: sbin/init
+  无: etc/os-release
+  无: boot/uImage_arm_gz
+  无: etc/passwd
+--- 占用 ---
+561M	/tmp/tmp.G4fAJmpAtx
+
+===== 4. SATA/磁盘健康 (ATA 写错误是上一轮日志的焦点) =====
+[    0.857522] ata1: DUMMY
+[    0.857524] ata2: SATA max UDMA/133 abar m2048@0xf7c3a000 port 0xf7c3a180 irq 29 lpm-pol 3
+[    0.857525] ata3: DUMMY
+[    0.857527] ata4: SATA max UDMA/133 abar m2048@0xf7c3a000 port 0xf7c3a280 irq 29 lpm-pol 0
+[    0.857528] ata5: DUMMY
+[    1.227659] ata2: SATA link up 6.0 Gbps (SStatus 133 SControl 300)
+[    1.228714] ata2.00: ATA-10: WDC WD1005FBYZ-01YCBB2, RR07, max UDMA/133
+[    1.284990] ata2.00: 1953525168 sectors, multi 16: LBA48 NCQ (depth 32), AA
+[    1.288445] ata2.00: Features: NCQ-sndrcv NCQ-prio
+[    1.316974] ata2.00: configured for UDMA/133
+[    1.687861] ata4: SATA link down (SStatus 0 SControl 300)
+--- ATA 错误计数 ---
+0
+--- smartctl (若安装: apt install smartmontools) ---
+smartctl 7.4 2023-08-01 r5530 [x86_64-linux-6.12.117+deb13-amd64] (local build)
+Copyright (C) 2002-23, Bruce Allen, Christian Franke, www.smartmontools.org
+
+/dev/sdb: USB bridge [0x152d:0x0539 (0x401)] type is ambiguous: '[unsupported]' or 'sat'
+Please specify device type with the -d option.
+
+Use smartctl -h to get a usage summary
+
+
+########## 完成 ##########
