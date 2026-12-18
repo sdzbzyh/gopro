@@ -42,8 +42,8 @@ URL="https://dl-cdn.alpinelinux.org/alpine/${BRANCH}/releases/${ARCH}/${TAR}"
 echo "Alpine 版本: ${ALPINE_VER} (分支 ${BRANCH})"
 if [ ! -f "build/$TAR" ]; then
   echo "下载 $URL"
-  curl -fL --max-time 300 -o "build/$TAR" "$URL" || {
-    echo "下载失败。请到 https://dl-cdn.alpinelinux.org/alpine/ 查找 armv7 minirootfs 并重试"; exit 1; }
+  curl -fsSL --retry 3 --retry-delay 5 --max-time 600 -o "build/$TAR" "$URL" || {
+    echo "下载失败 (curl rc=$?)。请到 https://dl-cdn.alpinelinux.org/alpine/ 查找 armv7 minirootfs 并重试"; exit 1; }
 fi
 rm -rf "$ROOTFS"; mkdir -p "$ROOTFS"
 tar -xzf "build/$TAR" -C "$ROOTFS"

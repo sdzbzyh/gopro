@@ -65,7 +65,9 @@ jobs:
             sudo chown -R "$(id -u):$(id -g)" port/
           else
             rc=${PIPESTATUS[0]}
-            echo "::error::build_rootfs_${{ matrix.variant }} 失败 rc=$rc: $(tail -n 50 /tmp/build.log | tr '\n' '|' | cut -c1-3000)"
+            # 剥离 curl/apt 的 \r 进度刷屏与进度行, 再取尾部
+            diag=$(tr '\r' '\n' < /tmp/build.log | grep -vE '^[[:space:]]*$|^[[:space:]]*[0-9]+% ' | tail -n 40 | tr '\n' '|' | cut -c1-3000)
+            echo "::error::build_rootfs_${{ matrix.variant }} 失败 rc=$rc: $diag"
             exit $rc
           fi
 
