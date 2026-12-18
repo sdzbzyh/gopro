@@ -6,11 +6,11 @@
 # 任何一步失败都会在串口打印 [bootstrap] 标记并进入调试 shell, 便于诊断。
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
 
-echo "[bootstrap] 引导层启动, root=$(mount 2>/dev/null | grep ' / ' | head -1)"
-
 # 过程文件系统 (devtmpfs 已由出厂 load.sh 挂载于 /dev)
 mount -t proc proc /proc 2>/dev/null
 mount -t sysfs sysfs /sys 2>/dev/null
+
+echo "[bootstrap] 引导层启动, root=$(mount 2>/dev/null | grep ' / ' | head -1)"
 
 # 解析 root= (boot_hdd 通常传 root=/dev/sda1; 缺省也用 sda1)
 ROOTDEV=/dev/sda1

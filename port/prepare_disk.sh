@@ -54,8 +54,14 @@ set -e
 sleep 1
 [ -b "$PART" ] || { echo "分区节点 $PART 未出现"; exit 1; }
 
-echo "[2/5] 格式化 ext4 (与出厂 prepare_sda.sh 同为 ext4) ..."
-mkfs.ext4 -F -L goproroot "$PART"
+echo "[2/5] 格式化 ext4 (关闭内核 3.10 不认识的新特性) ..."
+# 实机教训: 新版 mkefs 默认 metadata_csum_seed(0x2000)/metadata_csum/64bit,
+# 3.10 ext4 以 "unsupported optional features (2000)" 拒挂 → 启动失败。
+# 回退链兼容不同版本 e2fsprogs (不认识 ^orphan_file 等旧版自动降级)。
+mkfs.ext4 -F -O '^metadata_csum_seed,^metadata_csum,^64bit,^orphan_file' -L goproroot "$PART" \
+  || mkfs.ext4 -F -O '^metadata_csum_seed,^metadata_csum,^64bit' -L goproroot "$PART" \
+  || mkfs.ext4 -F -O '^metadata_csum_seed' -L goproroot "$PART" \
+  || mkfs.ext4 -F -L goproroot "$PART"
 
 echo "[3/5] 解包 rootfs ..."
 MNT="$(mktemp -d)"
@@ -86,9 +92,9 @@ if [ ! -f "$MNT/supertube_rootfs.squash" ]; then
     mkdir -p "$STAGE/$(dirname "$rel")"
     cp -a "$MNT/$rel" "$STAGE/$rel"
   done <<< "$DEPS"
-  for a in sh mount umount mkdir pivot_root switch_root echo sleep cat ln ps kill grep sed; do
-    ln -sf busybox "$STAGE/bin/$a"
-  done
+  while IFS= read -r a; do
+    if [ -n "$a" ]; then ln -sf busybox "$STAGE/bin/$a"; fi
+  done < assets/bootstrap/applets
   cp assets/bootstrap/init "$STAGE/sbin/init"
   chmod 0755 "$STAGE/sbin/init"
   mksquashfs "$STAGE" "$MNT/supertube_rootfs.squash" -comp gzip -noappend -all-root >/dev/null

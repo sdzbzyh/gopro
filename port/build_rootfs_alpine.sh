@@ -223,9 +223,9 @@ while IFS= read -r rel; do
   mkdir -p "$STAGE/$(dirname "$rel")"
   cp -a "$ROOTFS/$rel" "$STAGE/$rel"
 done <<< "$DEPS"
-for a in sh mount umount mkdir pivot_root switch_root echo sleep cat ln ps kill grep sed; do
-  ln -sf busybox "$STAGE/bin/$a"
-done
+while IFS= read -r a; do
+  if [ -n "$a" ]; then ln -sf busybox "$STAGE/bin/$a"; fi
+done < assets/bootstrap/applets
 cp assets/bootstrap/init "$STAGE/sbin/init"
 chmod 0755 "$STAGE/sbin/init"
 rm -f "$ROOTFS/supertube_rootfs.squash"

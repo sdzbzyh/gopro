@@ -115,6 +115,7 @@ d411 login:        (或 getty on ttyS0)
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | U-Boot 反复 `image header invalid` ×2 后进恢复 | 分段 md5/链格式错 (md5 必须覆盖段头), 或分段没写入 | 重跑新版 `prepare_disk.sh` (看 `[5/5] 回读校验` 是否三段全 OK) |
+| `EXT4-fs: Couldn't mount because of unsupported optional features (2000)` | 新版 mkefs 开了 `metadata_csum_seed`, 内核 3.10 不认识 | 新版 `prepare_disk.sh` 已关该特性重刷; 若手工 mkfs 用 `-O ^metadata_csum_seed,^metadata_csum,^64bit` |
 | 恢复流程跑起来 (自动下载/写盘/风扇响) | image 两槽都被判无效 → NOR 恢复 | 等它跑完或直接断电 (不写 NOR, 不会砖); 然后整盘重刷 |
 | load.sh 打印 `can't find rootfs` 后 reboot 循环 | 镜像缺 rootfs/moregafw 段 (load() 要求三段齐全) | 用新版 `prepare_disk.sh` 重刷 (已自动拼三段链) |
 | `Failed to switch_root` 后 reboot 循环 | sda1 上没有 `supertube_rootfs.squash` 且镜像 rootfs 段缺失 | 同上, 重刷 |
