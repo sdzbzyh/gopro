@@ -43,7 +43,7 @@ cp -a assets/boot/. "$ROOTFS/boot/"
 chroot "$ROOTFS" /debootstrap/debootstrap --second-stage
 
 # 注意: 外层 heredoc 为单引号 (不展开), SUITE 经环境变量传入 chroot 供内层 sources.list 使用
-SUITE="$SUITE" chroot "$ROOTFS" /bin/sh -eux <<'CHROOT'
+SUITE="$SUITE" timeout 1800 chroot "$ROOTFS" /bin/sh -eux <<'CHROOT'
 export DEBIAN_FRONTEND=noninteractive
 
 # chroot 内禁止启动服务 (防 sshd/lighttpd 等在构建期跑起来)
@@ -125,9 +125,9 @@ apt-get clean
 CHROOT
 
 # Web 界面资产 (宿主机下载, 尽力而为)
-./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/html"
+timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/html"
 
-tar -czf "$OUT" -C "$ROOTFS" .
+timeout 900 tar -czf "$OUT" -C "$ROOTFS" .
 echo "=================================================="
 echo "完成: $OUT ($(du -h "$OUT" | cut -f1))  [Debian ${SUITE} armhf]"
 echo "下一步: sudo ./prepare_disk.sh /dev/sdX rootfs-debian-armhf.tar.gz"

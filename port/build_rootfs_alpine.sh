@@ -80,18 +80,22 @@ mount --bind /dev "$ROOTFS/dev"
 mount --bind /dev/pts "$ROOTFS/dev/pts"
 
 echo "[stage] chroot 配置开始"
-chroot "$ROOTFS" /bin/sh -eux <<'CHROOT'
+timeout 1800 chroot "$ROOTFS" /bin/sh -eux <<'CHROOT'
 apk update
+echo "[stage] apk-update ok"
 
 # --- 基础系统 (必须成功) ---
 apk add alpine-base openssh sudo wpa_supplicant wpa_supplicant-openrc \
         e2fsprogs e2fsprogs-extra util-linux htop vim curl ca-certificates tzdata \
         iproute2 iw rsync tmux lighttpd
+echo "[stage] apk-core ok"
 
 # --- 负载软件 (单个失败不致命) ---
 for p in samba aria2 minidlna ffmpeg; do
+  echo "[stage] apk pkg $p ..."
   apk add "$p" || echo "WARN: apk add $p 失败, 跳过"
 done
+echo "[stage] apk-workload ok"
 
 # 主机名 / 时区
 echo supertube > /etc/hostname
@@ -167,14 +171,22 @@ done
 # 清理
 rm -f /usr/bin/qemu-arm-static /usr/bin/qemu-arm
 apk cache clean 2>/dev/null || true
+echo "[stage] config ok"
 CHROOT
-echo "[stage] chroot 完成"
+
+# 必须在 tar 之前显式卸载 (trap 只在脚本退出时触发):
+# 若带着挂载打包, tar 会走进 /proc/kcore (稀疏巨文件) 无限读取而挂死
+cleanup
+if [ -e "$ROOTFS/proc/self" ]; then
+  echo "错误: $ROOTFS/proc 仍处于挂载状态, 拒绝打包"; exit 1
+fi
+echo "[stage] chroot 完成, 已卸载"
 
 # Web 界面资产 (宿主机下载, 尽力而为)
-./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs"
+timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs"
 
 echo "[stage] 打包 $OUT ..."
-tar -czf "$OUT" -C "$ROOTFS" .
+timeout 900 tar -czf "$OUT" -C "$ROOTFS" .
 echo "=================================================="
 echo "完成: $OUT ($(du -h "$OUT" | cut -f1))  [Alpine ${ALPINE_VER} armv7]"
 echo "下一步: sudo ./prepare_disk.sh /dev/sdX rootfs-alpine-armv7.tar.gz"
