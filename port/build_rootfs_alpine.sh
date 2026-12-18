@@ -91,10 +91,13 @@ apk add alpine-base openssh sudo wpa_supplicant wpa_supplicant-openrc \
 echo "[stage] apk-core ok"
 
 # --- 负载软件 (单个失败不致命) ---
-for p in samba aria2 minidlna ffmpeg; do
+for p in samba aria2 ffmpeg; do
   echo "[stage] apk pkg $p ..."
   apk add "$p" || echo "WARN: apk add $p 失败, 跳过"
 done
+# minidlna 的 OpenRC 服务脚本在 -openrc 子包
+echo "[stage] apk pkg minidlna ..."
+apk add minidlna minidlna-openrc || echo "WARN: apk add minidlna 失败, 跳过"
 echo "[stage] apk-workload ok"
 
 # 主机名 / 时区
@@ -182,8 +185,10 @@ if [ -e "$ROOTFS/proc/self" ]; then
 fi
 echo "[stage] chroot 完成, 已卸载"
 
-# Web 界面资产 (宿主机下载, 尽力而为)
-timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs"
+# Web 界面资产 (宿主机下载, 尽力而为; 日志入 rootfs 供 CI 验收展示)
+mkdir -p "$ROOTFS/root"
+timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs" \
+  2>&1 | tee "$ROOTFS/root/webui-fetch.log" || true
 
 echo "[stage] 打包 $OUT ..."
 timeout 900 tar -czf "$OUT" -C "$ROOTFS" .

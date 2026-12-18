@@ -86,19 +86,25 @@ jobs:
           tar -tzf "$T" > /tmp/list.txt
           total=$(wc -l < /tmp/list.txt)
           missing=""
-          for f in etc/os-release sbin/init boot/uImage_arm_gz \
+          # 用后缀匹配 (兼容 Debian usrmerge: /sbin→usr/sbin, /lib/modules→usr/lib/modules)
+          chk() { grep -q "/$1\$" /tmp/list.txt || missing="$missing $1"; }
+          for f in etc/os-release boot/uImage_arm_gz \
                    lib/modules/3.10.12/AR6004/ath6kl_usb.ko \
-                   usr/local/bin/filebrowser etc/rc.local; do
-            grep -qE "^\./?$f\$" /tmp/list.txt || missing="$missing $f"
+                   usr/local/bin/filebrowser; do
+            chk "$f"
           done
-          # 变体相关抽查
           if [ "${{ matrix.variant }}" = "alpine" ]; then
-            for f in var/www/localhost/htdocs/index.html usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlna etc/init.d/sshd; do
-              grep -qE "^\./?$f\$" /tmp/list.txt || missing="$missing $f"
+            for f in sbin/init etc/init.d/sshd etc/local.d/filebrowser.start \
+                     var/www/localhost/htdocs/index.html \
+                     usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlnad \
+                     etc/init.d/minidlna; do
+              chk "$f"
             done
           else
-            for f in var/www/html/index.html usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlna etc/init.d/ssh; do
-              grep -qE "^\./?$f\$" /tmp/list.txt || missing="$missing $f"
+            for f in sbin/init etc/init.d/ssh etc/rc.local \
+                     var/www/html/index.html \
+                     usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlnad; do
+              chk "$f"
             done
           fi
           if [ -n "$missing" ]; then
@@ -106,10 +112,15 @@ jobs:
           else
             echo "::notice::${{ matrix.variant }} 内容验收通过 ($total 项, 关键文件齐全)"
           fi
-          # os-release 摘要
+          # os-release 摘要 + webui 抓取日志
           mkdir -p /tmp/rc
           tar -xzf "$T" -C /tmp/rc ./etc/os-release 2>/dev/null || tar -xzf "$T" -C /tmp/rc etc/os-release
           echo "::notice::$(tr '\n' ' ' < /tmp/rc/etc/os-release)"
+          if tar -xzf "$T" -C /tmp/rc ./root/webui-fetch.log 2>/dev/null; then
+            echo "::notice::webui-fetch: $(tr '\n' '|' < /tmp/rc/root/webui-fetch.log | cut -c1-1500)"
+          else
+            echo "::warning::rootfs 内无 webui-fetch.log"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -124,6 +135,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+
       - uses: actions/download-artifact@v4
         with:
           path: dist

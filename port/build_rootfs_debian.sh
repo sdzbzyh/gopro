@@ -124,8 +124,10 @@ rm -f /usr/bin/qemu-arm-static /usr/bin/qemu-arm
 apt-get clean
 CHROOT
 
-# Web 界面资产 (宿主机下载, 尽力而为)
-timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/html"
+# Web 界面资产 (宿主机下载, 尽力而为; 日志入 rootfs 供 CI 验收展示)
+mkdir -p "$ROOTFS/root"
+timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/html" \
+  2>&1 | tee "$ROOTFS/root/webui-fetch.log" || true
 
 timeout 900 tar -czf "$OUT" -C "$ROOTFS" .
 echo "=================================================="

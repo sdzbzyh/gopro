@@ -63,19 +63,23 @@ fi
 [ "$GOT_UI" -eq 1 ] || echo "[webui] 警告: aria2 前端下载失败 (lighttpd 仍会启动, 可稍后手动放入 $WEBROOT)"
 
 # ---------- filebrowser ----------
-URL="$(jget https://api.github.com/repos/filebrowser/filebrowser/releases/latest 'filebrowser-linux-armv7\.tar\.gz$')"
-if [ -n "$URL" ]; then
-  tmp="$(mktemp -d)"
-  if curl -fsSL --max-time 60 -o "$tmp/fb.tgz" "$URL"; then
-    tar -xzf "$tmp/fb.tgz" -C "$tmp" 2>/dev/null || true
-    FB="$(find "$tmp" -maxdepth 2 -type f -name filebrowser 2>/dev/null | head -n1)"
-    if [ -n "$FB" ]; then
-      install -m 0755 "$FB" "$ROOTFS/usr/local/bin/filebrowser" \
-        && echo "[webui] filebrowser → /usr/local/bin/filebrowser"
-    fi
+# 首选免 API 直链 (asset 名无版本号, 不受 api.github.com 限流影响), 失败再走 release API
+FB_URL="https://github.com/filebrowser/filebrowser/releases/latest/download/filebrowser-linux-armv7.tar.gz"
+tmp="$(mktemp -d)"
+if ! curl -fsSL --max-time 60 -o "$tmp/fb.tgz" "$FB_URL"; then
+  FB_URL="$(jget https://api.github.com/repos/filebrowser/filebrowser/releases/latest 'filebrowser-linux-armv7\.tar\.gz$')"
+  if [ -z "$FB_URL" ] || ! curl -fsSL --max-time 60 -o "$tmp/fb.tgz" "$FB_URL"; then
+    echo "[webui] 警告: filebrowser armv7 下载失败 (跳过)"
+    rm -rf "$tmp"; exit 0
   fi
-  rm -rf "$tmp"
-else
-  echo "[webui] 警告: 未找到 filebrowser armv7 资产 (跳过)"
 fi
+tar -xzf "$tmp/fb.tgz" -C "$tmp" 2>/dev/null || true
+FB="$(find "$tmp" -maxdepth 2 -type f -name filebrowser 2>/dev/null | head -n1)"
+if [ -n "$FB" ]; then
+  install -m 0755 "$FB" "$ROOTFS/usr/local/bin/filebrowser" \
+    && echo "[webui] filebrowser → /usr/local/bin/filebrowser"
+else
+  echo "[webui] 警告: filebrowser 包内未找到二进制"
+fi
+rm -rf "$tmp"
 exit 0
