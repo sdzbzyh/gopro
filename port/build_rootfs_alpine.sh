@@ -108,8 +108,9 @@ ln -sf /usr/share/zoneinfo/Asia/Hong_Kong /etc/localtime
 
 # 控制台降噪持久化 (与 bootstrap init 的 printk=5 呼应, 双保险):
 # ViXS watchdog 心跳持续刷串口 — 降 console 级别, dmesg 仍完整
-mkdir -p "$ROOTFS/etc/sysctl.d"
-cat > "$ROOTFS/etc/sysctl.d/99-console.conf" <<'EOF'
+# 注意: 本段在 chroot 内执行 (sh -eux), 必须用 chroot 绝对路径, 禁引 $ROOTFS!
+mkdir -p /etc/sysctl.d
+cat > /etc/sysctl.d/99-console.conf <<'EOF'
 kernel.printk = 5 4 1 5
 EOF
 
