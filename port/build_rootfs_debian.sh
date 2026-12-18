@@ -142,6 +142,11 @@ mkdir -p "$ROOTFS/root"
 timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/html" \
   2>&1 | tee "$ROOTFS/root/webui-fetch.log" || true
 
+# docroot 权限加固: lighttpd 以非 root 用户读取, 路径链不可遍历/文件
+# 不可读 → 实机 403 Forbidden。a+rX 只加不减, 安全。
+chmod -R a+rX "$ROOTFS/var/www" 2>/dev/null || true
+chmod a+rX "$ROOTFS/var" 2>/dev/null || true
+
 # --- 引导层 bootstrap squashfs (出厂 initramfs 要求盘上有 /supertube_rootfs.squash) ---
 echo "[stage] 构建 bootstrap squashfs ..."
 STAGE="$PWD/build/bootstrap"

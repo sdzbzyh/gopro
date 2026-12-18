@@ -207,6 +207,11 @@ mkdir -p "$ROOTFS/root"
 timeout 300 ./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs" \
   2>&1 | tee "$ROOTFS/root/webui-fetch.log" || true
 
+# docroot 权限加固: lighttpd 以非 root (server.username=lighttpd) 读取,
+# 路径链不可遍历/文件不可读 → 实机 403 Forbidden。a+rX 只加不减, 安全。
+chmod -R a+rX "$ROOTFS/var/www" 2>/dev/null || true
+chmod a+rX "$ROOTFS/var" 2>/dev/null || true
+
 # --- 引导层 bootstrap squashfs ---
 # 出厂 initramfs 启动流程要求盘上有 /supertube_rootfs.squash: 它被 mount 后
 # switch_root 进入, 内容 = busybox + pivot 脚本, 再 pivot 到 sda1 上的本 rootfs。

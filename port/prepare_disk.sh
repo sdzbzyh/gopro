@@ -70,6 +70,10 @@ if ! tar -xzf "$TARBALL" -C "$MNT"; then
   echo "tar 失败, 卸载并中止"; umount "$MNT" || true; rmdir "$MNT"; exit 1
 fi
 
+# docroot 权限加固 (与构建端一致): lighttpd 非 root 读取, 防 403 Forbidden
+chmod -R a+rX "$MNT/var/www" 2>/dev/null || true
+chmod a+rX "$MNT/var" 2>/dev/null || true
+
 # 引导内核兜底 (U-Boot boots 手动回退路径)
 if [ ! -f "$MNT/boot/uImage_arm_gz" ]; then
   echo "[3/5] 包内无 /boot/uImage_arm_gz, 放入 port/assets 内核"
