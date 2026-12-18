@@ -58,6 +58,11 @@ https://dl-cdn.alpinelinux.org/alpine/${BRANCH}/main
 https://dl-cdn.alpinelinux.org/alpine/${BRANCH}/community
 EOF
 
+# chroot 内 DNS: 显式公共 DNS (minirootfs 无 resolv.conf; 宿主机可能是 systemd stub 127.0.0.53,
+# chroot 内无监听会导致 "DNS: transient error")。设备上 DHCP 后会被 default.script 覆盖。
+rm -f "$ROOTFS/etc/resolv.conf"
+printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "$ROOTFS/etc/resolv.conf"
+
 # 携带出厂资产 (3.10.12 模块 + AR6004/AR3k 固件 + 引导内核)
 mkdir -p "$ROOTFS/lib" "$ROOTFS/boot"
 cp -a assets/lib/modules/. "$ROOTFS/lib/modules/"

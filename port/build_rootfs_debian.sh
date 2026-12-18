@@ -53,6 +53,9 @@ exit 101
 EOF
 chmod +x /usr/sbin/policy-rc.d
 
+# chroot 内 DNS: 显式公共 DNS (防宿主机 systemd stub 127.0.0.53 在 chroot 内失效)
+printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf
+
 echo 'supertube' > /etc/hostname
 cat > /etc/apt/sources.list <<EOF
 deb http://deb.debian.org/debian ${SUITE} main contrib non-free-firmware
