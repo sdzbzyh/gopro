@@ -78,6 +78,39 @@ jobs:
           cat "SHA256SUMS-${{ matrix.variant }}.txt"
           ls -lh rootfs-*.tar.gz
 
+      - name: Verify rootfs contents
+        shell: bash
+        run: |
+          set -eo pipefail
+          T=$(ls port/rootfs-*.tar.gz)
+          tar -tzf "$T" > /tmp/list.txt
+          total=$(wc -l < /tmp/list.txt)
+          missing=""
+          for f in etc/os-release sbin/init boot/uImage_arm_gz \
+                   lib/modules/3.10.12/AR6004/ath6kl_usb.ko \
+                   usr/local/bin/filebrowser etc/rc.local; do
+            grep -qE "^\./?$f\$" /tmp/list.txt || missing="$missing $f"
+          done
+          # 变体相关抽查
+          if [ "${{ matrix.variant }}" = "alpine" ]; then
+            for f in var/www/localhost/htdocs/index.html usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlna etc/init.d/sshd; do
+              grep -qE "^\./?$f\$" /tmp/list.txt || missing="$missing $f"
+            done
+          else
+            for f in var/www/html/index.html usr/bin/aria2c usr/sbin/smbd usr/bin/ffmpeg usr/sbin/minidlna etc/init.d/ssh; do
+              grep -qE "^\./?$f\$" /tmp/list.txt || missing="$missing $f"
+            done
+          fi
+          if [ -n "$missing" ]; then
+            echo "::error::${{ matrix.variant }} rootfs 缺失关键文件:$missing (共 $total 项)"
+          else
+            echo "::notice::${{ matrix.variant }} 内容验收通过 ($total 项, 关键文件齐全)"
+          fi
+          # os-release 摘要
+          mkdir -p /tmp/rc
+          tar -xzf "$T" -C /tmp/rc ./etc/os-release 2>/dev/null || tar -xzf "$T" -C /tmp/rc etc/os-release
+          echo "::notice::$(tr '\n' ' ' < /tmp/rc/etc/os-release)"
+
       - uses: actions/upload-artifact@v4
         with:
           name: rootfs-${{ matrix.variant }}
@@ -99,10 +132,19 @@ jobs:
       - name: Publish to GitHub Release "rootfs-latest"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
+          set -eo pipefail
           ls -lh dist/
-          gh release view rootfs-latest >/dev/null 2>&1 || \
+          gh --version | head -1
+          if gh release view rootfs-latest >/tmp/rel.log 2>&1; then
+            echo "::notice::release rootfs-latest 已存在, 将覆盖更新"
+          else
             gh release create rootfs-latest \
               --title "Prebuilt rootfs (Alpine armv7 / Debian armhf)" \
-              --notes "由 GitHub Actions 自动构建。配合仓库 port/prepare_disk.sh 使用: 刷盘 → 插入设备 → 上电。登录 root/gopro (务必修改)。"
-          gh release upload rootfs-latest dist/* --clobber
+              --notes "由 GitHub Actions 自动构建。配合仓库 port/prepare_disk.sh 使用: 刷盘 → 插入设备 → 上电。登录 root/gopro (务必修改)。" \
+              >>/tmp/rel.log 2>&1 || { echo "::error::release create 失败: $(tr '\n' '|' < /tmp/rel.log | cut -c1-2000)"; exit 1; }
+          fi
+          gh release upload rootfs-latest dist/* --clobber >>/tmp/rel.log 2>&1 \
+            || { echo "::error::release upload 失败: $(tr '\n' '|' < /tmp/rel.log | cut -c1-2000)"; exit 1; }
+          echo "::notice::release rootfs-latest 发布成功: $(ls dist/ | tr '\n' ' ')"
