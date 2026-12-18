@@ -1,31 +1,47 @@
 #!/usr/bin/env bash
-# build_rootfs_alpine.sh — 在 x86_64 Linux PC 上构建 Alpine armv7 (ARMv7 hard-float) rootfs
-# 产物: ./rootfs-alpine-armv7.tar.gz  (含出厂携带的 ath6kl 驱动/固件 + 引导内核)
+# build_rootfs_alpine.sh — 在 x86_64 Linux PC (或 GitHub Actions) 上构建 Alpine armv7 rootfs
+# 产物: ./rootfs-alpine-armv7.tar.gz
+#   含: 出厂 ath6kl 驱动/固件 + 引导内核 + 负载软件 (samba/aria2/lighttpd/minidlna/ffmpeg)
+#       + Web 界面 (aria2 前端 @80, filemanager @8080) + SSH (root/gopro)
 #
-# 前置 (Debian/Ubuntu 示例):
-#   sudo apt install qemu-user-static binfmt-support
-#   # 确认 binfmt 注册: ls /proc/sys/fs/binfmt_misc/qemu-arm
-#   # 需要外网访问 dl-cdn.alpinelinux.org
+# 前置 (Debian/Ubuntu/CI):
+#   sudo apt install qemu-user-static binfmt-support curl python3 unzip
+#   需要外网: dl-cdn.alpinelinux.org, api.github.com
 #
-# 用法: ./build_rootfs_alpine.sh [ALPINE_VERSION]   # 默认 3.20.3
+# 用法: ./build_rootfs_alpine.sh [ALPINE_VERSION|latest]   # 默认 latest (自动探测最新稳定版)
 set -euo pipefail
 cd "$(dirname "$0")"
-ALPINE_VER="${1:-3.20.3}"
 ARCH=armv7
 ROOTFS="$PWD/build/alpine-rootfs"
 OUT="$PWD/rootfs-alpine-armv7.tar.gz"
+ALPINE_VER="${1:-latest}"
 
 command -v qemu-arm-static >/dev/null || { echo "需要 qemu-arm-static (apt install qemu-user-static)"; exit 1; }
 [ -d /proc/sys/fs/binfmt_misc ] || { echo "binfmt_misc 未挂载"; exit 1; }
 ls /proc/sys/fs/binfmt_misc/qemu-arm >/dev/null 2>&1 || { echo "qemu-arm binfmt 未注册 (apt install binfmt-support)"; exit 1; }
+command -v curl >/dev/null || { echo "需要 curl"; exit 1; }
 
 mkdir -p build
-TAR="alpine-minirootfs-${ALPINE_VER}-${ARCH}.tar.gz"
-URL="https://dl-cdn.alpinelinux.org/alpine/v${ALPINE_VER%.*}/releases/${ARCH}/${TAR}"
+
+# --- 确定版本与 minirootfs 文件名 ---
+if [ "$ALPINE_VER" = "latest" ]; then
+  echo "探测 latest-stable minirootfs ..."
+  YAML="$(curl -fsSL --max-time 60 \
+    "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/${ARCH}/latest-releases.yaml" || true)"
+  TAR="$(printf '%s' "$YAML" | grep -oE "alpine-minirootfs-[0-9]+\.[0-9]+\.[0-9]+-${ARCH}\.tar\.gz" | head -n1 || true)"
+  if [ -z "$TAR" ]; then echo "探测失败, 请显式指定版本: $0 3.24.0"; exit 1; fi
+  ALPINE_VER="${TAR#alpine-minirootfs-}"; ALPINE_VER="${ALPINE_VER%-${ARCH}.tar.gz}"
+  BRANCH="v${ALPINE_VER%.*}"
+else
+  BRANCH="v${ALPINE_VER%.*}"
+  TAR="alpine-minirootfs-${ALPINE_VER}-${ARCH}.tar.gz"
+fi
+URL="https://dl-cdn.alpinelinux.org/alpine/${BRANCH}/releases/${ARCH}/${TAR}"
+echo "Alpine 版本: ${ALPINE_VER} (分支 ${BRANCH})"
 if [ ! -f "build/$TAR" ]; then
   echo "下载 $URL"
-  curl -fL -o "build/$TAR" "$URL" || {
-    echo "下载失败。请到 https://dl-cdn.alpinelinux.org/alpine/ 查找最新 armv7 minirootfs 并重试"; exit 1; }
+  curl -fL --max-time 300 -o "build/$TAR" "$URL" || {
+    echo "下载失败。请到 https://dl-cdn.alpinelinux.org/alpine/ 查找 armv7 minirootfs 并重试"; exit 1; }
 fi
 rm -rf "$ROOTFS"; mkdir -p "$ROOTFS"
 tar -xzf "build/$TAR" -C "$ROOTFS"
@@ -34,10 +50,9 @@ tar -xzf "build/$TAR" -C "$ROOTFS"
 cp "$(command -v qemu-arm-static)" "$ROOTFS/usr/bin/"
 
 # 仓库版本与下载版本一致 (chroot 内为单引号 heredoc, 故在此处写入)
-ALPINE_BRANCH="v${ALPINE_VER%.*}"
 cat > "$ROOTFS/etc/apk/repositories" <<EOF
-https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/main
-https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/community
+https://dl-cdn.alpinelinux.org/alpine/${BRANCH}/main
+https://dl-cdn.alpinelinux.org/alpine/${BRANCH}/community
 EOF
 
 # 携带出厂资产 (3.10.12 模块 + AR6004/AR3k 固件 + 引导内核)
@@ -58,9 +73,16 @@ mount --bind /dev/pts "$ROOTFS/dev/pts"
 
 chroot "$ROOTFS" /bin/sh -eux <<'CHROOT'
 apk update
+
+# --- 基础系统 (必须成功) ---
 apk add alpine-base openssh sudo wpa_supplicant wpa_supplicant-openrc \
         e2fsprogs e2fsprogs-extra util-linux htop vim curl ca-certificates tzdata \
-        iproute2 iw
+        iproute2 iw rsync tmux lighttpd
+
+# --- 负载软件 (单个失败不致命) ---
+for p in samba aria2 minidlna ffmpeg; do
+  apk add "$p" || echo "WARN: apk add $p 失败, 跳过"
+done
 
 # 主机名 / 时区
 echo supertube > /etc/hostname
@@ -97,6 +119,17 @@ insmod /lib/modules/3.10.12/AR6004/ath6kl_usb.ko debug_quirks=0x800220 2>/dev/nu
 EOF
 chmod +x /etc/local.d/mods.start
 
+# filemanager (filebrowser) 自启: http://<ip>:8080  (默认 admin/admin, 首次登录请改)
+mkdir -p /var/lib
+cat > /etc/local.d/filebrowser.start <<'EOF'
+#!/bin/sh
+[ -x /usr/local/bin/filebrowser ] || exit 0
+start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
+  /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db --port 8080 \
+  >>/var/log/filebrowser.log 2>&1
+EOF
+chmod +x /etc/local.d/filebrowser.start
+
 # WiFi 配置模板
 cat > /etc/wpa_supplicant/wpa_supplicant.conf <<'EOF'
 ctrl_interface=/var/run/wpa_supplicant
@@ -107,18 +140,30 @@ update_config=1
 # }
 EOF
 
-# 服务
+# 服务: 基础
 rc-update add sshd default
 rc-update add local default
 rc-update add networking default
+rc-update add lighttpd default 2>/dev/null || true
 rc-update add wpa_supplicant default 2>/dev/null || true
+
+# 服务: 负载 (名称按发行版实际提供为准, 逐个尝试)
+for s in samba samba-server sambaserver; do
+  rc-update add "$s" default 2>/dev/null && break
+done
+for s in minidlna; do
+  rc-update add "$s" default 2>/dev/null || echo "WARN: 无 $s 服务 (包可能未安装)"
+done
 
 # 清理
 rm -f /usr/bin/qemu-arm-static
 apk cache clean 2>/dev/null || true
 CHROOT
 
+# Web 界面资产 (宿主机下载, 尽力而为)
+./fetch_webui.sh "$ROOTFS" "$ROOTFS/var/www/localhost/htdocs"
+
 tar -czf "$OUT" -C "$ROOTFS" .
 echo "=================================================="
-echo "完成: $OUT ($(du -h "$OUT" | cut -f1))"
-echo "下一步: sudo ./prepare_disk.sh /dev/sdX  (将该 tar 刷到硬盘)"
+echo "完成: $OUT ($(du -h "$OUT" | cut -f1))  [Alpine ${ALPINE_VER} armv7]"
+echo "下一步: sudo ./prepare_disk.sh /dev/sdX rootfs-alpine-armv7.tar.gz"

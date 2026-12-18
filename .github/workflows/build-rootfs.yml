@@ -1,0 +1,72 @@
+name: build-rootfs
+
+on:
+  push:
+    branches: [arena/be251bf1-gopro]
+    paths: ['port/**', '.github/workflows/build-rootfs.yml']
+  workflow_dispatch:
+  schedule:
+    # 每周一 03:17 UTC 重建, 跟进上游安全更新
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [alpine, debian]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support debootstrap unzip curl python3
+
+      - name: Verify qemu-arm binfmt
+        run: ls -l /proc/sys/fs/binfmt_misc/qemu-arm
+
+      - name: Build rootfs (${{ matrix.variant }})
+        run: |
+          sudo ./port/build_rootfs_${{ matrix.variant }}.sh
+          sudo chown -R "$(id -u):$(id -g)" port/
+
+      - name: Checksums
+        run: |
+          cd port
+          sha256sum rootfs-*.tar.gz > "SHA256SUMS-${{ matrix.variant }}.txt"
+          cat "SHA256SUMS-${{ matrix.variant }}.txt"
+          ls -lh rootfs-*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rootfs-${{ matrix.variant }}
+          path: |
+            port/rootfs-*.tar.gz
+            port/SHA256SUMS-*.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish to GitHub Release "rootfs-latest"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh dist/
+          gh release view rootfs-latest >/dev/null 2>&1 || \
+            gh release create rootfs-latest \
+              --title "Prebuilt rootfs (Alpine armv7 / Debian armhf)" \
+              --notes "由 GitHub Actions 自动构建。配合仓库 port/prepare_disk.sh 使用: 刷盘 → 插入设备 → 上电。登录 root/gopro (务必修改)。"
+          gh release upload rootfs-latest dist/* --clobber

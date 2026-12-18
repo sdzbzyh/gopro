@@ -49,14 +49,21 @@ PC: prepare_disk.sh /dev/sdX  →  成品盘 (GPT + 352MiB 固件保留区 + ext
 
 ## 2. 操作步骤
 
-### 2.1 构建 rootfs (PC, 需外网)
+### 2.1 获取 rootfs (二选一)
+
+**方式一 (推荐): 直接下载 CI 成品** — 本仓库 GitHub Actions (`build-rootfs.yml`) 每次提交/每周自动在
+Ubuntu runner 上构建两套 rootfs 并发布到 **Release `rootfs-latest`**:
+`rootfs-alpine-armv7.tar.gz` / `rootfs-debian-armhf.tar.gz` (+ SHA256SUMS)。下载后直接进入 2.2。
+
+**方式二: 本地构建** (x86_64 Linux, 需外网):
 ```bash
+sudo apt install qemu-user-static binfmt-support curl python3 unzip debootstrap
 cd port
-./build_rootfs_alpine.sh          # 推荐: Alpine armv7 + OpenRC  (默认 root/gopro)
+./build_rootfs_alpine.sh          # 推荐: Alpine armv7 + OpenRC, 自动探测 latest-stable (默认 root/gopro)
 # 或
-./build_rootfs_debian.sh          # Debian bookworm armhf + sysvinit
+./build_rootfs_debian.sh          # Debian trixie armhf + sysvinit (可传参 bookworm)
 ```
-前置: `sudo apt install qemu-user-static binfmt-support curl` (Debian 脚本另需 `debootstrap`)。
+> Debian 脚本**不装 systemd**: 目标内核无 CGROUPS/USER_NS/SECCOMP, sysvinit-core 是硬性要求。
 
 ### 2.2 刷盘 (PC)
 ```bash
@@ -81,6 +88,32 @@ wpa_supplicant -B -Dnl80211 -iwlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf
 udhcpc -i wlan0
 ```
 (出厂脚本 `assets/` 同级的 `../analysis/extracted/sqfs_rootfs_ramdisk/home/wifi/` 有完整 GPIO 上电时序, 如遇不枚举照抄 `test_gpio 46/49` 序列。)
+
+### 2.6 出厂即装的负载软件与 Web 界面
+
+两套 rootfs 均默认安装 (构建期注入, 开箱即用):
+
+| 端口 | 服务 | 说明 |
+|---|---|---|
+| 22/tcp | OpenSSH | `ssh root@<ip>` (root/gopro, 首次登录改密) |
+| 80/tcp | lighttpd + **aria2 Web 前端** | AriaNg (失败自动回退 webui-aria2), 管理下载任务 |
+| 8080/tcp | **filebrowser** | 文件管理器, 浏览/上传整个文件系统, 默认 `admin/admin` (务必修改) |
+| 6800/tcp | aria2 RPC | 按需启动, 见下方命令 |
+| 1900/udp | minidlna (DLNA/UPnP) | 媒体库默认扫描 `/var/lib/minidlna`, 媒体目录改 `/etc/minidlna.conf` 的 `media_dir=` |
+| — | Samba | 默认 `[homes]` 共享, 加共享改 `/etc/samba/smb.conf` |
+| — | ffmpeg | 软件转码/推流 (双 A9 软解能力有限; ViXS 硬件转码引擎为专有栈, 新系统不可用) |
+
+常用命令:
+```sh
+# 启动 aria2 RPC 供 Web 界面控制 (下载目录示例 /mnt/data 下载)
+mkdir -p /mnt/data/downloads
+aria2c --enable-rpc --rpc-listen-all --rpc-allow-origin-all --rpc-secret=changeme \
+       --dir=/mnt/data/downloads --max-concurrent-downloads=4
+
+# WiFi 开机后若未自动连, 手动 (配置见 /etc/wpa_supplicant/wpa_supplicant.conf)
+wpa_supplicant -B -Dnl80211 -iwlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf && udhcpc -i wlan0   # Alpine
+wpa_supplicant -B -Dnl80211 -iwlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf && dhclient wlan0     # Debian
+```
 
 ---
 
@@ -137,8 +170,10 @@ python3 mk_uimage.py verify out.uimage
 
 | 文件 | 说明 |
 |---|---|
-| `build_rootfs_alpine.sh` | 构建 Alpine armv7 rootfs (推荐) |
-| `build_rootfs_debian.sh` | 构建 Debian bookworm armhf + sysvinit rootfs |
+| `build_rootfs_alpine.sh` | 构建 Alpine armv7 rootfs (推荐, 自动探测 latest-stable) |
+| `build_rootfs_debian.sh` | 构建 Debian trixie armhf + sysvinit rootfs |
+| `fetch_webui.sh` | 下载 aria2 前端 + filebrowser 到 rootfs (构建脚本自动调用) |
+| `../.github/workflows/build-rootfs.yml` | Actions: 矩阵构建两套 rootfs → Release `rootfs-latest` |
 | `prepare_disk.sh` | PC 端刷盘 (GPT + 352MiB 保留区 + ext4 + rootfs) |
 | `install_to_sda1.sh` | 设备端备选安装 (恢复 shell 内解包) |
 | `mk_uimage.py` | 厂商 uImage 打包/校验 (hcrc@4 变体) |
