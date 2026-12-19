@@ -148,7 +148,7 @@ udhcpc -i wlan0
 | 8080/tcp | **filebrowser** | 文件管理器, 浏览/上传整个文件系统; 首次建库密码 `gopro-admin-2026` (≥12位; 若库由旧版随机密码生成, `grep -i password /var/log/filebrowser.log` 查看, 或停服务后 `filebrowser --database /var/lib/filebrowser.db users update admin --password <新密码>`) |
 | 6800/tcp | aria2 RPC | 按需启动, 见下方命令 |
 | 1900/udp | minidlna (DLNA/UPnP) | 媒体库默认扫描 `/var/lib/minidlna`, 媒体目录改 `/etc/minidlna.conf` 的 `media_dir=` |
-| — | Samba | 默认 `[homes]` 共享, 加共享改 `/etc/samba/smb.conf` |
+| 445/tcp | Samba | 登录 `root/gopro`, 共享 `[home]` = 整个文件系统; 加共享改 `/etc/samba/smb.conf` (账号构建期预建, 见 build_rootfs_*.sh) |
 | — | ffmpeg | 软件转码/推流 (双 A9 软解能力有限; ViXS 硬件转码引擎为专有栈, 新系统不可用) |
 
 > 内存: boot_hdd 内建 bootargs 只有 `mem=255M` (与出厂相同, 出厂系统也自建 512MB swapfile)。
@@ -175,11 +175,13 @@ wpa_supplicant -B -Dnl80211 -iwlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf &
 - **在线升级 (覆盖式 v1)**: 桌面「系统管理 → 在线升级」→ 下载 Release `rootfs-latest` 最新包 →
   sha256 校验 → 备份 /etc,/root → 解包覆盖 `/` → 自动重启。**升级期间勿断电** (约 2–5 分钟)。
   内核 (uImage, 裸扇区) 不在覆盖范围: 内核变更仍需重刷。
-- **控制台降噪**: ViXS watchdog 心跳 (`Watchdog:flag=… count=…`, warning 级) 已在引导层降为
-  不上屏 (`kernel.printk=4` 只上屏 error+, 见 `assets/bootstrap/init` + `/etc/sysctl.d/99-console.conf`),
-  `dmesg` 环形缓冲仍完整保留。
+- **控制台降噪 (实测闭环)**: ① ViXS watchdog 心跳 (`Watchdog:flag=… count=…`, KERN_ERR 级)
+  ② SynopGMAC 每 120s 周期 `Link UP eth0` 打印 (≤2 级, 非真闪断——全程无 down) ③ 硬盘 APM
+  磁头停靠咔嗒 (APM 128 → hdparm `-B 254` 除根)。守护 `/etc/local.d/printk.start`
+  (纯参数展开读值——busybox read 对该 /proc 文件取不到值) 恒压 console_loglevel=**2**:
+  串口静默, `dmesg` 环形缓冲完整保留, emergency/alert 仍上屏。
 - **安全模型**: 局域网信任 (root CGI, `X-Desk` 请求头防 CSRF 误触) — **勿将 80 端口暴露公网**;
-  filebrowser 默认 admin/admin 务必修改。
+  filebrowser 首次建库密码 `gopro-admin-2026` (≥12 位, 构建期已预置)。
 
 ---
 
