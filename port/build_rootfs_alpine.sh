@@ -239,8 +239,13 @@ cat > /etc/local.d/ntp.start <<'EOF'
 #!/bin/sh
 if [ -e /dev/rtc ] || [ -e /dev/rtc0 ]; then hwclock -s 2>/dev/null; fi
 (
-  ntpd -q -p time.cloudflare.com -p pool.ntp.org -p ntp.aliyun.com -p cn.ntp.org.cn \
-    >>/var/log/ntp.log 2>&1 || echo "ntpd 失败" >>/var/log/ntp.log
+  # 服务器列表由桌面「系统设置」写入 /etc/gopro/ntp.servers (每行一个), 缺省用默认四服务器
+  ARGS=""
+  if [ -s /etc/gopro/ntp.servers ]; then
+    while read -r s; do [ -n "$s" ] && ARGS="$ARGS -p $s"; done < /etc/gopro/ntp.servers
+  fi
+  [ -n "$ARGS" ] || ARGS=" -p time.cloudflare.com -p pool.ntp.org -p ntp.aliyun.com -p cn.ntp.org.cn"
+  ntpd -q $ARGS >>/var/log/ntp.log 2>&1 || echo "ntpd 失败" >>/var/log/ntp.log
   echo "校时后: $(date)" >>/var/log/ntp.log
 ) &
 EOF
@@ -318,12 +323,43 @@ update_config=1
 # }
 EOF
 
+# WiFi 按需自启: 桌面「WiFi 设置」(api/wifi.sh) 写入真实 network{} 后, 开机自动重连。
+# 不走 OpenRC wpa_supplicant 服务 — 单一管理器防双实例抢网卡。
+cat > /etc/local.d/wifi.start <<'EOF'
+#!/bin/sh
+CONF=/etc/wpa_supplicant/wpa_supplicant.conf
+[ -s "$CONF" ] || exit 0
+grep -q 'network={' "$CONF" || exit 0
+IF=$(iw dev 2>/dev/null | awk '$1=="Interface"{print $2; exit}')
+[ -n "$IF" ] || exit 0
+ip link set "$IF" up 2>/dev/null || true
+if ! pidof wpa_supplicant >/dev/null 2>&1; then
+  wpa_supplicant -B -i "$IF" -c "$CONF" 2>/dev/null || exit 0
+fi
+# 等关联 + 补 DHCP (最多 ~20s, 后台不阻塞启动)
+(
+  set +e
+  i=0; st=""
+  while [ $i -lt 15 ]; do
+    st=$(wpa_cli -i "$IF" status 2>/dev/null | awk -F= '/^wpa_state=/{print $2; exit}')
+    if [ "$st" = "COMPLETED" ]; then break; fi
+    sleep 1; i=$((i+1))
+  done
+  if [ "$st" = "COMPLETED" ]; then
+    if ! ip addr show "$IF" 2>/dev/null | grep -q 'inet '; then
+      udhcpc -i "$IF" -n -q -t 5 -T 3 >/dev/null 2>&1 || true
+    fi
+  fi
+) >/dev/null 2>&1 &
+EOF
+chmod +x /etc/local.d/wifi.start
+
 # 服务: 基础
 rc-update add sshd default
 rc-update add local default
 rc-update add networking default
 rc-update add lighttpd default 2>/dev/null || true
-rc-update add wpa_supplicant default 2>/dev/null || true
+# wpa_supplicant 不入 OpenRC: 由 /etc/local.d/wifi.start 按需拉起 (单一管理器)
 
 # 服务: 负载 (名称按发行版实际提供为准, 逐个尝试)
 for s in samba samba-server sambaserver; do
@@ -393,7 +429,8 @@ if [ -f "$WEBROOT/index.html" ] && [ ! -f "$WEBROOT/aria/index.html" ]; then
 fi
 install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
-install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh "$WEBROOT/api/"
+install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
+  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh "$WEBROOT/api/"
 # 注意: @DOCROOT@ 必须替换成【设备上的绝对路径】, 不能用 $WEBROOT (那是宿主机构建路径,
 # 写进 conf 会导致设备上 lighttpd docroot 指向不存在的目录 → 全站 404, 实机踩坑)
 sed "s|@DOCROOT@|/var/www/localhost/htdocs|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"

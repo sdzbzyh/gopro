@@ -111,6 +111,33 @@ body {
   box-shadow: 0 8px 30px rgba(0,0,0,.45);
 }
 
+/* 设置区: 分节 / 表单 / 表格 / 日志 */
+hr.sep { border: 0; border-top: 1px solid rgba(255,255,255,.1); margin: 18px 0 2px; }
+h3.sec { font-size: 13px; color: #90caf9; margin: 14px 0 8px; font-weight: 600; letter-spacing: .3px; }
+.formrow { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; align-items: center; }
+.formrow input, .formrow select {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+  color: #e0e1dd; border-radius: 8px; padding: 8px 10px; font-size: 13.5px; outline: none;
+}
+.formrow input:focus, .formrow select:focus { border-color: #42a5f5; }
+.formrow input[type="number"] { width: 78px; }
+.formrow select { max-width: 220px; }
+.formrow option { background: #14202f; }
+.tbl { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+.tbl th, .tbl td { padding: 6px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); }
+.tbl th { color: #90a4ae; font-size: 11.5px; font-weight: 600; }
+.tbl tr:hover td { background: rgba(255,255,255,.04); }
+.tbl .btn { padding: 4px 12px; font-size: 12.5px; border-radius: 7px; }
+#svcbtns i { font-style: normal; margin-left: 7px; opacity: .9; }
+.chk { font-size: 13px; color: #b0bec5; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.logbody { display: flex; flex-direction: column; }
+#logview {
+  flex: 1; min-height: 260px; margin-top: 12px;
+  background: #0b1320; border: 1px solid rgba(255,255,255,.1); border-radius: 10px;
+  padding: 12px; font-size: 12px; line-height: 1.55; font-family: ui-monospace, Menlo, Consolas, monospace;
+  overflow: auto; white-space: pre-wrap; word-break: break-all; user-select: text;
+}
+
 /* 小屏 */
 @media (max-width: 760px) {
   #widgets { display: none; }

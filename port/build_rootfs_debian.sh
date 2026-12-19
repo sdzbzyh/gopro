@@ -251,11 +251,38 @@ if command -v aria2c >/dev/null 2>&1; then
     --dir=/var/lib/aria2 --max-concurrent-downloads=4 \
     >>/var/log/aria2.log 2>&1 || true
 fi
+# WiFi 按需自启: 桌面「WiFi 设置」(api/wifi.sh) 写入真实 network{} 后, 开机自动重连
+if [ -s /etc/wpa_supplicant/wpa_supplicant.conf ] && grep -q 'network={' /etc/wpa_supplicant/wpa_supplicant.conf; then
+  IF=wlan0
+  ip link set "$IF" up || true
+  if ! pidof wpa_supplicant >/dev/null 2>&1; then
+    wpa_supplicant -B -i "$IF" -c /etc/wpa_supplicant/wpa_supplicant.conf || true
+  fi
+  ( set +e
+    i=0; st=""
+    while [ $i -lt 15 ]; do
+      st=$(wpa_cli -i "$IF" status 2>/dev/null | awk -F= '/^wpa_state=/{print $2; exit}')
+      if [ "$st" = "COMPLETED" ]; then break; fi
+      sleep 1; i=$((i+1))
+    done
+    if [ "$st" = "COMPLETED" ]; then
+      if ! ip addr show "$IF" 2>/dev/null | grep -q 'inet '; then
+        busybox udhcpc -i "$IF" -n -q -t 5 -T 3 >/dev/null 2>&1 \
+          || dhclient "$IF" >/dev/null 2>&1 || true
+      fi
+    fi
+  ) >/dev/null 2>&1 &
+fi
 # 开机校时: 板上无 RTC (1970 起步 → TLS "certificate is not yet valid")
+# 服务器列表由桌面「系统设置」写入 /etc/gopro/ntp.servers (每行一个)
 (
-  ntpdate -u pool.ntp.org >>/var/log/ntp.log 2>&1 \
-    || ntpd -q -p pool.ntp.org >>/var/log/ntp.log 2>&1 \
-    || busybox ntpd -q -p pool.ntp.org >>/var/log/ntp.log 2>&1 \
+  SRV="pool.ntp.org"
+  if [ -s /etc/gopro/ntp.servers ]; then SRV=$(tr '\n' ' ' < /etc/gopro/ntp.servers); fi
+  ARGS=""
+  for s in $SRV; do ARGS="$ARGS -p $s"; done
+  ntpdate -u $SRV >>/var/log/ntp.log 2>&1 \
+    || ntpd -q $ARGS >>/var/log/ntp.log 2>&1 \
+    || busybox ntpd -q $ARGS >>/var/log/ntp.log 2>&1 \
     || echo "校时失败" >>/var/log/ntp.log
   echo "校时后: $(date)" >>/var/log/ntp.log
 ) &
@@ -291,7 +318,8 @@ if [ -f "$WEBROOT/index.html" ] && [ ! -f "$WEBROOT/aria/index.html" ]; then
 fi
 install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
-install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh "$WEBROOT/api/"
+install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
+  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh "$WEBROOT/api/"
 # 注意: @DOCROOT@ 必须替换成【设备上的绝对路径】, 不能用 $WEBROOT (宿主机构建路径 → 全站 404)
 sed "s|@DOCROOT@|/var/www/html|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
 if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then

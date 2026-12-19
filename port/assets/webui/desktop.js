@@ -28,9 +28,15 @@ function openWin(id) {
     w.style.top = (70 + (z % 5) * 22) + 'px';
     w.dataset.placed = '1';
   }
+  if (id === 'w-wifi') wfStart();
+  if (id === 'w-log') logStart();
 }
 $$('.ico').forEach(b => b.addEventListener('click', () => openWin(b.dataset.win)));
-$$('.win .x').forEach(b => b.addEventListener('click', () => { b.closest('.win').hidden = true; }));
+$$('.win .x').forEach(b => b.addEventListener('click', () => {
+  const w = b.closest('.win'); w.hidden = true;
+  if (w.id === 'w-wifi') wfStop();
+  if (w.id === 'w-log') logStop();
+}));
 
 /* 拖拽 (pointer events, 兼容鼠标+触屏) */
 $$('.wbar').forEach(bar => {
@@ -66,6 +72,15 @@ async function api(op) {
     return (await r.text()).trim();
   } catch (e) { return 'error: ' + e; }
 }
+/* 通用 CGI 调用: ep=脚本名, obj=查询参数; csrf=带 X-Desk 头 (写操作) */
+async function callApi(ep, obj = {}, csrf = true) {
+  try {
+    const q = new URLSearchParams(obj).toString();
+    const r = await fetch('api/' + ep + (q ? '?' + q : ''),
+      csrf ? { headers: { 'X-Desk': '1' } } : {});
+    return (await r.text()).trim();
+  } catch (e) { return 'error: ' + e; }
+}
 async function getStatus() {
   try {
     const r = await fetch('api/status.sh', { cache: 'no-store' });
@@ -82,9 +97,11 @@ function fmtUp(sec) {
 function fmtMB(kb) { return kb >= 1048576 ? (kb / 1048576).toFixed(1) + ' GB' : Math.round(kb / 1024) + ' MB'; }
 
 let upState = 'idle';
+let lastStatus = null;
 async function poll() {
   const s = await getStatus();
   if (!s) { $('#svchip').textContent = '⚠️ API 离线'; return; }
+  lastStatus = s;
   const host = location.hostname;
   $('#ipchip').textContent = s.ip || host;
   const on = Object.values(s.svc || {}).filter(Boolean).length;
@@ -106,15 +123,26 @@ async function poll() {
   $('#s-ver').textContent = s.version;
   $('#s-up').textContent = fmtUp(s.uptime_s);
   $('#s-mem').textContent = `${fmtMB(s.mem_used)} / ${fmtMB(s.mem_total)}`;
+  $('#s-swap').textContent = s.swap_total ? `${fmtMB(s.swap_used)} / ${fmtMB(s.swap_total)}` : '–';
   $('#s-disk').textContent = `${fmtMB(s.disk_used)} / ${fmtMB(s.disk_total)}`;
   $('#s-load').textContent = s.load;
-  const names = { smbd: 'Samba', minidlnad: 'DLNA', aria2c: 'aria2', sshd: 'SSH', lighttpd: 'Web', filebrowser: '文件' };
+  const names = { smb: 'Samba', minidlna: 'DLNA', aria2: 'aria2', sshd: 'SSH', lighttpd: 'Web', filebrowser: '文件' };
   $('#s-svc').textContent = Object.entries(s.svc || {})
     .map(([k, v]) => `${names[k] || k}${v ? '✓' : '✗'}`).join('  ');
-  $('#media-svc').textContent = '服务状态：minidlna ' + (s.svc.minidlnad ? '运行中 ✓' : '未运行 ✗');
+  $('#svc-smb').textContent = s.svc.smb ? ' ✓' : ' ✗';
+  $('#svc-dlna').textContent = s.svc.minidlna ? ' ✓' : ' ✗';
+  $('#svc-aria2').textContent = s.svc.aria2 ? ' ✓' : ' ✗';
+  $('#media-svc').textContent = '服务状态：minidlna ' + (s.svc.minidlna ? '运行中 ✓' : '未运行 ✗');
   $('#a-ver').textContent = s.version;
   $('#smb-addr').textContent = `\\\\${host}\\root`;
   $('#smb-mount').textContent = `mount -t cifs //${host}/root /mnt -o user=root,pass=gopro`;
+
+  /* 设置表单回填 (仅在用户未触碰且字段为空时) */
+  const tzSel = $('#set-tz');
+  if (s.tz && tzSel.value === '' && tzSel.dataset.touched !== '1' &&
+      [...tzSel.options].some(o => o.value === s.tz)) tzSel.value = s.tz;
+  const ntpIn = $('#set-ntp');
+  if (s.ntp_servers && ntpIn.value === '' && ntpIn.dataset.touched !== '1') ntpIn.value = s.ntp_servers;
 
   /* 升级状态联动 */
   if (s.up_state !== upState) {
@@ -156,4 +184,169 @@ $('#btn-upgrade').addEventListener('click', async () => {
   $('#uplog').hidden = false;
   upState = 'running';
   $('#uplog').textContent = '准备中…';
+});
+
+/* ============================================================
+ * WiFi 窗口
+ * ============================================================ */
+const WF_LABEL = {
+  disabled: '未启用', idle: '已启动 · 未连接', connecting: '连接中…',
+  connected: '已连接 ✓', failed: '连接失败 ✗', nointerface: '无无线网卡', '': '–'
+};
+let wfTimer = null;
+async function wfPoll() {
+  const t = await callApi('wifi.sh', { op: 'status' }, false);
+  let j = null;
+  try { j = JSON.parse(t); } catch (e) { /* 非 JSON: 原样显示 */ }
+  if (!j) { $('#wf-state').textContent = t || '–'; return; }
+  $('#wf-state').textContent = WF_LABEL[j.state] || j.state;
+  $('#wf-ssid').textContent = j.ssid || '–';
+  $('#wf-ip').textContent = j.ip || '–';
+  $('#wf-rssi').textContent = j.rssi ? j.rssi + ' dBm' : '–';
+  if (j.last) {
+    const m = { connecting: '⏳ 连接进行中…', connected: '✅ ' + j.last,
+                failed: '❌ ' + j.last, disconnected: '已断开' };
+    $('#wf-conn').textContent = m[j.last.split('|')[0]] || j.last;
+  }
+}
+function wfStart() { wfPoll(); if (!wfTimer) wfTimer = setInterval(wfPoll, 3000); }
+function wfStop() { clearInterval(wfTimer); wfTimer = null; }
+$('#wf-refresh').addEventListener('click', wfPoll);
+$('#wf-scan').addEventListener('click', async () => {
+  $('#wf-progress').hidden = false; $('#wf-table').hidden = true;
+  $('#wf-scan').disabled = true;
+  const r = await callApi('wifi.sh', { op: 'scan' });
+  $('#wf-scan').disabled = false; $('#wf-progress').hidden = true;
+  if (!r || r.startsWith('scan-failed') || r.startsWith('403') || r.startsWith('no-')) {
+    toast('扫描失败: ' + (r || '空响应')); return;
+  }
+  const lines = r.split('\n').filter(l => l.includes('|'));
+  if (!lines.length) { toast('未发现网络'); return; }
+  const tb = $('#wf-table tbody'); tb.textContent = '';
+  for (const line of lines) {
+    const [ssid, sig, freq, sec] = line.split('|');
+    const tr = document.createElement('tr');
+    const td = (v) => { const d = document.createElement('td'); d.textContent = v; return d; };
+    tr.appendChild(td(ssid));
+    tr.appendChild(td(sig ? sig + ' dBm' : '–'));
+    tr.appendChild(td(freq ? (Number(freq) > 3000 ? freq + ' (5G)' : freq + ' (2.4G)') : '–'));
+    tr.appendChild(td(sec === 'open' ? '开放' : sec === 'wpa2' ? 'WPA2' : sec === 'wpa' ? 'WPA' : sec));
+    const tda = document.createElement('td');
+    const b = document.createElement('button');
+    b.className = 'btn primary'; b.textContent = '选择';
+    b.addEventListener('click', () => {
+      $('#wf-man-ssid').value = ssid === '(隐藏)' ? '' : ssid;
+      $('#wf-man-pass').value = ''; $('#wf-man-pass').focus();
+      toast('已填入 SSID, 请输入密码');
+    });
+    tda.appendChild(b); tr.appendChild(tda);
+    tb.appendChild(tr);
+  }
+  $('#wf-table').hidden = false;
+});
+$('#wf-connect').addEventListener('click', async () => {
+  const ssid = $('#wf-man-ssid').value.trim();
+  const pass = $('#wf-man-pass').value;
+  if (!ssid) { toast('请填写 SSID'); return; }
+  if (pass && pass.length < 8) { toast('密码至少 8 位 (或留空=开放网络)'); return; }
+  if (pass && !confirm(`连接到 “${ssid}”？\n配置将持久化, 重启自动重连。`)) return;
+  const r = await callApi('wifi.sh', { op: 'connect', ssid, pass });
+  toast(r, 5000);
+  $('#wf-conn').textContent = r;
+  wfPoll();
+});
+$('#wf-disconnect').addEventListener('click', async () => {
+  const r = await callApi('wifi.sh', { op: 'disconnect' });
+  toast(r); wfPoll();
+});
+
+/* ============================================================
+ * 系统管理: 服务开关 / 设置 / LED / 密码
+ * ============================================================ */
+$$('[data-svc]').forEach(b => b.addEventListener('click', async () => {
+  const name = b.dataset.svc;
+  const cur = lastStatus && lastStatus.svc
+    ? { smb: lastStatus.svc.smb, dlna: lastStatus.svc.minidlna, aria2: lastStatus.svc.aria2 }[name]
+    : 0;
+  const act = cur ? 'stop' : 'start';
+  b.disabled = true;
+  const r = await callApi('sys.sh', { op: 'svc', name, act });
+  b.disabled = false;
+  toast(r, 4000);
+  setTimeout(poll, 1200);
+}));
+
+$('#set-host').addEventListener('input', e => e.target.dataset.touched = '1');
+$('#set-ntp').addEventListener('input', e => e.target.dataset.touched = '1');
+$('#set-tz').addEventListener('change', e => e.target.dataset.touched = '1');
+
+$('#btn-host').addEventListener('click', async () => {
+  const v = $('#set-host').value.trim();
+  if (!v) { toast('请输入主机名'); return; }
+  toast(await callApi('sys.sh', { op: 'hostname', value: v }), 5000);
+  setTimeout(poll, 800);
+});
+$('#btn-tz').addEventListener('click', async () => {
+  const z = $('#set-tz').value;
+  if (!z) { toast('请选择时区'); return; }
+  toast(await callApi('sys.sh', { op: 'tz', zone: z }), 5000);
+});
+$('#btn-ntp').addEventListener('click', async () => {
+  const v = $('#set-ntp').value.trim();
+  if (!v) { toast('请输入 NTP 服务器'); return; }
+  toast(await callApi('sys.sh', { op: 'ntp', servers: v }), 5000);
+});
+$('#btn-ntp-run').addEventListener('click', async () => {
+  toast(await callApi('sys.sh', { op: 'ntp_run' }), 5000);
+  toast('校时已启动, 完成后见 日志→校时', 4000);
+});
+
+$$('[data-led]').forEach(b => b.addEventListener('click', async () => {
+  toast(await callApi('sys.sh', { op: 'led', preset: b.dataset.led }), 4000);
+}));
+$('#btn-led').addEventListener('click', async () => {
+  const id = $('#led-id').value;
+  const a = $('#led-a').value, bb = $('#led-b').value, c = $('#led-c').value;
+  toast(await callApi('sys.sh', { op: 'led', id, a, b: bb, c }), 4000);
+});
+
+$('#btn-pw-root').addEventListener('click', async () => {
+  const p = $('#pw-root').value;
+  if (p.length < 8) { toast('root 密码至少 8 位'); return; }
+  if (!confirm('确定修改 root SSH 密码？')) return;
+  const r = await callApi('sys.sh', { op: 'passwd', target: 'root', pass: p });
+  toast(r, 5000);
+  if (!r.startsWith('fail')) $('#pw-root').value = '';
+});
+$('#btn-pw-fb').addEventListener('click', async () => {
+  const p = $('#pw-fb').value;
+  if (p.length < 12) { toast('filebrowser 密码至少 12 位'); return; }
+  if (!confirm('确定修改 filebrowser admin 密码？（服务会短暂重启）')) return;
+  const r = await callApi('sys.sh', { op: 'passwd', target: 'fb', pass: p });
+  toast(r, 6000);
+  if (!r.startsWith('fail')) $('#pw-fb').value = '';
+});
+
+/* ============================================================
+ * 日志窗口
+ * ============================================================ */
+let logKind = 'dmesg', logTimer = null, logTouched = false;
+async function logLoad() {
+  const t = await callApi('log.sh', { op: logKind, n: 300 }, false);
+  const v = $('#logview');
+  v.textContent = t || '（空）';
+  v.scrollTop = 9e5;
+}
+function logStart() { logLoad(); if (!logTimer && $('#log-auto').checked) logTimer = setInterval(logLoad, 4000); }
+function logStop() { clearInterval(logTimer); logTimer = null; }
+$$('#logtabs [data-log]').forEach(b => b.addEventListener('click', () => {
+  $$('#logtabs .btn').forEach(x => x.classList.remove('primary'));
+  b.classList.add('primary');
+  logKind = b.dataset.log;
+  logLoad();
+}));
+$('#log-refresh').addEventListener('click', logLoad);
+$('#log-auto').addEventListener('change', e => {
+  if (e.target.checked) { logTimer = setInterval(logLoad, 4000); }
+  else { clearInterval(logTimer); logTimer = null; }
 });
