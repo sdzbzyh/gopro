@@ -55,12 +55,14 @@ if [ -f "$STK/lib/ld-linux-armhf.so.3" ]; then
            lib/libm.so.6 lib/libpthread.so.0 lib/librt.so.1 \
            usr/lib/libasound.so.2 usr/lib/libstdc++.so.6; do
     cp -aL "$STK/$f" "$ROOTFS/opt/stocklib/" 2>/dev/null || echo "warn: stocklib 缺 $f"
+    # 同时入标准路径 (glibc interp 必须在 /lib, 否则 test_gpio 等 ELF exec ENOENT → "not found")
+    cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
   done
   cat > "$ROOTFS/usr/local/bin/xct" <<'XCTEOF'
 #!/bin/sh
 # xct = 原厂 glibc ARMHF ELF。musl/Debian 混合环境用原厂 loader 显式加载。
 SL=/opt/stocklib
-exec "$SL/ld-linux-armhf.so.3" --library-path "$SL" /usr/local/share/xct/xct/xct "$@"
+exec "$SL/ld-linux-armhf.so.3" --library-path "$SL" /usr/local/share/xct/xct "$@"
 XCTEOF
   chmod 0755 "$ROOTFS/usr/local/bin/xct"
 fi
@@ -193,11 +195,9 @@ fi
 insmod "$MOD/AR6004/compat.ko" 2>/dev/null || true
 insmod "$MOD/AR6004/cfg80211.ko" 2>/dev/null || true
 insmod "$MOD/AR6004/ath6kl_usb.ko" debug_quirks=0x800220 2>/dev/null || true
-# 4) 编解码驱动: xcvidr (视频) + xcaud (音频), 固件 /lib/firmware/xcode6_*.bin
-if [ -f "$MOD/xc6drv/xcvidr.ko" ]; then
-  insmod "$MOD/xc6drv/xcvidr.ko" 2>/dev/null || true
-  insmod "$MOD/xc6drv/xcaud.ko" 2>/dev/null || true
-fi
+# 4) xcvidr/xcaud 不在开机加载 (对齐原厂 rc.xcode6, 只加载 xcdrv):
+#    depends=xcdisp/xcg2d 本 SKU 无显示栈, 全源缺失 → insmod 必 unknown symbol。
+#    .ko 留包内备用; 捞到依赖后再恢复。
 # filebrowser: http://<ip>:8080 — --password 仅首次建库生效 (最少12位, v2.63 随机密码坑)
 if [ -x /usr/local/bin/filebrowser ]; then
   mkdir -p /var/lib

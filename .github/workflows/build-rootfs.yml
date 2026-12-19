@@ -102,6 +102,7 @@ jobs:
                      lib/modules/3.10.12/xc6drv/xcdrv.ko lib/modules/3.10.12/xc6drv/xcvidr.ko \
                      lib/firmware/xcode6_arc600.bin usr/local/bin/test_gpio usr/local/share/xct/xct \
                      usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
+                     lib/ld-linux-armhf.so.3 \
                      var/www/localhost/htdocs/index.html \
                      var/www/localhost/htdocs/desktop.js \
                      var/www/localhost/htdocs/api/status.sh \
@@ -116,6 +117,7 @@ jobs:
                      lib/modules/3.10.12/xc6drv/xcdrv.ko lib/firmware/xcode6_arc600.bin \
                      usr/local/bin/test_gpio usr/local/share/xct/xct \
                      usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
+                     lib/ld-linux-armhf.so.3 \
                      var/www/html/index.html \
                      var/www/html/desktop.js \
                      var/www/html/api/status.sh \

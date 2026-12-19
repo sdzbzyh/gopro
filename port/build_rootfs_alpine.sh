@@ -86,13 +86,17 @@ if [ -f "$STK/lib/ld-linux-armhf.so.3" ]; then
            lib/libm.so.6 lib/libpthread.so.0 lib/librt.so.1 \
            usr/lib/libasound.so.2 usr/lib/libstdc++.so.6; do
     cp -aL "$STK/$f" "$ROOTFS/opt/stocklib/" 2>/dev/null || echo "warn: stocklib 缺 $f"
+    # 同时入标准路径: glibc ELF 的 interp=/lib/ld-linux-armhf.so.3 必须存在,
+    # 否则 exec 直接 ENOENT → shell 报 "not found" (test_gpio 上轮即栽在这里,
+    # 开机 GPIO/WiFi 上电时序静默未跑)
+    cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
   done
   cat > "$ROOTFS/usr/local/bin/xct" <<'XCTEOF'
 #!/bin/sh
 # xct = 原厂 glibc ARMHF ELF。musl 根fs 无 glibc ABI,
 # 用原厂 loader + /opt/stocklib 库闭包显式加载 (ref_transcoder.sh 调本包装器)。
 SL=/opt/stocklib
-exec "$SL/ld-linux-armhf.so.3" --library-path "$SL" /usr/local/share/xct/xct/xct "$@"
+exec "$SL/ld-linux-armhf.so.3" --library-path "$SL" /usr/local/share/xct/xct "$@"
 XCTEOF
   chmod 0755 "$ROOTFS/usr/local/bin/xct"
 fi
@@ -194,11 +198,10 @@ fi
 insmod "$MOD/AR6004/compat.ko" 2>/dev/null
 insmod "$MOD/AR6004/cfg80211.ko" 2>/dev/null
 insmod "$MOD/AR6004/ath6kl_usb.ko" debug_quirks=0x800220 2>/dev/null
-# 4) 编解码驱动: xcvidr (视频) + xcaud (音频) — 固件 /lib/firmware/xcode6_*.bin
-if [ -f "$MOD/xc6drv/xcvidr.ko" ]; then
-  insmod "$MOD/xc6drv/xcvidr.ko" 2>/dev/null
-  insmod "$MOD/xc6drv/xcaud.ko" 2>/dev/null
-fi
+# 4) xcvidr/xcaud 不在开机加载 (对齐原厂): rc.xcode6 只加载 xcdrv — com13.log 实证
+#    stock 全程仅 "Loaded xcode6 driver module xcdrv", 无符号报错, stubes_main 正常跑。
+#    二者 depends=xcdisp/xcg2d (本 SKU 无显示栈, 全源缺失), insmod 必 unknown symbol
+#    只会污染 dmesg。.ko 留包内备用; 捞到 xcdisp/xcg2d 后再恢复。
 EOF
 chmod +x /etc/local.d/mods.start
 
