@@ -44,23 +44,29 @@ cp -a assets/boot/. "$ROOTFS/boot/"
 ln -sfn /root/MACs/softmac.bin "$ROOTFS/lib/firmware/ath6k/AR6004/hw3.0/softmac.bin"
 # 硬件工具: test_gpio + xct 硬件转码器 + 原厂脚本参考
 mkdir -p "$ROOTFS/usr/local/bin" "$ROOTFS/usr/local/share"
-cp -a assets/hardware/test_gpio "$ROOTFS/usr/local/bin/test_gpio"
+# test_gpio = 原厂 glibc ELF: 真身入 libexec + 显式 loader 包装器 (同 alpine)
+mkdir -p "$ROOTFS/usr/local/libexec"
+cp -a assets/hardware/test_gpio "$ROOTFS/usr/local/libexec/test_gpio"
+cat > "$ROOTFS/usr/local/bin/test_gpio" <<'TGEOF'
+#!/bin/sh
+exec /opt/stocklib/ld-linux-armhf.so.3 --library-path /opt/stocklib /usr/local/libexec/test_gpio "$@"
+TGEOF
+chmod 0755 "$ROOTFS/usr/local/bin/test_gpio"
 cp -a assets/hardware/xct "$ROOTFS/usr/local/share/xct"
 cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
 # ---- xct 运行时: 原厂 glibc ARMHF 库闭包 (同 alpine; 见 build_rootfs_alpine.sh 注释) ----
 STK="../analysis/extracted/squashfs-root"
 if [ -f "$STK/lib/ld-linux-armhf.so.3" ]; then
   mkdir -p "$ROOTFS/opt/stocklib"
-  # Debian 自带高版本 glibc: /lib/ld-linux 已存在则绝不覆盖 (旧 loader 会打爆系统 libc)
-  if [ -e "$ROOTFS/lib/ld-linux-armhf.so.3" ]; then NO_LIBCOPY=1; else NO_LIBCOPY=0; fi
+  # 库只进 /opt/stocklib — 绝不进 /lib (与 alpine 同因: musl/系统同名 soname 抢占)
   for f in lib/ld-linux-armhf.so.3 lib/libc.so.6 lib/libdl.so.2 lib/libgcc_s.so.1 \
            lib/libm.so.6 lib/libpthread.so.0 lib/librt.so.1 \
            usr/lib/libasound.so.2 usr/lib/libstdc++.so.6; do
     cp -aL "$STK/$f" "$ROOTFS/opt/stocklib/" 2>/dev/null || echo "warn: stocklib 缺 $f"
-    if [ "$NO_LIBCOPY" = 0 ]; then
-      cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
-    fi
   done
+  # /lib 不放任何东西: Debian 系统自带 /lib/ld-linux-armhf.so.3 (高版本 glibc),
+  # 拷 2.15 老 loader 进去会打爆系统 libc (CI 实证); glibc ELF 走上面的
+  # /opt/stocklib 显式 loader 包装器
   cat > "$ROOTFS/usr/local/bin/xct" <<'XCTEOF'
 #!/bin/sh
 # xct = 原厂 glibc ARMHF ELF。musl/Debian 混合环境用原厂 loader 显式加载。

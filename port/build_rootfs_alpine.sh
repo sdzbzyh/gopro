@@ -74,7 +74,17 @@ cp -a assets/boot/. "$ROOTFS/boot/"
 ln -sfn /root/MACs/softmac.bin "$ROOTFS/lib/firmware/ath6k/AR6004/hw3.0/softmac.bin"
 # 硬件工具: test_gpio (GPIO 0-177, 经 /dev/vixs/xcodedrv) + xct 硬件转码器 + 原厂脚本参考
 mkdir -p "$ROOTFS/usr/local/bin" "$ROOTFS/usr/local/share"
-cp -a assets/hardware/test_gpio "$ROOTFS/usr/local/bin/test_gpio"
+# test_gpio = 原厂 glibc ELF (interp=/lib/ld-linux-armhf.so.3): 真身入 libexec,
+# /usr/local/bin 放显式 loader 包装器 (与 xct 同款)。裸放会在 musl 上 exec
+# ENOENT 报 "not found" → 开机 WiFi 上电时序曾因此静默失败 (设备实证)。
+mkdir -p "$ROOTFS/usr/local/libexec"
+cp -a assets/hardware/test_gpio "$ROOTFS/usr/local/libexec/test_gpio"
+cat > "$ROOTFS/usr/local/bin/test_gpio" <<'TGEOF'
+#!/bin/sh
+# test_gpio = 原厂 glibc ARMHF ELF — 用原厂 loader + /opt/stocklib 显式加载
+exec /opt/stocklib/ld-linux-armhf.so.3 --library-path /opt/stocklib /usr/local/libexec/test_gpio "$@"
+TGEOF
+chmod 0755 "$ROOTFS/usr/local/bin/test_gpio"
 cp -a assets/hardware/xct "$ROOTFS/usr/local/share/xct"
 cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
 # ---- xct 运行时: 原厂 glibc ARMHF 库闭包 (musl 根fs 无 /lib/ld-linux-armhf.so.3,
@@ -82,20 +92,20 @@ cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
 STK="../analysis/extracted/squashfs-root"
 if [ -f "$STK/lib/ld-linux-armhf.so.3" ]; then
   mkdir -p "$ROOTFS/opt/stocklib"
-  # Debian 自带高版本 glibc: 若 /lib/ld-linux 已存在则绝不覆盖
-  # (2.15 老 loader 服务不了系统 2.35 libc → GLIBC_2.35 not found 整个 rootfs 爆);
-  # musl (Alpine) 无此文件 → 拷入使 test_gpio 等 glibc ELF 透明可用。
-  if [ -e "$ROOTFS/lib/ld-linux-armhf.so.3" ]; then NO_LIBCOPY=1; else NO_LIBCOPY=0; fi
+  # 库只进 /opt/stocklib — 绝不进 /lib! musl 世界有同名 soname
+  # (libstdc++.so.6/libgcc_s.so.1/libasound.so.2/...), 拷入会抢占 musl
+  # 二进制的动态链接 → ffmpeg 等全线 "Error relocating ... symbol not found"
+  # (设备 15cd53d 实证事故); Debian 更会用 2.15 老 loader 打爆系统 2.35 libc。
   for f in lib/ld-linux-armhf.so.3 lib/libc.so.6 lib/libdl.so.2 lib/libgcc_s.so.1 \
            lib/libm.so.6 lib/libpthread.so.0 lib/librt.so.1 \
            usr/lib/libasound.so.2 usr/lib/libstdc++.so.6; do
     cp -aL "$STK/$f" "$ROOTFS/opt/stocklib/" 2>/dev/null || echo "warn: stocklib 缺 $f"
-    # 标准路径: glibc ELF interp=/lib/ld-linux-armhf.so.3 缺失时 exec ENOENT
-    # → shell 报 "not found" (test_gpio 上轮即栽这里, 开机 WiFi 时序静默未跑)
-    if [ "$NO_LIBCOPY" = 0 ]; then
-      cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
-    fi
   done
+  # /lib 只放 loader 本体: glibc ELF 的 .interp 硬编码 /lib/ld-linux-armhf.so.3,
+  # 该名字 musl 不用 → 无冲突; Debian 自带 loader 时不覆盖 (老 loader 打爆新 libc)
+  if [ ! -e "$ROOTFS/lib/ld-linux-armhf.so.3" ]; then
+    cp -aL "$STK/lib/ld-linux-armhf.so.3" "$ROOTFS/lib/" 2>/dev/null || true
+  fi
   cat > "$ROOTFS/usr/local/bin/xct" <<'XCTEOF'
 #!/bin/sh
 # xct = 原厂 glibc ARMHF ELF。musl 根fs 无 glibc ABI,

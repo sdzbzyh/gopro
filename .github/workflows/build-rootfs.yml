@@ -100,7 +100,7 @@ jobs:
                      etc/local.d/aria2.start etc/local.d/ntp.start etc/local.d/printk.start \
                      etc/local.d/hdparm.start etc/samba/smb.conf \
                      lib/modules/3.10.12/xc6drv/xcdrv.ko lib/modules/3.10.12/xc6drv/xcvidr.ko \
-                     lib/firmware/xcode6_arc600.bin usr/local/bin/test_gpio usr/local/share/xct/xct \
+                     lib/firmware/xcode6_arc600.bin usr/local/bin/test_gpio usr/local/libexec/test_gpio usr/local/share/xct/xct \
                      usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
                      lib/ld-linux-armhf.so.3 \
                      var/www/localhost/htdocs/index.html \
@@ -115,7 +115,7 @@ jobs:
             for f in sbin/init etc/init.d/ssh etc/rc.local \
                      etc/samba/smb.conf \
                      lib/modules/3.10.12/xc6drv/xcdrv.ko lib/firmware/xcode6_arc600.bin \
-                     usr/local/bin/test_gpio usr/local/share/xct/xct \
+                     usr/local/bin/test_gpio usr/local/libexec/test_gpio usr/local/share/xct/xct \
                      usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
                      lib/ld-linux-armhf.so.3 \
                      var/www/html/index.html \
@@ -145,6 +145,22 @@ jobs:
           if ! grep -q "stocklib" /tmp/xctw/usr/local/bin/xct 2>/dev/null; then
             echo "::error::xct 包装器缺失或未指向 /opt/stocklib (glibc ELF无法在新根fs裸跑)"
             exit 1
+          fi
+          # test_gpio 同理 (glibc ELF 裸放 → 开机 WiFi 时序静默失败)
+          tar -xzf "$T" -C /tmp/xctw ./usr/local/bin/test_gpio 2>/dev/null \
+            || tar -xzf "$T" -C /tmp/xctw usr/local/bin/test_gpio 2>/dev/null || true
+          if ! grep -q "stocklib" /tmp/xctw/usr/local/bin/test_gpio 2>/dev/null; then
+            echo "::error::test_gpio 包装器缺失或未指向 /opt/stocklib (glibc ELF exec ENOENT)"
+            exit 1
+          fi
+          # 防回归: glibc 库绝不能出现在 /lib 根 (musl 同名抢占 → ffmpeg 全线
+          # Error relocating; 15cd53d 事故) — 仅 glibc 独有名字, musl 永不提供
+          if [ "${{ matrix.variant }}" = "alpine" ]; then
+            bad=$(tar -tzf "$T" | grep -E "^(./)?lib/(libc\.so\.6|libstdc\+\+\.so\.6|libasound\.so\.2|libgcc_s\.so\.1|ld-2\.15\.so)$" || true)
+            if [ -n "$bad" ]; then
+              echo "::error::glibc 库混入 /lib (musl 抢占事故重演): $bad"
+              exit 1
+            fi
           fi
           # mtab 必须是符号链接 → /proc/mounts (防出厂 load.sh 过期 esquash 行
           # 被 df 读到 → stat 失败 abort → 桌面存储 0/0, 实机根因)
