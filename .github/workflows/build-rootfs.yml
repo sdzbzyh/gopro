@@ -101,6 +101,7 @@ jobs:
                      etc/local.d/hdparm.start etc/samba/smb.conf \
                      lib/modules/3.10.12/xc6drv/xcdrv.ko lib/modules/3.10.12/xc6drv/xcvidr.ko \
                      lib/firmware/xcode6_arc600.bin usr/local/bin/test_gpio usr/local/share/xct/xct \
+                     usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
                      var/www/localhost/htdocs/index.html \
                      var/www/localhost/htdocs/desktop.js \
                      var/www/localhost/htdocs/api/status.sh \
@@ -114,6 +115,7 @@ jobs:
                      etc/samba/smb.conf \
                      lib/modules/3.10.12/xc6drv/xcdrv.ko lib/firmware/xcode6_arc600.bin \
                      usr/local/bin/test_gpio usr/local/share/xct/xct \
+                     usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
                      var/www/html/index.html \
                      var/www/html/desktop.js \
                      var/www/html/api/status.sh \
@@ -132,6 +134,14 @@ jobs:
             || tar -xzf "$T" -C /tmp/rc etc/lighttpd/lighttpd.conf 2>/dev/null || true
           if ! grep -q 'server.document-root = "/var/www' /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null; then
             echo "::error::lighttpd docroot 非设备路径: $(grep document-root /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null || echo 未找到conf)"
+            exit 1
+          fi
+          # xct = 原厂 glibc ELF → 包装器必须指向 /opt/stocklib loader (裸跑在 musl/Debian 必 "not found")
+          mkdir -p /tmp/xctw
+          tar -xzf "$T" -C /tmp/xctw ./usr/local/bin/xct 2>/dev/null \
+            || tar -xzf "$T" -C /tmp/xctw usr/local/bin/xct 2>/dev/null || true
+          if ! grep -q "stocklib" /tmp/xctw/usr/local/bin/xct 2>/dev/null; then
+            echo "::error::xct 包装器缺失或未指向 /opt/stocklib (glibc ELF无法在新根fs裸跑)"
             exit 1
           fi
           # mtab 必须是符号链接 → /proc/mounts (防出厂 load.sh 过期 esquash 行

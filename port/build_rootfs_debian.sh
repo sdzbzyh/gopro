@@ -47,6 +47,23 @@ mkdir -p "$ROOTFS/usr/local/bin" "$ROOTFS/usr/local/share"
 cp -a assets/hardware/test_gpio "$ROOTFS/usr/local/bin/test_gpio"
 cp -a assets/hardware/xct "$ROOTFS/usr/local/share/xct"
 cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
+# ---- xct 运行时: 原厂 glibc ARMHF 库闭包 (同 alpine; 见 build_rootfs_alpine.sh 注释) ----
+STK="../analysis/extracted/squashfs-root"
+if [ -f "$STK/lib/ld-linux-armhf.so.3" ]; then
+  mkdir -p "$ROOTFS/opt/stocklib"
+  for f in lib/ld-linux-armhf.so.3 lib/libc.so.6 lib/libdl.so.2 lib/libgcc_s.so.1 \
+           lib/libm.so.6 lib/libpthread.so.0 lib/librt.so.1 \
+           usr/lib/libasound.so.2 usr/lib/libstdc++.so.6; do
+    cp -aL "$STK/$f" "$ROOTFS/opt/stocklib/" 2>/dev/null || echo "warn: stocklib 缺 $f"
+  done
+  cat > "$ROOTFS/usr/local/bin/xct" <<'XCTEOF'
+#!/bin/sh
+# xct = 原厂 glibc ARMHF ELF。musl/Debian 混合环境用原厂 loader 显式加载。
+SL=/opt/stocklib
+exec "$SL/ld-linux-armhf.so.3" --library-path "$SL" /usr/local/share/xct/xct/xct "$@"
+XCTEOF
+  chmod 0755 "$ROOTFS/usr/local/bin/xct"
+fi
 
 # 第二阶段
 chroot "$ROOTFS" /debootstrap/debootstrap --second-stage
@@ -155,7 +172,7 @@ if [ -f "$MOD/xc6drv/xcdrv.ko" ]; then
   major=$(grep -e xcode /proc/devices 2>/dev/null | awk '{print $1}') || major=120
   [ -n "$major" ] || major=120
   for i in 0 1 2 3; do
-    n=/dev/vixs/xcodedrv; [ "$i" -gt 0 ] && n="$n$i"
+    n=/dev/vixs/xcodedrv; [ "$i" -gt 0 ] && n="$n$((i+1))"  # 原厂命名: xcodedrv,2,3,4
     [ -e "$n" ] || mknod "$n" c "$major" "$i" 2>/dev/null || true
     chmod 666 "$n" 2>/dev/null || true
   done
