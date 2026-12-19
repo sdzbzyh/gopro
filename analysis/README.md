@@ -355,6 +355,8 @@ DES3(key=`morega`)+base64 封装的 SHA256 签名文件, 写入 U 盘 `GoProTran
 6. 移植路线 (初判): U-Boot 可用 + SATA/USB/网卡驱动齐全 + mem 可放开 → 起 armhf/ARMv7 现代用户态
    (Debian/Alpine armhf) 最现实; 卡点在 XCode 6 媒体引擎 (无上游驱动, 仅编解码不需要可绕开) 与
    `xcode-ahci`/USB "Vixs On-Chip" 等私有驱动继续用原内核模块或逆向。
+7. 移植硬件阶段进行中: 转码链路 (xct/XCode 6406) 调试状态、固件已证正常、图跑无输出未解,
+   以及"恢复原厂固件取干净基线"计划 → `analysis/docs/HANDOFF-2026-12-19-硬件转码与原厂恢复.md`。
 
 ---
 
