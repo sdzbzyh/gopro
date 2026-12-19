@@ -2,15 +2,20 @@
 # Supertube 桌面 — 状态 API (只读, 免鉴权头; 仅监听本机 lighttpd :80)
 printf 'Content-Type: application/json\r\n\r\n'
 
+# CGI 环境 PATH 兜底 (确保 awk/df/ip/pidof 等绝对可寻)
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 MT=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
 MF=$(awk '/^MemFree:/{print $2}' /proc/meminfo)
 MB=$(awk '/^Buffers:/{print $2}' /proc/meminfo)
 MC=$(awk '/^Cached:/{print $2}' /proc/meminfo)
 UP=$(awk '{printf "%d", $1}' /proc/uptime)
 LOAD=$(cut -d' ' -f1-3 /proc/loadavg)
-# df 解析: 取最后一个数据行 (兼容 busybox/GNU, 不依赖表头行号); 失败回退裸 df
-DK=$(df -P / 2>/dev/null | awk 'NR>1{u=$3; a=$4} END{print u, a}')
-if [ -z "${DK%% *}" ]; then DK=$(df / 2>/dev/null | awk 'END{print $3, $4}'); fi
+# df 解析: 只认挂载点恰为 / 的行 — busybox df 可能输出全部文件系统,
+# 取"最后一行"会取到 0 块伪 fs (实机存储 0/0 根因); 并留原始输出做诊断。
+DFOUT=$(df -P / 2>&1)
+DFRAW=$(printf '%s' "$DFOUT" | tr '\n' '|' | cut -c1-160 | sed 's/"/\\"/g')
+DK=$(printf '%s\n' "$DFOUT" | awk '$NF=="/"{u=$3; a=$4} END{print u, a}')
+if [ -z "${DK%% *}" ]; then DK=$(df / 2>/dev/null | awk '$NF=="/"{u=$3; a=$4} END{print u, a}'); fi
 DU=$(echo "$DK" | awk '{print $1}'); DA=$(echo "$DK" | awk '{print $2}')
 # 数值消毒: 非数字一律归零 — 实机曾因 df 解析空输出 "disk_used": 非法 JSON
 # 导致桌面 API 离线; 此处保证 printf 出的 JSON 永远合法。
@@ -34,8 +39,8 @@ if [ -f /var/tmp/sysupgrade.log ]; then
   LOG=$(tr '\n' '|' < /var/tmp/sysupgrade.log 2>/dev/null | tail -c 700 | sed 's/"/\\"/g')
 fi
 
-printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s"}\n' \
-  "$HOST" "$UP" "$LOAD" "$MU" "$MT" "$DU" "$DT" "$IP" "$VAR" "$VER" \
+printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s"}\n' \
+  "$HOST" "$UP" "$LOAD" "$MU" "$MT" "$DU" "$DT" "$DFRAW" "$IP" "$VAR" "$VER" \
   "$(s smbd)" "$(s minidlnad)" "$(s aria2c)" "$(s sshd)" "$(s lighttpd)" "$(s filebrowser)" \
   "$ST" "$LOG"
 exit 0

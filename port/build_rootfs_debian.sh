@@ -119,18 +119,20 @@ cat > /etc/rc.local <<'EOF'
 insmod /lib/modules/3.10.12/AR6004/compat.ko 2>/dev/null || true
 insmod /lib/modules/3.10.12/AR6004/cfg80211.ko 2>/dev/null || true
 insmod /lib/modules/3.10.12/AR6004/ath6kl_usb.ko debug_quirks=0x800220 2>/dev/null || true
-# filebrowser: http://<ip>:8080  (默认 admin/admin, 首次登录请改)
+# filebrowser: http://<ip>:8080 — --password 仅首次建库生效 (最少12位, v2.63 随机密码坑)
 if [ -x /usr/local/bin/filebrowser ]; then
   mkdir -p /var/lib
   start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
     /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
-    --address 0.0.0.0 --port 8080 \
+    --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
     >>/var/log/filebrowser.log 2>&1 || true
 fi
 # printk 守护: xcode_wdt 心跳抬 console_loglevel=15 → 循环压回 4 (dmesg 完整)
+# printk 值 TAB 分隔, 必须 read 切词 (cut -d' ' 切不开会空转, 首版踩坑)
 (
   while :; do
-    cl=$(cut -d' ' -f1 /proc/sys/kernel/printk 2>/dev/null || echo 4)
+    cl=""
+    read cl rest < /proc/sys/kernel/printk 2>/dev/null || true
     case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
     if [ "$cl" -gt 4 ]; then echo 4 > /proc/sys/kernel/printk 2>/dev/null || true; fi
     sleep 2

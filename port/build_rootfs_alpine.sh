@@ -171,14 +171,16 @@ if [ -e /dev/rtc ] || [ -e /dev/rtc0 ]; then hwclock -s 2>/dev/null; fi
 EOF
 chmod +x /etc/local.d/ntp.start
 
-# filemanager (filebrowser) 自启: http://<ip>:8080  (默认 admin/admin, 首次登录请改)
+# filemanager (filebrowser) 自启: http://<ip>:8080
+# --password 仅在【首次建库】(quick setup) 生效 — v2.63 默认随机密码只打印一次到日志;
+# 最少 12 位。已有 DB 时该参数忽略 (改密码用 users update, 先停服务解锁 DB)。
 mkdir -p /var/lib
 cat > /etc/local.d/filebrowser.start <<'EOF'
 #!/bin/sh
 [ -x /usr/local/bin/filebrowser ] || exit 0
 start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
   /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
-  --address 0.0.0.0 --port 8080 \
+  --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
   >>/var/log/filebrowser.log 2>&1
 EOF
 chmod +x /etc/local.d/filebrowser.start
@@ -187,9 +189,12 @@ chmod +x /etc/local.d/filebrowser.start
 # 循环压回 4 (只上屏 error+; dmesg 完整)。心跳若每次抬升, 残留每 30s 一行。
 cat > /etc/local.d/printk.start <<'EOF'
 #!/bin/sh
+# printk 值为 TAB 分隔 (实测 4^I4^I1^7) — cut -d' ' 切不开会死循环空转,
+# 必须用 read/awk 切词 (首版守护因此失效, 实机 console 卡 15 刷屏)
 (
   while :; do
-    cl=$(cut -d' ' -f1 /proc/sys/kernel/printk 2>/dev/null)
+    cl=""
+    read cl rest < /proc/sys/kernel/printk 2>/dev/null || true
     case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
     if [ "$cl" -gt 4 ]; then echo 4 > /proc/sys/kernel/printk 2>/dev/null; fi
     sleep 2

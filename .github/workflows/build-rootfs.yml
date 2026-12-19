@@ -97,6 +97,7 @@ jobs:
           done
           if [ "${{ matrix.variant }}" = "alpine" ]; then
             for f in sbin/init etc/init.d/sshd etc/local.d/filebrowser.start \
+                     etc/local.d/aria2.start etc/local.d/ntp.start etc/local.d/printk.start \
                      var/www/localhost/htdocs/index.html \
                      var/www/localhost/htdocs/desktop.js \
                      var/www/localhost/htdocs/api/status.sh \

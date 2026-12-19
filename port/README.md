@@ -145,7 +145,7 @@ udhcpc -i wlan0
 |---|---|---|
 | 22/tcp | OpenSSH | `ssh root@<ip>` (root/gopro, 首次登录改密) |
 | 80/tcp | **Supertube Web 桌面** (自研, 中文) + lighttpd | 图标桌面聚合各服务; AriaNg 在 `/aria/`, CGI API 在 `/api/*.sh` (状态/关机/重启/在线升级) |
-| 8080/tcp | **filebrowser** | 文件管理器, 浏览/上传整个文件系统, 默认 `admin/admin` (务必修改) |
+| 8080/tcp | **filebrowser** | 文件管理器, 浏览/上传整个文件系统; 首次建库密码 `gopro-admin-2026` (≥12位; 若库由旧版随机密码生成, `grep -i password /var/log/filebrowser.log` 查看, 或停服务后 `filebrowser --database /var/lib/filebrowser.db users update admin --password <新密码>`) |
 | 6800/tcp | aria2 RPC | 按需启动, 见下方命令 |
 | 1900/udp | minidlna (DLNA/UPnP) | 媒体库默认扫描 `/var/lib/minidlna`, 媒体目录改 `/etc/minidlna.conf` 的 `media_dir=` |
 | — | Samba | 默认 `[homes]` 共享, 加共享改 `/etc/samba/smb.conf` |
