@@ -291,13 +291,15 @@ hdparm -B 254 -S 0 /dev/sda >>/var/log/hdparm.log 2>&1
 EOF
 chmod +x /etc/local.d/hdparm.start
 
-# swap: boot_hdd 内建 bootargs 只有 mem=255M (出厂系统同样自建 512MB swapfile)。
-# 后台创建, 不阻塞启动; 首启约 1 分钟内自动 swapon。
+# swap: boot_hdd 内建 bootargs 只有 mem=255M (原厂自建 512MB; 转码/x264 编码需要更大余量 → 2048M)。
+# 后台创建, 不阻塞启动; 首启约 1 分钟内自动 swapon。尺寸不符自动重建 (旧 512M → 升级路径)。
 cat > /etc/local.d/swap.start <<'EOF'
 #!/bin/sh
 (
-  if [ ! -f /swapfile ]; then
-    fallocate -l 512M /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=512
+  sz=$(stat -c %s /swapfile 2>/dev/null || echo 0)
+  if [ "$sz" -ne 2147483648 ]; then
+    rm -f /swapfile
+    fallocate -l 2048M /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048
     chmod 600 /swapfile
     mkswap /swapfile >/dev/null 2>&1 || true
   fi
