@@ -128,6 +128,14 @@ jobs:
             echo "::error::lighttpd docroot 非设备路径: $(grep document-root /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null || echo 未找到conf)"
             exit 1
           fi
+          # mtab 必须是符号链接 → /proc/mounts (防出厂 load.sh 过期 esquash 行
+          # 被 df 读到 → stat 失败 abort → 桌面存储 0/0, 实机根因)
+          rm -rf /tmp/mtab-chk; mkdir -p /tmp/mtab-chk
+          tar -xzf "$T" -C /tmp/mtab-chk etc/mtab 2>/dev/null || true
+          if [ ! -L /tmp/mtab-chk/etc/mtab ]; then
+            echo "::error::etc/mtab 不是符号链接 → /proc/mounts (df 将读到过期 esquash 行)"
+            exit 1
+          fi
           echo "::notice::${{ matrix.variant }} 内容验收通过 ($total 项, 关键文件齐全)"
           # os-release 摘要 + webui 抓取日志
           mkdir -p /tmp/rc

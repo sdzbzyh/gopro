@@ -13,7 +13,7 @@ LOAD=$(cut -d' ' -f1-3 /proc/loadavg)
 # df 解析: 只认挂载点恰为 / 的行 — busybox df 可能输出全部文件系统,
 # 取"最后一行"会取到 0 块伪 fs (实机存储 0/0 根因); 并留原始输出做诊断。
 DFOUT=$(df -P / 2>&1)
-DFRAW=$(printf '%s' "$DFOUT" | tr '\n' '|' | cut -c1-160 | sed 's/"/\\"/g')
+DFRAW=$(printf '%s' "$DFOUT" | tr '\n' '|' | cut -c1-400 | sed 's/"/\\"/g')
 DK=$(printf '%s\n' "$DFOUT" | awk '$NF=="/"{u=$3; a=$4} END{print u, a}')
 if [ -z "${DK%% *}" ]; then DK=$(df / 2>/dev/null | awk '$NF=="/"{u=$3; a=$4} END{print u, a}'); fi
 DU=$(echo "$DK" | awk '{print $1}'); DA=$(echo "$DK" | awk '{print $2}')

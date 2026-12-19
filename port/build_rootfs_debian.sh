@@ -205,6 +205,9 @@ if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then
 fi
 SHA="${GIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 echo "gopro-debian $(date -u +%Y%m%d) ${SHA}" > "$ROOTFS/etc/gopro-release"
+# /etc/mtab 强制符号链接 → /proc/mounts: 防出厂 load.sh 挂载时 busybox mount
+# 把过期 "/mnt/esquash" 行写进普通文件 mtab → df stat 失败 abort → 存储 0/0。
+ln -sfn /proc/mounts "$ROOTFS/etc/mtab"
 echo "[stage] web-desktop ok (桌面 + AriaNg → /aria/ + CGI API)"
 
 # --- 引导层 bootstrap squashfs (出厂 initramfs 要求盘上有 /supertube_rootfs.squash) ---

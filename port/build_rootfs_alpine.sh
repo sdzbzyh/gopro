@@ -289,6 +289,11 @@ if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then
 fi
 SHA="${GIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 echo "gopro-alpine $(date -u +%Y%m%d) ${SHA}" > "$ROOTFS/etc/gopro-release"
+# /etc/mtab 强制符号链接 → /proc/mounts: 出厂 load.sh 挂载引导 squash 时,
+# busybox mount 会把过期 "/mnt/esquash" 行追加进普通文件 mtab, 之后 df 读到
+# stat 失败 → 中途 abort、不输出 / 行 → 桌面存储 0/0 (实机根因)。
+# 符号链接下 busybox mount 等于写 /proc/mounts (无效), 永不再产生过期行。
+ln -sfn /proc/mounts "$ROOTFS/etc/mtab"
 echo "[stage] web-desktop ok (桌面 + AriaNg → /aria/ + CGI API)"
 
 # --- 引导层 bootstrap squashfs ---
