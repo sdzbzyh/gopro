@@ -51,12 +51,15 @@ cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
 STK="../analysis/extracted/squashfs-root"
 if [ -f "$STK/lib/ld-linux-armhf.so.3" ]; then
   mkdir -p "$ROOTFS/opt/stocklib"
+  # Debian 自带高版本 glibc: /lib/ld-linux 已存在则绝不覆盖 (旧 loader 会打爆系统 libc)
+  if [ -e "$ROOTFS/lib/ld-linux-armhf.so.3" ]; then NO_LIBCOPY=1; else NO_LIBCOPY=0; fi
   for f in lib/ld-linux-armhf.so.3 lib/libc.so.6 lib/libdl.so.2 lib/libgcc_s.so.1 \
            lib/libm.so.6 lib/libpthread.so.0 lib/librt.so.1 \
            usr/lib/libasound.so.2 usr/lib/libstdc++.so.6; do
     cp -aL "$STK/$f" "$ROOTFS/opt/stocklib/" 2>/dev/null || echo "warn: stocklib 缺 $f"
-    # 同时入标准路径 (glibc interp 必须在 /lib, 否则 test_gpio 等 ELF exec ENOENT → "not found")
-    cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
+    if [ "$NO_LIBCOPY" = 0 ]; then
+      cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
+    fi
   done
   cat > "$ROOTFS/usr/local/bin/xct" <<'XCTEOF'
 #!/bin/sh

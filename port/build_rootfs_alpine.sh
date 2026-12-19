@@ -82,14 +82,19 @@ cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
 STK="../analysis/extracted/squashfs-root"
 if [ -f "$STK/lib/ld-linux-armhf.so.3" ]; then
   mkdir -p "$ROOTFS/opt/stocklib"
+  # Debian 自带高版本 glibc: 若 /lib/ld-linux 已存在则绝不覆盖
+  # (2.15 老 loader 服务不了系统 2.35 libc → GLIBC_2.35 not found 整个 rootfs 爆);
+  # musl (Alpine) 无此文件 → 拷入使 test_gpio 等 glibc ELF 透明可用。
+  if [ -e "$ROOTFS/lib/ld-linux-armhf.so.3" ]; then NO_LIBCOPY=1; else NO_LIBCOPY=0; fi
   for f in lib/ld-linux-armhf.so.3 lib/libc.so.6 lib/libdl.so.2 lib/libgcc_s.so.1 \
            lib/libm.so.6 lib/libpthread.so.0 lib/librt.so.1 \
            usr/lib/libasound.so.2 usr/lib/libstdc++.so.6; do
     cp -aL "$STK/$f" "$ROOTFS/opt/stocklib/" 2>/dev/null || echo "warn: stocklib 缺 $f"
-    # 同时入标准路径: glibc ELF 的 interp=/lib/ld-linux-armhf.so.3 必须存在,
-    # 否则 exec 直接 ENOENT → shell 报 "not found" (test_gpio 上轮即栽在这里,
-    # 开机 GPIO/WiFi 上电时序静默未跑)
-    cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
+    # 标准路径: glibc ELF interp=/lib/ld-linux-armhf.so.3 缺失时 exec ENOENT
+    # → shell 报 "not found" (test_gpio 上轮即栽这里, 开机 WiFi 时序静默未跑)
+    if [ "$NO_LIBCOPY" = 0 ]; then
+      cp -aL "$STK/$f" "$ROOTFS/lib/" 2>/dev/null || true
+    fi
   done
   cat > "$ROOTFS/usr/local/bin/xct" <<'XCTEOF'
 #!/bin/sh
