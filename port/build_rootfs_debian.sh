@@ -123,9 +123,19 @@ insmod /lib/modules/3.10.12/AR6004/ath6kl_usb.ko debug_quirks=0x800220 2>/dev/nu
 if [ -x /usr/local/bin/filebrowser ]; then
   mkdir -p /var/lib
   start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
-    /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db --port 8080 \
+    /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
+    --address 0.0.0.0 --port 8080 \
     >>/var/log/filebrowser.log 2>&1 || true
 fi
+# printk 守护: xcode_wdt 心跳抬 console_loglevel=15 → 循环压回 4 (dmesg 完整)
+(
+  while :; do
+    cl=$(cut -d' ' -f1 /proc/sys/kernel/printk 2>/dev/null || echo 4)
+    case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
+    if [ "$cl" -gt 4 ]; then echo 4 > /proc/sys/kernel/printk 2>/dev/null || true; fi
+    sleep 2
+  done
+) &
 # swap: boot_hdd 内建 bootargs 只有 mem=255M (出厂系统同样自建 512MB swapfile)。
 # 后台创建不阻塞启动, 首启约 1 分钟内自动 swapon。
 (

@@ -88,7 +88,7 @@ async function poll() {
   const host = location.hostname;
   $('#ipchip').textContent = s.ip || host;
   const on = Object.values(s.svc || {}).filter(Boolean).length;
-  $('#svchip').textContent = `  ${on} 服务在线`;
+  $('#svchip').textContent = `● ${on} 服务在线`;
 
   const memPct = s.mem_total ? Math.round(100 * s.mem_used / s.mem_total) : 0;
   $('#memb').style.width = memPct + '%';

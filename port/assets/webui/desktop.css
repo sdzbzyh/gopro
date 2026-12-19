@@ -34,7 +34,8 @@ body {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   font-size: 13px; transition: background .15s, transform .1s;
 }
-.ico i { font-size: 30px; font-style: normal; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.ico svg { width: 30px; height: 30px; stroke: #90caf9; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.ico svg circle + path[d^="M10 9l"] { fill: #90caf9; }
 .ico:hover { background: rgba(255,255,255,.12); }
 .ico:active { transform: scale(.95); }
 

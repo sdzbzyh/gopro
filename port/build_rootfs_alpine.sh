@@ -177,10 +177,26 @@ cat > /etc/local.d/filebrowser.start <<'EOF'
 #!/bin/sh
 [ -x /usr/local/bin/filebrowser ] || exit 0
 start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
-  /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db --port 8080 \
+  /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
+  --address 0.0.0.0 --port 8080 \
   >>/var/log/filebrowser.log 2>&1
 EOF
 chmod +x /etc/local.d/filebrowser.start
+
+# printk 守护: xcode_wdt 心跳会把 console_loglevel 抬到 15 (实测) → 持续刷串口。
+# 循环压回 4 (只上屏 error+; dmesg 完整)。心跳若每次抬升, 残留每 30s 一行。
+cat > /etc/local.d/printk.start <<'EOF'
+#!/bin/sh
+(
+  while :; do
+    cl=$(cut -d' ' -f1 /proc/sys/kernel/printk 2>/dev/null)
+    case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
+    if [ "$cl" -gt 4 ]; then echo 4 > /proc/sys/kernel/printk 2>/dev/null; fi
+    sleep 2
+  done
+) &
+EOF
+chmod +x /etc/local.d/printk.start
 
 # swap: boot_hdd 内建 bootargs 只有 mem=255M (出厂系统同样自建 512MB swapfile)。
 # 后台创建, 不阻塞启动; 首启约 1 分钟内自动 swapon。
