@@ -89,7 +89,7 @@ echo "[stage] apk-update ok"
 # --- 基础系统 (必须成功) ---
 apk add alpine-base openssh sudo wpa_supplicant wpa_supplicant-openrc \
         e2fsprogs e2fsprogs-extra util-linux htop vim curl ca-certificates tzdata \
-        iproute2 iw rsync tmux lighttpd
+        iproute2 iw rsync tmux lighttpd hdparm
 echo "[stage] apk-core ok"
 
 # --- 负载软件 (单个失败不致命) ---
@@ -189,19 +189,31 @@ chmod +x /etc/local.d/filebrowser.start
 # 循环压回 4 (只上屏 error+; dmesg 完整)。心跳若每次抬升, 残留每 30s 一行。
 cat > /etc/local.d/printk.start <<'EOF'
 #!/bin/sh
-# printk 值为 TAB 分隔 (实测 4^I4^I1^7) — cut -d' ' 切不开会死循环空转,
-# 必须用 read/awk 切词 (首版守护因此失效, 实机 console 卡 15 刷屏)
+# console_loglevel 守护: xcode_wdt 心跳把 console 抬到 15; Watchdog 消息是
+# KERN_ERR(3) 级 — 实测 echo 3 后 35s 心跳从串口消失, 故目标是 3 而非 4。
+# 读值用纯参数展开: 设备 busybox read 对该 /proc 文件取不到值 (pid 活着但
+# 永远空转, 实测), ${pk%%[!0-9]*} 无 read/awk/cut 依赖, tab/空格/空值全兼容。
 (
   while :; do
-    cl=""
-    read cl rest < /proc/sys/kernel/printk 2>/dev/null || true
+    pk=$(cat /proc/sys/kernel/printk 2>/dev/null)
+    cl=${pk%%[!0-9]*}
     case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
-    if [ "$cl" -gt 4 ]; then echo 4 > /proc/sys/kernel/printk 2>/dev/null; fi
+    if [ "$cl" -gt 3 ]; then echo 3 > /proc/sys/kernel/printk 2>/dev/null; fi
     sleep 2
   done
 ) &
 EOF
 chmod +x /etc/local.d/printk.start
+
+# 硬盘 APM: "静止时不时咔嗒" 头号嫌疑 = 固件级磁头停靠 (kernel ALPM 已是
+# max_performance, 实测排除)。-B 254 禁停靠, -S 0 关空闲休眠; 首次读数入日志。
+cat > /etc/local.d/hdparm.start <<'EOF'
+#!/bin/sh
+command -v hdparm >/dev/null 2>&1 || exit 0
+hdparm -B /dev/sda >>/var/log/hdparm.log 2>&1
+hdparm -B 254 -S 0 /dev/sda >>/var/log/hdparm.log 2>&1
+EOF
+chmod +x /etc/local.d/hdparm.start
 
 # swap: boot_hdd 内建 bootargs 只有 mem=255M (出厂系统同样自建 512MB swapfile)。
 # 后台创建, 不阻塞启动; 首启约 1 分钟内自动 swapon。

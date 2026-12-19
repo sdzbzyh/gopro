@@ -80,7 +80,7 @@ apt-get install -y --no-install-recommends sysvinit-core
 # busybox: 引导层 bootstrap squashfs 需要 (elf_deps 抽取其动态库)
 apt-get install -y --no-install-recommends \
   openssh-server sudo iproute2 ifupdown wpasupplicant \
-  e2fsprogs fdisk less vim htop curl ca-certificates tzdata iw rsync tmux lighttpd busybox
+  e2fsprogs fdisk less vim htop curl ca-certificates tzdata iw rsync tmux lighttpd busybox hdparm
 
 # DHCP 客户端 (trixie 仍为 isc-dhcp-client; 缺失时回退 dhcpcd-base)
 apt-get install -y --no-install-recommends isc-dhcp-client \
@@ -127,17 +127,22 @@ if [ -x /usr/local/bin/filebrowser ]; then
     --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
     >>/var/log/filebrowser.log 2>&1 || true
 fi
-# printk 守护: xcode_wdt 心跳抬 console_loglevel=15 → 循环压回 4 (dmesg 完整)
-# printk 值 TAB 分隔, 必须 read 切词 (cut -d' ' 切不开会空转, 首版踩坑)
+# console_loglevel 守护: Watchdog 消息 KERN_ERR(3) 级, 目标 3 (实测 echo 3
+# 后 35s 心跳消失); 读值用参数展开 (busybox read 对该 /proc 文件取不到值)
 (
   while :; do
-    cl=""
-    read cl rest < /proc/sys/kernel/printk 2>/dev/null || true
+    pk=$(cat /proc/sys/kernel/printk 2>/dev/null)
+    cl=${pk%%[!0-9]*}
     case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
-    if [ "$cl" -gt 4 ]; then echo 4 > /proc/sys/kernel/printk 2>/dev/null || true; fi
+    if [ "$cl" -gt 3 ]; then echo 3 > /proc/sys/kernel/printk 2>/dev/null || true; fi
     sleep 2
   done
 ) &
+# 硬盘 APM: 静止咔嗒 = 固件磁头停靠嫌疑, -B 254 禁停靠 + 读数入日志
+if command -v hdparm >/dev/null 2>&1; then
+  hdparm -B /dev/sda >>/var/log/hdparm.log 2>&1
+  hdparm -B 254 -S 0 /dev/sda >>/var/log/hdparm.log 2>&1
+fi
 # swap: boot_hdd 内建 bootargs 只有 mem=255M (出厂系统同样自建 512MB swapfile)。
 # 后台创建不阻塞启动, 首启约 1 分钟内自动 swapon。
 (

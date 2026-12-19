@@ -52,6 +52,9 @@ mount -t sysfs sysfs "$NEWROOT/sys" 2>/dev/null
 mount -t devtmpfs devtmpfs "$NEWROOT/dev" 2>/dev/null
 
 cd "$NEWROOT" || { echo "[bootstrap] FATAL: cd 失败"; exec sh; }
+# /etc/mtab 自愈: 出厂 load.sh 曾把过期 /mnt/esquash 行写进普通文件 mtab,
+# df 读到后 stat 失败中途 abort (不输出 / 行) → 桌面存储 0/0。强制符号链接。
+[ -L etc/mtab ] || { rm -f etc/mtab; ln -s /proc/mounts etc/mtab; }
 mkdir -p .oldroot
 
 if pivot_root . .oldroot 2>/dev/null; then

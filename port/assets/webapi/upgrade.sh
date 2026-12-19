@@ -49,6 +49,9 @@ tar -czf "$BK" -C / etc root 2>/dev/null || say "警告: 备份不完整, 继续
 # --- 覆盖安装 ---
 say "解包覆盖 / (勿断电) …"
 if ! tar -xzf "$D/$FILE" -C /; then setst failed; say "解包失败! 系统可能不完整, 请重刷"; exit 1; fi
+# /etc/mtab 强制符号链接: busybox tar 覆盖普通文件可能失败, 过期 esquash 行
+# 会让 df 中止 (存储 0/0); 符号链接下 mount 写入无效, 永不复发
+rm -f /etc/mtab 2>/dev/null; ln -sfn /proc/mounts /etc/mtab 2>/dev/null || true
 
 # --- 收尾 ---
 sync
