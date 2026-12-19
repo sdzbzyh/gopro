@@ -255,6 +255,30 @@ for s in minidlna; do
   rc-update add "$s" default 2>/dev/null || echo "WARN: 无 $s 服务 (包可能未安装)"
 done
 
+# Samba: 发行版默认 smb.conf 无任何有效账号 (security=user) → 谁都登不上
+# (实机踩坑: admin/admin、gopro 均被拒)。建 root/gopro + 共享整个文件系统。
+cat > /etc/samba/smb.conf <<'SMBC'
+[global]
+   workgroup = WORKGROUP
+   server string = Supertube
+   security = user
+   map to guest = Bad User
+   dns proxy = no
+   load printers = no
+   disable spoolss = yes
+
+[home]
+   path = /
+   browseable = yes
+   writable = yes
+   valid users = root
+   create mask = 0644
+   directory mask = 0755
+SMBC
+if command -v smbpasswd >/dev/null 2>&1; then
+  printf 'gopro\ngopro\n' | smbpasswd -a -s root >/dev/null 2>&1 || echo "WARN: smbpasswd root 失败"
+fi
+
 # 清理
 rm -f /usr/bin/qemu-arm-static /usr/bin/qemu-arm
 apk cache clean 2>/dev/null || true

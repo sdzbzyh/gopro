@@ -94,6 +94,29 @@ done
 # 校时工具 (无 RTC 板; 缺失则回退 busybox ntpd)
 apt-get install -y --no-install-recommends ntpdate || echo "WARN: ntpdate 缺失, 校时回退 busybox ntpd"
 
+# Samba: 发行版默认 smb.conf 无任何有效账号 → 谁都登不上 (实机踩坑)
+cat > /etc/samba/smb.conf <<'SMBC'
+[global]
+   workgroup = WORKGROUP
+   server string = Supertube
+   security = user
+   map to guest = Bad User
+   dns proxy = no
+   load printers = no
+   disable spoolss = yes
+
+[home]
+   path = /
+   browseable = yes
+   writable = yes
+   valid users = root
+   create mask = 0644
+   directory mask = 0755
+SMBC
+if command -v smbpasswd >/dev/null 2>&1; then
+  printf 'gopro\ngopro\n' | smbpasswd -a -s root >/dev/null 2>&1 || echo "WARN: smbpasswd root 失败"
+fi
+
 # 串口 getty
 grep -q '^T0' /etc/inittab 2>/dev/null || cat >> /etc/inittab <<'EOF'
 T0:23:respawn:/sbin/getty -L ttyS0 115200 vt100
