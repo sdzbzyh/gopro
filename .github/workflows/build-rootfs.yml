@@ -131,9 +131,10 @@ jobs:
           # mtab 必须是符号链接 → /proc/mounts (防出厂 load.sh 过期 esquash 行
           # 被 df 读到 → stat 失败 abort → 桌面存储 0/0, 实机根因)
           rm -rf /tmp/mtab-chk; mkdir -p /tmp/mtab-chk
-          tar -xzf "$T" -C /tmp/mtab-chk etc/mtab 2>/dev/null || true
+          tar -xzf "$T" -C /tmp/mtab-chk ./etc/mtab 2>/dev/null \
+            || tar -xzf "$T" -C /tmp/mtab-chk etc/mtab 2>/dev/null || true
           if [ ! -L /tmp/mtab-chk/etc/mtab ]; then
-            echo "::error::etc/mtab 不是符号链接 → /proc/mounts (df 将读到过期 esquash 行)"
+            echo "::error::etc/mtab 缺失或不是符号链接 → /proc/mounts (tar成员: $(tar -tzf "$T" | grep mtab | head -1); 解出: $(ls -la /tmp/mtab-chk/etc/ 2>/dev/null || echo 无))"
             exit 1
           fi
           echo "::notice::${{ matrix.variant }} 内容验收通过 ($total 项, 关键文件齐全)"
