@@ -12,6 +12,13 @@ setst(){ echo "$1" > "$STATE"; }
 setst running
 say "=== Supertube 在线升级开始 ==="
 
+# 校时: 板上无 RTC (1970 起步), 时间错则 curl TLS 报 "certificate is not yet valid"
+say "校时 …"
+ntpd -q -p time.cloudflare.com -p pool.ntp.org -p ntp.aliyun.com >>"$LOG" 2>&1 \
+  || busybox ntpd -q -p pool.ntp.org >>"$LOG" 2>&1 \
+  || true
+say "当前时间: $(date 2>&1)"
+
 if [ -f /etc/alpine-release ]; then VARIANT=alpine; FILE=rootfs-alpine-armv7.tar.gz
 else VARIANT=debian; FILE=rootfs-debian-armhf.tar.gz; fi
 SUMS=SHA256SUMS-$VARIANT.txt
@@ -26,7 +33,7 @@ dl(){ # $1=url $2=out
   else say "无 curl/wget"; return 1; fi
 }
 say "下载 $FILE …"
-dl "$BASE/$FILE" "$D/$FILE" || { setst failed; say "下载失败 (网络/URL)"; exit 1; }
+dl "$BASE/$FILE" "$D/$FILE" || { setst failed; say "下载失败 (网络/URL; 若 SSL 报 not yet valid = 时间未同步, 先 ntpd -q 校时)"; exit 1; }
 say "下载 $SUMS …"
 dl "$BASE/$SUMS" "$D/$SUMS" || { setst failed; say "校验和文件下载失败"; exit 1; }
 

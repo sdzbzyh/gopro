@@ -158,6 +158,19 @@ start-stop-daemon -S -q -b -m -p /run/aria2.pid -- \
 EOF
 chmod +x /etc/local.d/aria2.start
 
+# 开机校时: 板上无 RTC, 时钟 1970 起步 → TLS 报 "certificate is not yet valid"。
+# 后台一次性 NTP (不阻塞启动); 校时失败仅记日志。
+cat > /etc/local.d/ntp.start <<'EOF'
+#!/bin/sh
+if [ -e /dev/rtc ] || [ -e /dev/rtc0 ]; then hwclock -s 2>/dev/null; fi
+(
+  ntpd -q -p time.cloudflare.com -p pool.ntp.org -p ntp.aliyun.com -p cn.ntp.org.cn \
+    >>/var/log/ntp.log 2>&1 || echo "ntpd 失败" >>/var/log/ntp.log
+  echo "校时后: $(date)" >>/var/log/ntp.log
+) &
+EOF
+chmod +x /etc/local.d/ntp.start
+
 # filemanager (filebrowser) 自启: http://<ip>:8080  (默认 admin/admin, 首次登录请改)
 mkdir -p /var/lib
 cat > /etc/local.d/filebrowser.start <<'EOF'

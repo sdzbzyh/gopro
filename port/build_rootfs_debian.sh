@@ -91,6 +91,8 @@ apt-get install -y --no-install-recommends isc-dhcp-client \
 for p in samba aria2 minidlna ffmpeg; do
   apt-get install -y --no-install-recommends "$p" || echo "WARN: apt install $p 失败, 跳过"
 done
+# 校时工具 (无 RTC 板; 缺失则回退 busybox ntpd)
+apt-get install -y --no-install-recommends ntpdate || echo "WARN: ntpdate 缺失, 校时回退 busybox ntpd"
 
 # 串口 getty
 grep -q '^T0' /etc/inittab 2>/dev/null || cat >> /etc/inittab <<'EOF'
@@ -142,6 +144,14 @@ if command -v aria2c >/dev/null 2>&1; then
     --dir=/var/lib/aria2 --max-concurrent-downloads=4 \
     >>/var/log/aria2.log 2>&1 || true
 fi
+# 开机校时: 板上无 RTC (1970 起步 → TLS "certificate is not yet valid")
+(
+  ntpdate -u pool.ntp.org >>/var/log/ntp.log 2>&1 \
+    || ntpd -q -p pool.ntp.org >>/var/log/ntp.log 2>&1 \
+    || busybox ntpd -q -p pool.ntp.org >>/var/log/ntp.log 2>&1 \
+    || echo "校时失败" >>/var/log/ntp.log
+  echo "校时后: $(date)" >>/var/log/ntp.log
+) &
 exit 0
 EOF
 chmod +x /etc/rc.local
