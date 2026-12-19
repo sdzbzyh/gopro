@@ -1,0 +1,62 @@
+#!/bin/sh
+#****************************************************************************
+
+#  Copyright(c) 2014 by Morega Systems Inc. ALL RIGHTS RESERVED.
+
+#  This Information is proprietary to Morega Systems Inc., Toronto, Ontario
+#  (Morega) and MAY NOT be copied by any method or incorporated into
+#  another program without the express written consent of Morega. This
+#  Information or any portion thereof remains the property of Morega. The
+#  Information contained herein is believed to be accurate and Morega
+#  assumes no responsibility or liability for its use in any way and conveys
+#  no license or title under any patent or copyright and makes no
+#  representation or warranty that this Information is free from patent or
+#  copyright infringement.
+
+#****************************************************************************
+
+validate_driver()
+{
+    driver=$(lsmod | grep xcdrv)
+    if [ -z "$driver" ]; then
+        return 1 
+    else
+        return 0 
+    fi
+}
+
+generate_binary_string()
+{
+    local version=$1
+    local bit_length=0
+    while [ $bit_length -ne $2 ]; do
+        mask=$((1<<$bit_length))
+        if [ $(($mask&$version)) -ne 0 ]; then
+            value="$value""1"
+        else
+            value="$value""0"
+        fi
+        bit_length=$(($bit_length + 1))
+    done
+    echo $value
+}
+
+validate_driver
+if [ $? -eq 0 ]; then
+    val=$(devmem 0xffeefcc0 32|grep "0x")
+    version=$(((($val)>>14)&0x1f))
+    binary_version=$(generate_binary_string $version 5)
+    lm75b="lm75b_i2c0"    
+    if [ ${binary_version} -eq "00000" ] || [ ${binary_version} -eq "00001" ]; then
+        lm75b="lm75b_i2c"
+    fi
+
+    devmem 0xffeefccc 32 0x3f000000
+    temp=$("$lm75b" | tail -n 1 | awk -F "." '{printf "%d",$1}')
+    [ -n "${temp}" ] || return 0                                               
+    #echo "${temp}"                                                             
+    return "${temp}" 
+else
+    return 0
+fi
+

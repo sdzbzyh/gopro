@@ -1,0 +1,140 @@
+#!/bin/sh
+. /etc/init.d/common.sh
+
+TMPFS_MT=/mnt/exttmpfs
+
+mount_ext_tmpfs()
+{
+    mount -t tmpfs -o size=100m tmpfs ${TMPFS_MT}
+    mkdir -p ${TMPFS_MT}/media
+    mkdir -p ${TMPFS_MT}/root
+}
+
+mount_system()
+{
+if [ "${ENCRYPTED_FS}" = "yes" ]; then
+    local system_img_size=524288 #512M
+    [ -f ${AES_SYSTEM_IMG} ] || dd if=/dev/zero of=${AES_SYSTEM_IMG} bs=1024 count=${system_img_size}
+    local img_size=$(ls -nl ${AES_SYSTEM_IMG} | awk '{print $5/1024}')
+    if [ ! -n "${img_size}" ] || [ ${img_size} -ne ${system_img_size} ]; then
+	dd if=/dev/zero of=${AES_SYSTEM_IMG} bs=1024 count=${system_img_size}
+    fi
+    cat /dev/system_key.bin | losetup -p 0 -e aes ${SYSTEM_LOOP_DEV} ${AES_SYSTEM_IMG}
+    rm -f /dev/system_key.bin
+    e2fsck -y ${SYSTEM_LOOP_DEV}
+    mount -t ext4 ${SYSTEM_LOOP_DEV} /system
+    if [ $? -ne 0 ]; then
+        mkfs.ext4 ${SYSTEM_LOOP_DEV}
+	mount -t ext4 ${SYSTEM_LOOP_DEV} /system
+    fi
+else
+    rm -f /dev/system_key.bin
+    [ -d ${APPS_MT}/system ] || mkdir -p ${APPS_MT}/system
+fi
+}
+
+setup_system_files()
+{
+local serial_no=""
+    [ -d /system/tmp ] || mkdir -p /system/tmp
+    rm -rf /system/tmp/*
+    [ -d /system/var ] && rm -rf /system/var
+    cp -af /var_bak /system/var
+    [ -d /system/configs/wpa_supplicant ] || mkdir -p /system/configs/wpa_supplicant
+    local wpa_file=""
+    for wpa_file in Wifi_IP.conf wpa-adhoc.conf  wpa_supplicant.conf
+    do
+	[ -f /system/configs/wpa_supplicant/${wpa_file} ] || cp -f /usr/default_configs/wpa_supplicant/${wpa_file} /system/configs/wpa_supplicant/${wpa_file}
+    done
+    sed 's/^device_type=/#device_type=/g' -i /system/configs/wpa_supplicant/wpa_supplicant.conf
+    [ -d /system/configs/network ] || mkdir -p /system/configs/network
+    [ -f /system/configs/network/interfaces ] || cp -f /usr/default_configs/network/interfaces /system/configs/network/interfaces
+    [ -f /system/configs/network_connection.config ] || cp -f /usr/default_configs/network_connection.config /system/configs/network_connection.config
+    [ -f /system/configs/resolv.conf ] || touch /system/configs/resolv.conf
+    [ -f /system/configs/smb.conf ] || { cp -af /usr/default_configs/smb.conf /system/configs/.; }
+    head -n 1 /system/configs/smb.conf | grep "#smb.conf-SVN109740" || { cp -af /usr/default_configs/smb.conf /system/configs/.; }
+    serial_no=$(dd if=/dev/mtdblock2 bs=1 skip=$((0x80)) count=32 2>/dev/null)
+    if [[ -n "${serial_no}" ]]; then
+	sed -e '/netbios name =/d' -e '/server string =/d' -i /system/configs/smb.conf
+	sed "/workgroup =/a server string = ${serial_no}\\
+	netbios name = ${serial_no}" -i /system/configs/smb.conf
+    fi
+    [ -d /system/morega ] || mkdir -p /system/morega
+    return 0
+}
+
+mount_ext_apps()
+{
+    local mount_result=1
+    local key_file=/etc/key.bin
+    local md_name=crypt_apps
+
+    mount ${HDD_SYS_DEV} ${APPS_MT} && mount_result=0
+    if [ ${mount_result} -eq 0 ]; then
+	mount_system
+	setup_system_files
+    else
+  	mkdir -p /system/configs
+        cp -af /usr/default_configs/wpa_supplicant /system/configs/.
+        cp -f /usr/default_configs/network/interfaces /etc/network/interfaces
+        touch /etc/resolv.conf
+	mkdir /morega
+        echo "error in ${APPS_MT}"
+    fi
+}
+
+init_system()
+{
+    echo "S01: system init enter.................................................."
+    trap "" SIGHUP
+    [ -d /dev/pts ] || mkdir -p /dev/pts                                                    
+    [ -d /dev/shm ] || mkdir -p /dev/shm
+    #mount -o rw,nodev,nosuid,noexec -t proc proc /proc
+    chmod 700 /proc
+    mount -o rw,nosuid,noexec -t devpts devpts /dev/pts
+    mount -o rw,nodev,nosuid,noexec -t sysfs sys /sys
+    chmod 700 /sys
+    mount -o mode=0777 -t tmpfs tmpfs /dev/shm
+
+    create_device_nodes
+
+    echo "link/mount lib and usr from outside"
+    /bin/busybox --install -s
+    mount_ext_apps
+    mount_ext_tmpfs
+
+    echo "init system time"
+    if [ -f /system/ntplog.txt ]; then
+        date -u $(cat /system/ntplog.txt)
+    elif [ -f /home/defaultdate.txt ]; then
+	date -u $(cat /home/defaultdate.txt)
+    else
+        date -u 010101012013
+    fi
+
+    MAC_ADDR=$(ifconfig -a|grep eth0) 
+    MAC_ADDR=$(echo $MAC_ADDR|sed s/://g|sed s/\ //g)
+    LEN=${#MAC_ADDR}
+    LEN1=$(( $LEN - 5 ))
+    MAC_ADDR=$(echo $MAC_ADDR|cut -b$LEN1-$LEN) 
+    export HOSTNAME="Supertube${MAC_ADDR}"
+
+    hostname $HOSTNAME
+}
+
+case "$1" in
+  start)
+        init_system
+	;;
+  stop)
+	echo -n "Stopping System: "
+	echo "OK"
+	;;
+  restart|reload)
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?

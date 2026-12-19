@@ -1,0 +1,451 @@
+#!/bin/sh
+#****************************************************************************
+
+#  Copyright(c) 2014 by Morega Systems Inc. ALL RIGHTS RESERVED.
+
+#  This Information is proprietary to Morega Systems Inc., Toronto, Ontario
+#  (Morega) and MAY NOT be copied by any method or incorporated into
+#  another program without the express written consent of Morega. This
+#  Information or any portion thereof remains the property of Morega. The
+#  Information contained herein is believed to be accurate and Morega
+#  assumes no responsibility or liability for its use in any way and conveys
+#  no license or title under any patent or copyright and makes no
+#  representation or warranty that this Information is free from patent or
+#  copyright infringement.
+
+#****************************************************************************
+source /home/disk_info/smart_info_func.sh
+IMG_OFFSET1=4096    #sector 0x1000
+IMG_OFFSET2=335872  #sector 0x52000
+IMG_DEVICE=/dev/sda
+MAXIMUM_FW_SIZE=419430400
+
+UBOOT_DEVICE=/dev/mtdblock0
+UBOOT_OFFSET=0x110000
+MAX_UBOOT_SIZE=458752
+NOR_KERNEL_DEVICE=/dev/mtdblock1
+MAX_NORKERNEL_SIZE=6619136
+
+DEBUG_LOG=/system/1210sheppard_debug.log
+VERBOSE=0
+
+debug()
+{
+    if [ "${VERBOSE}" = "1" ]; then
+    	echo "GET_VERSION: $@" | tee -a ${DEBUG_LOG}
+    fi
+}
+
+get_fw_version()
+{
+local head_tail_size=60
+local name_size=22
+local fw_size=0
+
+    local fw_offset=$((${1}*512))
+    for fw_num in 1 2 3; do
+        fw_offset=$((${fw_offset}+${fw_size}))
+        fw_size=$(dd if=${IMG_DEVICE} skip=$((${fw_offset}/512)) count=2 2>/dev/null | tail -c +$((${name_size}+${fw_offset}%512 +1)) | head -c 4 | hexdump -C | grep ^00000000 | cut -d " " -f 3-6 | sed -e 's/\ //g')
+        fw_size=$((0x${fw_size}+${head_tail_size}))
+        [ ${fw_size} -gt ${MAXIMUM_FW_SIZE} ] && { echo "rootfs size is over 400M"; return 1; }
+    done
+    fw_offset=$((${fw_offset}+${fw_size}))
+    echo $(dd if=${IMG_DEVICE} skip=$((${fw_offset}/512)) count=2 2>/dev/null | tail -c +$((${fw_offset}%512 +2)) | head -c 48)
+    return 0
+}
+
+validate_driver()
+{
+    driver=$(lsmod | grep xcdrv)
+    if [ -z "$driver" ]; then
+        return 1 
+    else
+        return 0 
+    fi
+}
+
+get_uimage_vernum() 
+{
+local device_name=$1
+local image_offset=$2
+local max_image_size=$3
+
+    #magic number
+    local magic_num=$(dd if=${device_name} skip=$((${image_offset}/512)) count=1 2>/dev/null | head -c 4 | hexdump -C | grep ^00000000 | cut -d " " -f 3-6 | sed -e 's/\ //g')
+    [ "${magic_num}" = "27051956" ] || { echo "Wrong Magic Num"; return 1; }
+    #size
+    local tail_offset=$(dd if=${device_name} skip=$((${image_offset}/512)) count=1 2>/dev/null | tail -c +13 | head -c 4 | hexdump -C | grep ^00000000 | cut -d " " -f 3-6 | sed -e 's/\ //g')
+    if [ $((0x${tail_offset})) -le 0 ] || [ $((0x${tail_offset})) -ge ${max_image_size} ]; then
+	{ echo "Wrong Image size:${tail_offset}"; return 1; }
+    fi
+    tail_offset=$((${image_offset}+0x${tail_offset}+64+1))
+    local version_name=$(dd if=${device_name} skip=$((${tail_offset}/512)) count=2 2>/dev/null | tail -c +$((${tail_offset}%512+1)) | head -c 48 | strings)
+    version_name=$(echo "${version_name}" | awk '/_v/ && /supertube/ && /\.svn/')
+    [ -n "${version_name}" ] || { echo "Wrong version name"; return 1; }
+    version_name=${version_name%%#*}
+    echo ${version_name}
+    return 0
+}
+
+do_option_a()
+{
+        do_option_u
+        do_option_b
+        do_option_l
+        do_option_f
+        do_option_m
+        do_option_n
+        do_option_c
+        do_option_p
+        do_option_i
+        do_option_t
+        do_option_x
+        do_option_d
+        do_option_g
+        do_option_e
+}
+
+do_option_b()
+{
+  if [ -f /etc/RootFS_Info ]; then
+      build_time=$(cat /etc/RootFS_Info | grep build_time | awk '{print substr($0, 19, 13)}')
+      build_time_year=$(echo "${build_time}" | cut -d '-' -f1)
+      build_time_month=$(echo "${build_time}" | cut -d '-' -f2)
+      build_time_day=$(echo "${build_time}" | cut -d '-' -f3)
+      build_version=$(cat /etc/RootFS_Info | grep svnversion | awk '{print substr($0, 19, 5)}')
+     echo "Rootfs: $build_time_year$build_time_month$build_time_day svn$build_version" 
+  fi
+}
+
+generate_binary_string()
+{
+    local version=$1
+    local bit_length=0
+    while [ $bit_length -ne $2 ]; do
+        mask=$((1<<$bit_length))
+        if [ $(($mask&$version)) -ne 0 ]; then
+            value="$value""1"
+        else
+            value="$value""0"
+        fi
+        bit_length=$(($bit_length + 1))
+    done
+    echo $value
+}
+
+do_option_c()
+{
+    val=$(devmem 0xffeefcc0 32|grep "0x")
+    version=$(((($val)>>14)&0x1f))
+    binary_version=$(generate_binary_string $version 5)
+    echo "Hardware Version: $binary_version"
+}
+
+do_option_l()
+{
+    info=$(uname -a)
+    version=$(echo $info | cut -d ' ' -f3,12)
+    echo "Linux: $version"
+}
+
+do_option_d()
+{
+    HDD_TEMP=$(get_disk_temp /dev/sda)
+    echo "TempHDisk: ${HDD_TEMP}"
+}
+
+extact_string()
+{
+    local file=$1
+    local offset=$2
+    local lines=$3
+    
+    str1=$(hexdump -s $offset -C $file | head -1 | cut -d '|' -f2 | sed -e 's/[\.]*$//')
+    if [ -z $str1 ]; then
+      echo ""
+      return 1
+    else
+      str=$(hexdump -s $offset -C $file | head -$lines | cut -d '|' -f2 | sed -e 's/[\.]*$//' | awk '{ sub ("\\\\$", ""); printf "%s", $0 } END { print "" }')
+      echo $str
+      return 0
+    fi
+}
+
+do_option_g()
+{
+    VERSION_TMP=$(mktemp /tmp/version_image.XXXXXX)
+    dd if=/dev/mtdblock2 of=${VERSION_TMP} bs=1024 count=1 &> /dev/null
+
+    mac_eth0=$(hexdump -C ${VERSION_TMP} | grep ^00000000  | cut -d ' ' -f 2-8| sed 's/[\ ]//g')
+    mac_wifi=$(hexdump -C ${VERSION_TMP} | grep ^00000000  | cut -d ' ' -f 11-17| sed 's/[\ ]//g')
+    mac_blt=$(hexdump -C ${VERSION_TMP} | grep ^00000010  | cut -d ' ' -f 2-8| sed 's/[\ ]//g')
+    name=$(extact_string ${VERSION_TMP} 0x20 2)
+    uuid=$(hexdump -C ${VERSION_TMP} | grep ^00000040  | cut -d ' ' -f 2-19| sed 's/[\ ]//g')
+    model_no=$(extact_string ${VERSION_TMP} 0x60 2)
+    serial_no=$(extact_string ${VERSION_TMP} 0x80 2)
+    production_date=$(extact_string ${VERSION_TMP} 0xa0 2)
+    production_id=$(extact_string ${VERSION_TMP} 0xc0 2)
+    wifi_ssid=$(extact_string ${VERSION_TMP} 0xe0 2)
+    wifi_password=$(extact_string ${VERSION_TMP} 0x100 2)
+    url1=$(/home/tools/program_PRD_PARAs.sh -z|grep "Recovery URL1"|cut -d " " -f3)
+    url2=$(/home/tools/program_PRD_PARAs.sh -z|grep "Recovery URL2"|cut -d " " -f3)
+
+    if [ -z "$mac_eth0" ]; then
+        echo "Eth0:"
+    else
+        echo "Eth0:     0x$mac_eth0"
+    fi
+
+    if [ -z "$mac_wifi" ]; then
+        echo "WIFI:"
+    else
+        echo "WIFI:     0x$mac_wifi"
+    fi
+
+    if [ -z "$mac_blt" ]; then
+        echo "BLT:"
+    else
+        echo "BLT:      0x$mac_blt"
+    fi
+
+    echo "Name:     $name"
+
+    if [ -z "$uuid" ]; then
+        echo "UUID:"
+    else
+        echo "UUID:     0x$uuid"
+    fi
+
+    echo "Model:    $model_no"
+    echo "Serial:   $serial_no"
+    echo "PDate:    $production_date"
+    echo "PId:      $production_id"
+    echo "SSID/PWD: $wifi_ssid/$wifi_password"
+    echo "URL: $url1"
+    echo "URL: $url2"
+
+    rm -fr ${VERSION_TMP}
+}
+
+do_option_e()
+{
+    cp /mnt/moregafw/testapp.tar /tmp/
+    cd /tmp
+    tar -xvf testapp.tar testapp/version.txt &> /dev/null
+    testapp_ver=$(cat testapp/version.txt)
+    echo "TestApp Version: $testapp_ver"
+    rm /tmp/testapp.tar
+    rm -fr /tmp/testapp/*
+}
+
+
+do_option_f()
+{
+  local fw_version=$(get_fw_version ${IMG_OFFSET1})
+  if [ $? -eq 0 ]; then
+      VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f1,2,3,4,5)
+      SVN_VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f6 | cut -d '#' -f1)
+  else
+      VERSION="N/A"
+      SVN_VERSION="N/A"
+  fi
+  
+  /home/tools/verify_firmware.sh 1 > /dev/null
+  valid="(Corrupted)"
+  if [ $? -eq 0 ]; then
+      valid=""
+  fi
+  echo "Mware1: ${VERSION} ${SVN_VERSION}${valid}"
+}
+
+do_option_h()
+{
+  echo "./get_version -a Show all"
+  echo "              -b rootfs build date & time"
+  echo "              -d HDD Temperature Celsius"
+  echo "              -f firmware1 version"
+  echo "              -h Show this help"
+  echo "              -m firmware2 version"
+  echo "              -n NOR image version"
+  echo "              -p Vixs driver version and SP number"
+  echo "              -s rootfs svn version"
+  echo "              -t Board Temperature Celsius"
+  echo "              -u u-boot version"
+  echo "              -v the version of this tool"
+  echo "              -x Xcode Temperature Celsius"
+  echo "              -i Xcode Chip Id"
+}
+
+do_option_m()
+{
+  local fw_version=$(get_fw_version ${IMG_OFFSET2})
+  if [ $? -eq 0 ]; then
+      VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f1,2,3,4,5)
+      SVN_VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f6 | cut -d '#' -f1)
+  else
+      VERSION="N/A"
+      SVN_VERSION="N/A"
+  fi
+  
+  /home/tools/verify_firmware.sh 2 > /dev/null
+  valid="(Corrupted)"
+  if [ $? -eq 0 ]; then
+      valid=""
+  fi
+  echo "Mware2: ${VERSION} ${SVN_VERSION}${valid}"
+}
+
+do_option_n()
+{
+  local fw_version=$(get_uimage_vernum ${NOR_KERNEL_DEVICE} 0 ${MAX_NORKERNEL_SIZE})
+  if [ $? -eq 0 ]; then
+      VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f1,2,3,4,5)
+      SVN_VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f6 | cut -d '#' -f1)
+  else
+      VERSION="N/A"
+      SVN_VERSION="N/A"
+  fi
+  echo "NorImg: ${VERSION} ${SVN_VERSION}"
+}
+
+translate_month_to_number()
+{
+    months="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"
+    months_number="01 02 03 04 05 06 07 08 09 10 11 12"
+
+    string="${months%$1*}"
+    string_num="$((${#string}/4 + 1))"
+    return $string_num
+}
+do_option_p()
+{
+    validate_driver
+    if [ $? -eq 0 ]; then
+        version=$(echo -e "ver\r\nquit" | boxdiag | tail -n 4 | head -n 3)
+        board_id=$(echo $version | awk '{print substr($0, 11, 4)}')
+        echo "Board ID: $board_id"
+        fw_date_month=$(echo $version | cut -d ' ' -f8)
+        translate_month_to_number $fw_date_month
+        fw_date_month_number=$(printf "%02d" $?)
+        fw_date_day=$(echo $version | cut -d ' ' -f9)
+        fw_date_day_number=$(printf "%02d" $fw_date_day)
+        fw_date_year=$(echo $version | cut -d ' ' -f10 | awk '{print substr($0, 0, 4)}')
+        fw_time=$(echo $version | cut -d ' ' -f10 | awk '{print substr($0, 6, 8)}')
+        fw_version=$(echo $version | cut -d ' ' -f11)
+        
+        echo "FW:  $fw_date_year$fw_date_month_number$fw_date_day_number $fw_time $fw_version"
+
+        drv_date_month=$(echo $version | cut -d ' ' -f13)
+        translate_month_to_number $drv_date_month
+        drv_date_month_number=$(printf "%02d" $?)
+        drv_date_day=$(echo $version | cut -d ' ' -f14)
+        drv_date_day_number=$(printf "%02d" $drv_date_day)
+        drv_date_year=$(echo $version | cut -d ' ' -f15 | awk '{print substr($0, 0, 4)}')
+        drv_time=$(echo $version | cut -d ' ' -f15 | awk '{print substr($0, 6, 8)}')
+        drv_version=$(echo $version | cut -d ' ' -f16)
+        echo "Drv: $drv_date_year$drv_date_month_number$drv_date_day_number $drv_time $drv_version"
+    else
+        echo "Board ID: N/A"
+        echo "FW: N/A"
+        echo "Drv: N/A"
+    fi
+}
+
+do_option_t()
+{
+    get_board_tempture
+    boardTemp=$(echo $? | sed 's/[^0-9.-]//g')
+    echo "TempBoard: ${boardTemp}"
+}
+
+meminit_ver()
+{
+  local tmp=$(devmem 0xffee90e4 32)
+  local mver_main="0x$(echo "$tmp" | cut -c 3)"
+  local mver_min="0x$(echo "$tmp" | cut -c 4-5)"
+  local mver_sp="0x$(echo "$tmp" | cut -c 9-10)"
+  local mver_d="0x$(echo "$tmp" | cut -c 6)"
+  local mver_dd="0x$(echo "$tmp" | cut -c 7-8)"
+  local mvers=$(printf "Memory Init Ver: %02d.%02d-%02d/%d.%d"  "$mver_main" "$mver_min" "$mver_sp" "$mver_d" "$mver_dd");
+  echo "$mvers"
+}
+
+do_option_u()
+{
+  debug "Get current Uboot version number...."
+  local fw_version=$(get_uimage_vernum ${UBOOT_DEVICE} ${UBOOT_OFFSET} ${MAX_UBOOT_SIZE})
+  if [ $? -eq 0 ]; then
+    UBOOT_VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f1,2,3,4,5)
+    UBOOT_SVN_VERSION=$(echo "${fw_version}" | cut -d '_' -f2 |cut -d '.' -f6 | cut -d '#' -f1)
+  else
+    UBOOT_VERSION="N/A"
+    UBOOT_SVN_VERSION="N/A"
+  fi
+  echo "UBoot: ${UBOOT_VERSION} ${UBOOT_SVN_VERSION}"
+  meminit_ver
+}
+
+do_option_v()
+{
+  echo "Morega get_version tool version 2.0."
+}
+
+do_option_x()
+{
+    validate_driver
+    if [ $? -eq 0 ]; then
+        temp=$(echo -e "chiptemp\r\nquit" | boxdiag | grep Temperature)
+        value=$(echo $temp | sed 's/[^0-9.-]//g' | awk -F '.' '{print $1}')
+        echo "TempXcode: ${value}"
+    else
+        echo "TempXcode: N/A"
+    fi
+}
+
+do_option_i()
+{
+    validate_driver
+    if [ $? -eq 0 ]; then
+        chipid=$(get_chip_id)
+        echo "Chip ID:" 0x$chipid
+    else
+        echo "Chip ID: N/A"
+    fi
+}
+
+
+if [ "$#" -lt 1 ]; then
+        do_option_a
+fi
+
+# read the options
+TEMP=`getopt -o abcdfhmnpstuvxilge -n 'get_version' -- "$@"`
+eval set -- "$TEMP"
+
+while true ; do
+    case "$1" in
+        -a) do_option_a ; shift ;;
+        -b) do_option_b ; shift ;;
+        -l) do_option_l ; shift ;;
+        -d) do_option_d ; shift ;;
+        -f) do_option_f ; shift ;;
+        -h) do_option_h ; shift ;;
+        -m) do_option_m ; shift ;;
+        -n) do_option_n ; shift ;;
+        -p) do_option_p ; shift ;;
+        -c) do_option_c ; shift ;;
+        -t) do_option_t ; shift ;;
+        -u) do_option_u ; shift ;;
+        -v) do_option_v ; shift ;;
+        -x) do_option_x ; shift ;;
+        -i) do_option_i ; shift ;;
+        -g) do_option_g ; shift ;;
+        -e) do_option_e ; shift ;;
+        --) shift ; break ;;
+        *) echo "Internal error!" ; exit 1 ;;
+    esac
+done
+
+
+
+

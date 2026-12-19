@@ -99,6 +99,8 @@ jobs:
             for f in sbin/init etc/init.d/sshd etc/local.d/filebrowser.start \
                      etc/local.d/aria2.start etc/local.d/ntp.start etc/local.d/printk.start \
                      etc/local.d/hdparm.start etc/samba/smb.conf \
+                     lib/modules/3.10.12/xc6drv/xcdrv.ko lib/modules/3.10.12/xc6drv/xcvidr.ko \
+                     lib/firmware/xcode6_arc600.bin usr/local/bin/test_gpio usr/local/share/xct/xct \
                      var/www/localhost/htdocs/index.html \
                      var/www/localhost/htdocs/desktop.js \
                      var/www/localhost/htdocs/api/status.sh \
@@ -110,6 +112,8 @@ jobs:
           else
             for f in sbin/init etc/init.d/ssh etc/rc.local \
                      etc/samba/smb.conf \
+                     lib/modules/3.10.12/xc6drv/xcdrv.ko lib/firmware/xcode6_arc600.bin \
+                     usr/local/bin/test_gpio usr/local/share/xct/xct \
                      var/www/html/index.html \
                      var/www/html/desktop.js \
                      var/www/html/api/status.sh \

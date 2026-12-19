@@ -1,0 +1,52 @@
+#!/bin/sh
+#
+# Start the network....
+#
+NETWORK_CONN_CONFIG=/system/configs/network_connection.config
+
+reload_network_config()
+{
+    if [ -f ${NETWORK_CONN_CONFIG} ]; then
+        SEL_NETWORK=$(head -1 ${NETWORK_CONN_CONFIG})
+	[ -n "${SEL_NETWORK}" ] || SEL_NETWORK=auto
+	if [ "${SEL_NETWORK}" != "auto" ] && [ "${SEL_NETWORK}" != "wifi" ] && [ "${SEL_NETWORK}" != "eth0" ]; then
+	    SEL_NETWORK=auto
+	fi
+    else
+        SEL_NETWORK=auto
+    fi
+}
+
+case "$1" in
+  start)
+ 	echo "Starting network..."
+	sysctl -p
+	reload_network_config
+	if [ -L "/etc/resolv.conf" ]; then
+    	    RESOLV_CONF=$(readlink "/etc/resolv.conf") 
+	else
+    	    RESOLV_CONF="/etc/resolv.conf"
+	fi
+	sed '/ # wlan0\| # eth0/!d' -i $RESOLV_CONF #remove garbage lines
+	sed '128,$d' -i $RESOLV_CONF #max 128 lines
+	if [ "${SEL_NETWORK}" = "wifi" ]; then
+	    /sbin/ifconfig eth0 0.0.0.0 up
+	else
+   	    /sbin/ifup -a
+	fi
+	;;
+  stop)
+	echo -n "Stopping network..."
+	/sbin/ifdown -a
+	;;
+  restart|reload)
+	"$0" stop
+	"$0" start
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?
+

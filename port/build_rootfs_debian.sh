@@ -40,6 +40,13 @@ mkdir -p "$ROOTFS/lib" "$ROOTFS/boot"
 cp -a assets/lib/modules/. "$ROOTFS/lib/modules/"
 cp -a assets/lib/firmware/. "$ROOTFS/lib/firmware/"
 cp -a assets/boot/. "$ROOTFS/boot/"
+# ath6kl softmac 软链指向 MAC 提取产物 (原厂布局)
+ln -sfn /root/MACs/softmac.bin "$ROOTFS/lib/firmware/ath6k/AR6004/hw3.0/softmac.bin"
+# 硬件工具: test_gpio + xct 硬件转码器 + 原厂脚本参考
+mkdir -p "$ROOTFS/usr/local/bin" "$ROOTFS/usr/local/share"
+cp -a assets/hardware/test_gpio "$ROOTFS/usr/local/bin/test_gpio"
+cp -a assets/hardware/xct "$ROOTFS/usr/local/share/xct"
+cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
 
 # 第二阶段
 chroot "$ROOTFS" /debootstrap/debootstrap --second-stage
@@ -136,12 +143,44 @@ echo 'root:gopro' | chpasswd
 sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
 grep -q '^PermitRootLogin yes' /etc/ssh/sshd_config || echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config
 
-# WiFi 模块 + filemanager 开机自启
+# 硬件基座 + WiFi 模块 + filemanager 开机自启
+# (rc.local 为 sh -e: 每条可失败命令必须 || true / 有回退)
 cat > /etc/rc.local <<'EOF'
 #!/bin/sh -e
-insmod /lib/modules/3.10.12/AR6004/compat.ko 2>/dev/null || true
-insmod /lib/modules/3.10.12/AR6004/cfg80211.ko 2>/dev/null || true
-insmod /lib/modules/3.10.12/AR6004/ath6kl_usb.ko debug_quirks=0x800220 2>/dev/null || true
+MOD=/lib/modules/3.10.12
+# 1) ViXS SoC 驱动: GPIO + LED (led_status_set) + /dev/vixs/xcodedrv*
+if [ -f "$MOD/xc6drv/xcdrv.ko" ]; then
+  insmod "$MOD/xc6drv/xcdrv.ko" 2>/dev/null || true
+  mkdir -p /dev/vixs
+  major=$(grep -e xcode /proc/devices 2>/dev/null | awk '{print $1}') || major=120
+  [ -n "$major" ] || major=120
+  for i in 0 1 2 3; do
+    n=/dev/vixs/xcodedrv; [ "$i" -gt 0 ] && n="$n$i"
+    [ -e "$n" ] || mknod "$n" c "$major" "$i" 2>/dev/null || true
+    chmod 666 "$n" 2>/dev/null || true
+  done
+fi
+# 2) WiFi 上电时序 (原厂 load_wifi_drv.sh) + NOR MAC 提取 (只读)
+if [ -x /usr/local/bin/test_gpio ] && [ -e /dev/vixs/xcodedrv ]; then
+  TG=/usr/local/bin/test_gpio
+  $TG 46 3 0 || true; $TG 49 3 0 || true; sleep 0.01
+  $TG 46 2 1 || true; $TG 49 2 1 || true; sleep 0.01
+  $TG 46 2 0 || true; $TG 49 2 0 || true; sleep 0.01
+  $TG 46 2 1 || true; sleep 0.01; $TG 49 2 1 || true
+  sleep 1
+  mkdir -p /root/MACs
+  dd if=/dev/mtdblock2 of=/root/MACs/eth0tmac.bin bs=1 count=6 2>/dev/null || true
+  dd if=/dev/mtdblock2 of=/root/MACs/softmac.bin bs=1 skip=8 count=6 2>/dev/null || true
+fi
+# 3) Atheros AR6004 模块 (顺序: compat -> cfg80211 -> ath6kl_usb)
+insmod "$MOD/AR6004/compat.ko" 2>/dev/null || true
+insmod "$MOD/AR6004/cfg80211.ko" 2>/dev/null || true
+insmod "$MOD/AR6004/ath6kl_usb.ko" debug_quirks=0x800220 2>/dev/null || true
+# 4) 编解码驱动: xcvidr (视频) + xcaud (音频), 固件 /lib/firmware/xcode6_*.bin
+if [ -f "$MOD/xc6drv/xcvidr.ko" ]; then
+  insmod "$MOD/xc6drv/xcvidr.ko" 2>/dev/null || true
+  insmod "$MOD/xc6drv/xcaud.ko" 2>/dev/null || true
+fi
 # filebrowser: http://<ip>:8080 — --password 仅首次建库生效 (最少12位, v2.63 随机密码坑)
 if [ -x /usr/local/bin/filebrowser ]; then
   mkdir -p /var/lib

@@ -70,6 +70,13 @@ mkdir -p "$ROOTFS/lib" "$ROOTFS/boot"
 cp -a assets/lib/modules/. "$ROOTFS/lib/modules/"
 cp -a assets/lib/firmware/. "$ROOTFS/lib/firmware/"
 cp -a assets/boot/. "$ROOTFS/boot/"
+# ath6kl softmac 软链指向 MAC 提取产物 (原厂布局; 资产拷贝时目标被截断成 "22", 重指)
+ln -sfn /root/MACs/softmac.bin "$ROOTFS/lib/firmware/ath6k/AR6004/hw3.0/softmac.bin"
+# 硬件工具: test_gpio (GPIO 0-177, 经 /dev/vixs/xcodedrv) + xct 硬件转码器 + 原厂脚本参考
+mkdir -p "$ROOTFS/usr/local/bin" "$ROOTFS/usr/local/share"
+cp -a assets/hardware/test_gpio "$ROOTFS/usr/local/bin/test_gpio"
+cp -a assets/hardware/xct "$ROOTFS/usr/local/share/xct"
+cp -a assets/hardware/ref_*.sh "$ROOTFS/usr/local/share/"
 
 # 绑定挂载供 chroot 使用
 cleanup() {
@@ -136,12 +143,43 @@ EOF
 echo 'root:gopro' | chpasswd
 sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
 
-# 开机加载出厂 WiFi 模块 (顺序敏感: compat -> cfg80211 -> ath6kl_usb)
+# 硬件基座开机加载 (顺序: xcdrv GPIO/LED → WiFi 上电时序+MAC → ath6kl 模块 → 编解码驱动)
 cat > /etc/local.d/mods.start <<'EOF'
 #!/bin/sh
-insmod /lib/modules/3.10.12/AR6004/compat.ko 2>/dev/null
-insmod /lib/modules/3.10.12/AR6004/cfg80211.ko 2>/dev/null
-insmod /lib/modules/3.10.12/AR6004/ath6kl_usb.ko debug_quirks=0x800220 2>/dev/null
+MOD=/lib/modules/3.10.12
+# 1) ViXS SoC 驱动: GPIO + LED (led_status_set) + /dev/vixs/xcodedrv* 设备节点
+if [ -f "$MOD/xc6drv/xcdrv.ko" ]; then
+  insmod "$MOD/xc6drv/xcdrv.ko" 2>/dev/null
+  mkdir -p /dev/vixs
+  major=$(grep -e xcode /proc/devices 2>/dev/null | awk '{print $1}')
+  [ -n "$major" ] || major=120
+  for i in 0 1 2 3; do
+    n=/dev/vixs/xcodedrv; [ "$i" -gt 0 ] && n="$n$i"
+    [ -e "$n" ] || mknod "$n" c "$major" "$i" 2>/dev/null
+    chmod 666 "$n" 2>/dev/null
+  done
+fi
+# 2) WiFi 上电时序 (原厂 load_wifi_drv.sh: GPIO46/49 复位脉冲) + NOR MAC 提取 (只读)
+if [ -x /usr/local/bin/test_gpio ] && [ -e /dev/vixs/xcodedrv ]; then
+  TG=/usr/local/bin/test_gpio
+  $TG 46 3 0; $TG 49 3 0; usleep 10000
+  $TG 46 2 1; $TG 49 2 1; usleep 10000
+  $TG 46 2 0; $TG 49 2 0; usleep 10000
+  $TG 46 2 1; usleep 10000; $TG 49 2 1
+  sleep 1
+  mkdir -p /root/MACs
+  dd if=/dev/mtdblock2 of=/root/MACs/eth0tmac.bin bs=1 count=6 2>/dev/null
+  dd if=/dev/mtdblock2 of=/root/MACs/softmac.bin bs=1 skip=8 count=6 2>/dev/null
+fi
+# 3) Atheros AR6004 模块 (顺序敏感: compat -> cfg80211 -> ath6kl_usb; 设备上电后热插枚举)
+insmod "$MOD/AR6004/compat.ko" 2>/dev/null
+insmod "$MOD/AR6004/cfg80211.ko" 2>/dev/null
+insmod "$MOD/AR6004/ath6kl_usb.ko" debug_quirks=0x800220 2>/dev/null
+# 4) 编解码驱动: xcvidr (视频) + xcaud (音频) — 固件 /lib/firmware/xcode6_*.bin
+if [ -f "$MOD/xc6drv/xcvidr.ko" ]; then
+  insmod "$MOD/xc6drv/xcvidr.ko" 2>/dev/null
+  insmod "$MOD/xc6drv/xcaud.ko" 2>/dev/null
+fi
 EOF
 chmod +x /etc/local.d/mods.start
 

@@ -1,0 +1,80 @@
+#!/bin/sh
+
+# udhcpc script edited by Tim Riker <Tim@Rikers.org>
+
+[ -z "$1" ] && echo "Error: should be called from udhcpc" && exit 1
+
+mac_dig5=$(ifconfig -a ${interface} | grep HWaddr | awk '{print $5}' | awk -F : '{printf "%d", "0x"$5}')
+[ -n "${mac_dig5}" ] && IP_dig4=${mac_dig5} || IP_dig4=200
+
+mac_dig6=$(ifconfig -a ${interface} | grep HWaddr | awk '{print $5}' | awk -F : '{printf "%d", "0x"$6}')
+[ -n "${mac_dig6}" ] && IP_dig5=${mac_dig6} || IP_dig5=201
+
+if [ -L "/etc/resolv.conf" ]; then
+    RESOLV_CONF=$(readlink "/etc/resolv.conf") 
+else
+    RESOLV_CONF="/etc/resolv.conf"
+fi
+
+[ -n "$broadcast" ] && BROADCAST="broadcast $broadcast"
+[ -n "$subnet" ] && NETMASK="netmask $subnet"
+
+case "$1" in
+	deconfig)
+		/sbin/ifconfig $interface up
+		/sbin/ifconfig $interface 0.0.0.0
+
+		# drop info from this interface
+		# resolv.conf may be a symlink to /tmp/, so take care
+		TMPFILE=$(mktemp)
+		grep -vE "# $interface\$" $RESOLV_CONF > $TMPFILE
+		cat $TMPFILE > $RESOLV_CONF
+		rm -f $TMPFILE
+		;;
+
+	leasefail|nak)
+	    if [ "${interface}" = "eth0" ]; then
+		exec 7<&0
+		exec < /sys/class/net/${interface}/carrier
+		read a;
+		if [ $a -eq 1 ]
+		then
+		    /sbin/ifconfig ${interface} 169.254.${IP_dig4}.${IP_dig5} netmask 255.255.0.0 up
+		else 
+		    /sbin/ifconfig ${interface} 0.0.0.0 up
+		fi
+		exec 0<&7 7<&-
+		sleep 1
+	    fi
+    	    ;;
+
+	renew|bound)
+		/sbin/ifconfig $interface $ip $BROADCAST $NETMASK
+
+		if [ -n "$router" ] ; then
+			echo "deleting routers"
+			while route del default gw 0.0.0.0 dev $interface ; do
+				:
+			done
+
+			for i in $router ; do
+				route add default gw $i dev $interface
+			done
+		fi
+
+		# drop info from this interface
+		# resolv.conf may be a symlink to /tmp/, so take care
+		TMPFILE=$(mktemp)
+		grep -vE "# $interface\$" $RESOLV_CONF > $TMPFILE
+
+		[ -n "$domain" ] && echo "search $domain # $interface" > $RESOLV_CONF
+		for i in $dns ; do
+			echo adding dns $i
+			echo "nameserver $i # $interface" >> $RESOLV_CONF
+		done
+		cat $TMPFILE >> $RESOLV_CONF
+		rm -f $TMPFILE
+		;;
+esac
+
+exit 0

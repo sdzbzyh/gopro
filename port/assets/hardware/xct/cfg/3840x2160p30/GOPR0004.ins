@@ -1,0 +1,25 @@
+#
+# ViXS Systems Inc. Prioprietary and Confidential
+#
+
+[INSTRUCTION]
+#
+# Load graph configuration
+#
+exec ../../graph/graph_uhd_video_transcoder_scaler_avc_dump.conf
+
+#
+# Load media configuration
+#
+exec ../../media/avc_ves.med
+
+addfile -d src -f /disk/streams/GoPro/3840x2160p30/GOPR0004.avc -m mves
+addfile -d dump -f /disk/output/GoPro/GOPR0004_out.avc
+
+confscaler -d sclr -r 1920 1080
+confvdec -d vdec -r 0 0 -f 10 -c 0
+
+finish -d dump -e 4
+run -z
+[INSTRUCTION]
+
