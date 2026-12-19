@@ -10,13 +10,23 @@ MB=$(awk '/^Buffers:/{print $2}' /proc/meminfo)
 MC=$(awk '/^Cached:/{print $2}' /proc/meminfo)
 UP=$(awk '{printf "%d", $1}' /proc/uptime)
 LOAD=$(cut -d' ' -f1-3 /proc/loadavg)
-# df 解析: 只认挂载点恰为 / 的行 — busybox df 可能输出全部文件系统,
-# 取"最后一行"会取到 0 块伪 fs (实机存储 0/0 根因); 并留原始输出做诊断。
-DFOUT=$(df -P / 2>&1)
-DFRAW=$(printf '%s' "$DFOUT" | tr '\n' '|' | cut -c1-400 | sed 's/"/\\"/g')
-DK=$(printf '%s\n' "$DFOUT" | awk '$NF=="/"{u=$3; a=$4} END{print u, a}')
-if [ -z "${DK%% *}" ]; then DK=$(df / 2>/dev/null | awk '$NF=="/"{u=$3; a=$4} END{print u, a}'); fi
-DU=$(echo "$DK" | awk '{print $1}'); DA=$(echo "$DK" | awk '{print $2}')
+# 磁盘首选 stat -f: 直接问根文件系统, 完全绕开挂载表 — /proc/mounts 里有
+# 出厂 load.sh 的幽灵挂载 /dev/sda1@/mnt/esquash (目录不存在), busybox df
+# stat 该路径失败即中止、不输出 / 行 (实机存储 0/0 最后一环)。df 只做回退。
+DT=""
+DSTAT=$(stat -f -c '%b %f %S' / 2>/dev/null)
+if [ -n "$DSTAT" ]; then
+  DFRAW="stat:$DSTAT"
+  DU=$(printf '%s\n' "$DSTAT" | awk '{printf "%d", ($1-$2)*$3/1024}')
+  DA=$(printf '%s\n' "$DSTAT" | awk '{printf "%d", $2*$3/1024}')
+  DT=$(printf '%s\n' "$DSTAT" | awk '{printf "%d", $1*$3/1024}')
+else
+  DFOUT=$(df -P / 2>&1)
+  DFRAW=$(printf '%s' "$DFOUT" | tr '\n' '|' | cut -c1-400 | sed 's/"/\\"/g')
+  DK=$(printf '%s\n' "$DFOUT" | awk '$NF=="/"{u=$3; a=$4} END{print u, a}')
+  if [ -z "${DK%% *}" ]; then DK=$(df / 2>/dev/null | awk '$NF=="/"{u=$3; a=$4} END{print u, a}'); fi
+  DU=$(echo "$DK" | awk '{print $1}'); DA=$(echo "$DK" | awk '{print $2}')
+fi
 # 数值消毒: 非数字一律归零 — 实机曾因 df 解析空输出 "disk_used": 非法 JSON
 # 导致桌面 API 离线; 此处保证 printf 出的 JSON 永远合法。
 num() { case "$1" in ''|*[!0-9]*) echo 0 ;; *) echo "$1" ;; esac; }
@@ -24,7 +34,8 @@ MT=$(num "$MT"); MF=$(num "$MF"); MB=$(num "$MB"); MC=$(num "$MC")
 UP=$(num "$UP"); DU=$(num "$DU"); DA=$(num "$DA")
 MU=$((MT - MF - MB - MC))
 if [ "$MU" -lt 0 ]; then MU=0; fi
-DT=$((DU + DA))
+[ -n "$DT" ] || DT=$((DU + DA))
+DT=$(num "$DT")
 IP=$(ip addr show eth0 2>/dev/null | awk '/inet /{print $2}' | cut -d/ -f1 | head -n1)
 [ -n "$IP" ] || IP=""
 HOST=$(cat /etc/hostname 2>/dev/null || echo supertube)

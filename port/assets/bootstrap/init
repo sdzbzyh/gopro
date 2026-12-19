@@ -55,6 +55,11 @@ cd "$NEWROOT" || { echo "[bootstrap] FATAL: cd 失败"; exec sh; }
 # /etc/mtab 自愈: 出厂 load.sh 曾把过期 /mnt/esquash 行写进普通文件 mtab,
 # df 读到后 stat 失败中途 abort (不输出 / 行) → 桌面存储 0/0。强制符号链接。
 [ -L etc/mtab ] || { rm -f etc/mtab; ln -s /proc/mounts etc/mtab; }
+# 幽灵挂载清理: load.sh 把 /dev/sda1 又挂在 /mnt/esquash 且我们 rootfs 无
+# 该目录 → df stat ENOENT 中止。建目录让路径可解析, 能卸则卸 (仅重复挂载,
+# 非根分区本体, 卸载不影响运行中的 /)。
+mkdir -p mnt/esquash
+umount mnt/esquash 2>/dev/null || true
 mkdir -p .oldroot
 
 if pivot_root . .oldroot 2>/dev/null; then

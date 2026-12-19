@@ -189,8 +189,9 @@ chmod +x /etc/local.d/filebrowser.start
 # 循环压回 4 (只上屏 error+; dmesg 完整)。心跳若每次抬升, 残留每 30s 一行。
 cat > /etc/local.d/printk.start <<'EOF'
 #!/bin/sh
-# console_loglevel 守护: xcode_wdt 心跳把 console 抬到 15; Watchdog 消息是
-# KERN_ERR(3) 级 — 实测 echo 3 后 35s 心跳从串口消失, 故目标是 3 而非 4。
+# console_loglevel 守护: xcode_wdt 心跳把 console 抬到 15 (Watchdog 消息
+# KERN_ERR=3 级); SynopGMAC 周期 Link UP 打印 ≤2 级 (实测 console=3 仍刷)。
+# 目标 2: 两类都不上串口, dmesg 保留全量; 真 emergency(0)/alert(1) 仍可见。
 # 读值用纯参数展开: 设备 busybox read 对该 /proc 文件取不到值 (pid 活着但
 # 永远空转, 实测), ${pk%%[!0-9]*} 无 read/awk/cut 依赖, tab/空格/空值全兼容。
 (
@@ -198,7 +199,7 @@ cat > /etc/local.d/printk.start <<'EOF'
     pk=$(cat /proc/sys/kernel/printk 2>/dev/null)
     cl=${pk%%[!0-9]*}
     case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
-    if [ "$cl" -gt 3 ]; then echo 3 > /proc/sys/kernel/printk 2>/dev/null; fi
+    if [ "$cl" -gt 2 ]; then echo 2 > /proc/sys/kernel/printk 2>/dev/null; fi
     sleep 2
   done
 ) &

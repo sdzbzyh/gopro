@@ -150,14 +150,14 @@ if [ -x /usr/local/bin/filebrowser ]; then
     --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
     >>/var/log/filebrowser.log 2>&1 || true
 fi
-# console_loglevel 守护: Watchdog 消息 KERN_ERR(3) 级, 目标 3 (实测 echo 3
-# 后 35s 心跳消失); 读值用参数展开 (busybox read 对该 /proc 文件取不到值)
+# console_loglevel 守护: 目标 2 — Watchdog(3级) + SynopGMAC 周期 Link UP
+# (≤2级) 都不上串口, dmesg 全量保留; 参数展开读值 (busybox read 取不到值)
 (
   while :; do
     pk=$(cat /proc/sys/kernel/printk 2>/dev/null)
     cl=${pk%%[!0-9]*}
     case "$cl" in ''|*[!0-9]*) sleep 5; continue ;; esac
-    if [ "$cl" -gt 3 ]; then echo 3 > /proc/sys/kernel/printk 2>/dev/null || true; fi
+    if [ "$cl" -gt 2 ]; then echo 2 > /proc/sys/kernel/printk 2>/dev/null || true; fi
     sleep 2
   done
 ) &
