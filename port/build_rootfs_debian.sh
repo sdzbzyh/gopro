@@ -114,7 +114,7 @@ apt-get install -y --no-install-recommends sysvinit-core
 # --- 基础系统 (必须成功) ---
 # busybox: 引导层 bootstrap squashfs 需要 (elf_deps 抽取其动态库)
 apt-get install -y --no-install-recommends \
-  openssh-server sudo iproute2 ifupdown wpasupplicant \
+  openssh-server dropbear sudo iproute2 ifupdown wpasupplicant \
   e2fsprogs fdisk less vim htop curl ca-certificates tzdata iw rsync tmux lighttpd busybox hdparm
 
 # DHCP 客户端 (trixie 仍为 isc-dhcp-client; 缺失时回退 dhcpcd-base)
@@ -170,6 +170,11 @@ EOF
 echo 'root:gopro' | chpasswd
 sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
 grep -q '^PermitRootLogin yes' /etc/ssh/sshd_config || echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config
+# 内核 3.10 无 SECCOMP → openssh 沙箱每连接 fatal (同 alpine), sshd 弃用换 dropbear
+mkdir -p /etc/dropbear
+dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_key
+update-rc.d -f ssh remove || true      # 防开机抢 22 端口 (dropbear 接管)
+update-rc.d dropbear defaults || true
 
 # 硬件基座 + WiFi 模块 + filemanager 开机自启
 # (rc.local 为 sh -e: 每条可失败命令必须 || true / 有回退)

@@ -132,7 +132,7 @@ apk update
 echo "[stage] apk-update ok"
 
 # --- 基础系统 (必须成功) ---
-apk add alpine-base openssh sudo wpa_supplicant wpa_supplicant-openrc \
+apk add alpine-base openssh dropbear sudo wpa_supplicant wpa_supplicant-openrc \
         e2fsprogs e2fsprogs-extra util-linux htop vim curl ca-certificates tzdata \
         iproute2 iw rsync tmux lighttpd hdparm
 echo "[stage] apk-core ok"
@@ -355,7 +355,12 @@ EOF
 chmod +x /etc/local.d/wifi.start
 
 # 服务: 基础
-rc-update add sshd default
+# 内核 3.10 无 SECCOMP → openssh 10.x 特权分离沙箱 prctl(PR_SET_SECCOMP) EINVAL,
+# 每个连接在吐横幅前秒死 (kex_exchange_identification: Connection reset) → sshd 不可用,
+# sshd 服务停用, 换 dropbear (无 seccomp 沙箱); openssh 包保留仅作 ssh/scp 客户端
+mkdir -p /etc/dropbear
+dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_key
+rc-update add dropbear default
 rc-update add local default
 rc-update add networking default
 rc-update add lighttpd default 2>/dev/null || true
