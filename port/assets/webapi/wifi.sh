@@ -72,6 +72,7 @@ scan)
   out=$(iw dev "$IF" scan 2>/dev/null)
   [ -n "$out" ] || { printf 'scan-failed\n'; exit 0; }
   printf '%s\n' "$out" | awk '
+    BEGIN{ sec = "open" }
     function flush() {
       if (ssid != "" || sig != "" || freq != "") {
         if (ssid == "") ssid = "(隐藏)";
@@ -83,9 +84,10 @@ scan)
     /^BSS /{ flush(); next }
     /^[ \t]*SSID: /{ ssid = $0; sub(/^[ \t]*SSID: /, "", ssid) }
     /^[ \t]*signal: /{ sig = $2 }
-    /^[ \t]*frequency: /{ freq = $2 }
-    /^[ \t]*RSN: /{ if (sec == "open") sec = "wpa2" }
-    /^[ \t]*WPA: /{ if (sec == "open") sec = "wpa" }
+    /^[ \t]*freq: /{ freq = $2 }
+    /^[ \t]*capability: /{ if ($0 ~ /Privacy/) sec = "wep" }
+    /^[ \t]*WPA:/{ if (sec == "open" || sec == "wep") sec = "wpa" }
+    /^[ \t]*RSN:/{ sec = "wpa2" }
     END{ flush() }
   ' | sort -t'|' -k2 -rn
   ;;
@@ -104,7 +106,8 @@ connect)
   else
     NET="    key_mgmt=NONE"
   fi
-  # 先杀老 supplicant (防 update_config 关闭时回写覆盖新配置), 再写 conf
+  # 先停老 supplicant (旧系统 OpenRC 管的也要停, 防抢 nl80211/回写配置), 再写 conf
+  rc-service wpa_supplicant stop >/dev/null 2>&1 || true
   for p in $(pidof wpa_supplicant 2>/dev/null); do kill "$p" 2>/dev/null || true; done
   sleep 1
   mkdir -p /etc/wpa_supplicant
@@ -122,18 +125,34 @@ EOC
   # 异步: 关联 + DHCP 最长 ~30s, 结果写状态文件, 前端轮询 status
   (
     set +e
+    rm -f "/var/run/wpa_supplicant/$IF" 2>/dev/null   # 旧实例残留 control socket
+    command -v wpa_supplicant >/dev/null 2>&1 || { printf 'failed|无 wpa_supplicant' > "$STATEF"; exit 1; }
+    command -v wpa_cli >/dev/null 2>&1 || { printf 'failed|无 wpa_cli' > "$STATEF"; exit 1; }
     wpa_supplicant -B -i "$IF" -c /etc/wpa_supplicant/wpa_supplicant.conf -f /var/tmp/wpa.log 2>/dev/null
     if [ $? -ne 0 ]; then
       printf 'failed|wpa_supplicant 启动失败' > "$STATEF"; exit 1
     fi
-    i=0; st=""
+    # -B 父进程返回 0 不代表守护进程活着 → 2s 后活性检查, 秒退带出 log 尾巴
+    sleep 2
+    if ! pidof wpa_supplicant >/dev/null 2>&1; then
+      printf 'failed|supplicant 秒退: %s' "$(tail -c 200 /var/tmp/wpa.log 2>/dev/null | tr '\n' ' ')" > "$STATEF"
+      exit 1
+    fi
+    i=0; st=""; seen=""
     while [ $i -lt 25 ]; do
       st=$(wpa_cli -i "$IF" status 2>/dev/null | awk -F= '/^wpa_state=/{print $2; exit}')
+      [ -n "$st" ] && seen=1
       if [ "$st" = "COMPLETED" ]; then break; fi
       sleep 1; i=$((i+1))
     done
     if [ "$st" != "COMPLETED" ]; then
-      printf 'failed|连接超时 (wpa_state=%s, 检查密码/信号)' "${st:-unknown}" > "$STATEF"
+      if [ -z "$seen" ]; then
+        printf 'failed|wpa_cli 连不上 supplicant (%s) log:%s' \
+          "$(pidof wpa_supplicant >/dev/null 2>&1 && echo 活 || echo 死)" \
+          "$(tail -c 160 /var/tmp/wpa.log 2>/dev/null | tr '\n' ' ')" > "$STATEF"
+      else
+        printf 'failed|连接超时 (wpa_state=%s, 检查密码/信号)' "${st:-unknown}" > "$STATEF"
+      fi
       exit 1
     fi
     kill_dhcp_on "$IF"

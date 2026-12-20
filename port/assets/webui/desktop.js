@@ -230,7 +230,7 @@ $('#wf-scan').addEventListener('click', async () => {
     tr.appendChild(td(ssid));
     tr.appendChild(td(sig ? sig + ' dBm' : '–'));
     tr.appendChild(td(freq ? (Number(freq) > 3000 ? freq + ' (5G)' : freq + ' (2.4G)') : '–'));
-    tr.appendChild(td(sec === 'open' ? '开放' : sec === 'wpa2' ? 'WPA2' : sec === 'wpa' ? 'WPA' : sec));
+    tr.appendChild(td(sec === 'open' ? '开放' : sec === 'wep' ? 'WEP' : sec === 'wpa2' ? 'WPA2' : sec === 'wpa' ? 'WPA' : sec));
     const tda = document.createElement('td');
     const b = document.createElement('button');
     b.className = 'btn primary'; b.textContent = '选择';
