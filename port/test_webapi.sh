@@ -139,18 +139,22 @@ fi
 R=$(cx "$API/sys.sh?op=ntp_run")
 echo "$R" | grep -q '校时已启动' && ok "ntp_run 异步触发 (结果见 日志→校时)" || bad "ntp_run: $R"
 
-# LED: 越界拒绝 + 全灭实测 (无害, 肉眼可验)
-R=$(cx "$API/sys.sh?op=led&id=99&a=0&b=0&c=0")
+# LED: 白灯两态 (on/off), 越界/非法拒绝 + 全灭实测 (无害, 肉眼可验)
+R=$(cx "$API/sys.sh?op=led&state=on&id=99")
 echo "$R" | grep -q 'fail' && ok "LED id 越界拒绝" || bad "LED id: $R"
-R=$(cx "$API/sys.sh?op=led&id=all&a=9999&b=0&c=0")
-echo "$R" | grep -q 'fail' && ok "LED 值越界拒绝" || bad "LED 值: $R"
+R=$(cx "$API/sys.sh?op=led&state=bogus&id=all")
+echo "$R" | grep -q 'fail' && ok "LED 非法 state 拒绝" || bad "LED state: $R"
 if [ -e /sys/class/led_status_set/status_set ]; then
-  R=$(cx "$API/sys.sh?op=led&preset=off")
-  echo "$R" | grep -q 'preset=off' && ok "LED 全灭指令已发 (肉眼: 8 灯应灭)" || bad "LED off: $R"
-  skp "LED 红/绿/单灯 → UI 手测 (肉眼确认颜色与 id 映射)"
+  R=$(cx "$API/sys.sh?op=led&state=off&id=all")
+  echo "$R" | grep -q 'LED all' && ok "LED 全灭指令已发 (肉眼: 灯应灭)" || bad "LED off: $R"
+  skp "LED 点亮/单灯 → UI 手测 (肉眼确认 id 映射)"
 else
   skp "LED sysfs 不存在"
 fi
+
+# 升级状态确认 (仅清 done, 不动 running/failed)
+R=$(cx "$API/sys.sh?op=upclear")
+echo "$R" | grep -q 'acked' && ok "upclear 确认可用" || bad "upclear: $R"
 
 # 服务: start 幂等 + aria2 完整往返 + 非法名拒绝
 for n in smb dlna aria2; do

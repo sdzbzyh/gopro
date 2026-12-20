@@ -180,17 +180,14 @@
         <option value="7">7 · USB30</option>
         <option value="all">全部 (0-7)</option>
       </select>
-      <input id="led-a" type="number" min="0" max="1000" value="0" title="通道A(红)" placeholder="A">
-      <input id="led-b" type="number" min="0" max="1000" value="0" title="通道B(绿)" placeholder="B">
-      <input id="led-c" type="number" min="0" max="1000" value="0" title="通道C" placeholder="C">
-      <button class="btn primary" id="btn-led">发送</button>
+      <button class="btn primary" id="btn-led-on">点亮</button>
+      <button class="btn" id="btn-led-off">熄灭</button>
     </div>
     <div class="btns">
-      <button class="btn danger" data-led="red">全红</button>
-      <button class="btn" style="background:#2e7d32" data-led="green">全绿</button>
-      <button class="btn" style="background:#455a64" data-led="off">全灭</button>
+      <button class="btn primary" data-ledstate="on">全部点亮</button>
+      <button class="btn" data-ledstate="off">全部熄灭</button>
     </div>
-    <p class="hint">通道值 0-1000；id0..7 = DL_4/DL_3/DL_2/DL_1/CLOUD/SD_ACT/USB20/USB30。</p>
+    <p class="hint">硬件为白色指示灯、仅亮/灭两态 (无亮度调节)；id0..7 = DL_4/DL_3/DL_2/DL_1/CLOUD/SD_ACT/USB20/USB30。</p>
 
     <h3 class="sec">密码修改</h3>
     <div class="formrow">

@@ -4,8 +4,8 @@
 #   op=tz&zone=             时区 (/usr/share/zoneinfo/<zone>)
 #   op=ntp&servers=a,b,c    NTP 服务器列表 → /etc/gopro/ntp.servers
 #   op=ntp_run              立即校时 (异步, 结果见 日志→校时)
-#   op=led&preset=red|green|off          8 灯全控
-#   op=led&id=0..7|all&a=&b=&c=          单灯/全灯三通道 (0..1000)
+#   op=led&id=0..7|all&state=on|off      白灯亮/灭 (硬件单色, 无亮度层次)
+#   op=upclear                           升级完成状态确认 (仅清 done, 不动 running/failed)
 #   op=passwd&target=root|fb&pass=       改密码 (root ≥8位; filebrowser ≥12位)
 #   op=svc&name=smb|dlna|aria2&act=start|stop|restart
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -13,7 +13,7 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 [ "${HTTP_X_DESK:-}" = "1" ] || { printf 'Content-Type: text/plain\r\nStatus: 403 Forbidden\r\n\r\n403 forbidden (missing X-Desk)\n'; exit 0; }
 printf 'Content-Type: text/plain\r\n\r\n'
 
-OP=""; VALUE=""; PASS=""; NAME=""; ACT=""; ZONE=""; SERVERS=""; ID=""; A=""; B=""; C=""; TARGET=""; PRESET=""
+OP=""; VALUE=""; PASS=""; NAME=""; ACT=""; ZONE=""; SERVERS=""; ID=""; A=""; B=""; C=""; TARGET=""; PRESET=""; STATE=""
 old_IFS=$IFS; IFS='&'
 for kv in $QUERY_STRING; do
   case "$kv" in
@@ -30,6 +30,7 @@ for kv in $QUERY_STRING; do
     c=*)      C=${kv#c=} ;;
     target=*) TARGET=${kv#target=} ;;
     preset=*) PRESET=${kv#preset=} ;;
+    state=*)  STATE=${kv#state=} ;;
   esac
 done
 IFS=$old_IFS
@@ -117,36 +118,31 @@ ntp_run)
   ;;
 
 led)
+  # 硬件实情: 白色单色指示灯, a 通道=点亮 (1000,0,0), 无亮度层次 → 只有亮/灭两态
   SYSLED=/sys/class/led_status_set/status_set
   [ -e "$SYSLED" ] || { printf 'fail: LED sysfs 不存在\n'; exit 0; }
-  if [ -n "$PRESET" ]; then
-    case "$PRESET" in
-      red)   V="1000, 0, 0" ;;
-      green) V="0, 1000, 0" ;;
-      off)   V="0, 0, 0" ;;
-      *) printf 'fail: preset=red|green|off\n'; exit 0 ;;
-    esac
+  case "$STATE" in
+    on)  V="1000, 0, 0" ;;
+    off) V="0, 0, 0" ;;
+    *) printf 'fail: state=on|off\n'; exit 0 ;;
+  esac
+  if [ "$ID" = "all" ] || [ -z "$ID" ]; then
     for i in 0 1 2 3 4 5 6 7; do
       printf '%s, %s\n' "$i" "$V" > "$SYSLED" 2>/dev/null || true
     done
-    printf 'LED preset=%s (id0..7)\n' "$PRESET"
-    exit 0
-  fi
-  for v in "$A" "$B" "$C"; do
-    printf '%s' "$v" | grep -Eq '^[0-9]{1,4}$' || { printf 'fail: 数值须为 0..1000 整数\n'; exit 0; }
-    [ "$v" -le 1000 ] || { printf 'fail: 数值须为 0..1000\n'; exit 0; }
-  done
-  if [ "$ID" = "all" ]; then
-    for i in 0 1 2 3 4 5 6 7; do
-      printf '%s, %s, %s, %s\n' "$i" "$A" "$B" "$C" > "$SYSLED" 2>/dev/null || true
-    done
-    printf 'LED all ← %s, %s, %s\n' "$A" "$B" "$C"
+    printf 'LED all → %s\n' "$STATE"
   else
     printf '%s' "$ID" | grep -Eq '^[0-7]$' || { printf 'fail: id 0..7 或 all\n'; exit 0; }
-    printf '%s, %s, %s, %s\n' "$ID" "$A" "$B" "$C" > "$SYSLED" \
-      && printf 'LED id=%s ← %s, %s, %s\n' "$ID" "$A" "$B" "$C" \
+    printf '%s, %s\n' "$ID" "$V" > "$SYSLED" \
+      && printf 'LED id=%s → %s\n' "$ID" "$STATE" \
       || printf 'fail: 写入 sysfs 失败\n'
   fi
+  ;;
+
+upclear)
+  # /var/tmp 持久化 (非 tmpfs): done 不确认会每次开页都弹"升级完成" → 仅清 done
+  [ "$(cat /var/tmp/sysupgrade.state 2>/dev/null)" = "done" ] && rm -f /var/tmp/sysupgrade.state
+  printf 'up-state acked\n'
   ;;
 
 passwd)
@@ -230,7 +226,7 @@ svc)
   ;;
 
 *)
-  printf 'usage: op=hostname|tz|ntp|ntp_run|led|passwd|svc\n'
+  printf 'usage: op=hostname|tz|ntp|ntp_run|led|passwd|svc|upclear\n'
   ;;
 esac
 exit 0

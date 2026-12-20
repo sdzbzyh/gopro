@@ -148,7 +148,11 @@ async function poll() {
   if (s.up_state !== upState) {
     upState = s.up_state;
     if (upState === 'running') { $('#uplog').hidden = false; toast('系统升级进行中…'); }
-    if (upState === 'done') { $('#uplog').hidden = false; toast('升级完成，系统即将重启…', 8000); }
+    if (upState === 'done') {
+      $('#uplog').hidden = false; toast('升级完成，系统已重启', 8000);
+      callApi('sys.sh', { op: 'upclear' });   // /var/tmp 持久化, 不确认则每次开页都弹
+    }
+    if (upState === 'idle') $('#uplog').hidden = true;
     if (upState === 'failed') { $('#uplog').hidden = false; toast('⚠ 升级失败，详见日志'); enableBtns(); }
   }
   if (upState === 'running' || upState === 'done') {
@@ -301,13 +305,14 @@ $('#btn-ntp-run').addEventListener('click', async () => {
   toast('校时已启动, 完成后见 日志→校时', 4000);
 });
 
-$$('[data-led]').forEach(b => b.addEventListener('click', async () => {
-  toast(await callApi('sys.sh', { op: 'led', preset: b.dataset.led }), 4000);
+$$('[data-ledstate]').forEach(b => b.addEventListener('click', async () => {
+  toast(await callApi('sys.sh', { op: 'led', id: 'all', state: b.dataset.ledstate }), 4000);
 }));
-$('#btn-led').addEventListener('click', async () => {
-  const id = $('#led-id').value;
-  const a = $('#led-a').value, bb = $('#led-b').value, c = $('#led-c').value;
-  toast(await callApi('sys.sh', { op: 'led', id, a, b: bb, c }), 4000);
+$('#btn-led-on').addEventListener('click', async () => {
+  toast(await callApi('sys.sh', { op: 'led', id: $('#led-id').value, state: 'on' }), 4000);
+});
+$('#btn-led-off').addEventListener('click', async () => {
+  toast(await callApi('sys.sh', { op: 'led', id: $('#led-id').value, state: 'off' }), 4000);
 });
 
 $('#btn-pw-root').addEventListener('click', async () => {
