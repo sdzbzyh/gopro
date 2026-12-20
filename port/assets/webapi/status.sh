@@ -42,6 +42,8 @@ HOST=$(cat /etc/hostname 2>/dev/null || echo supertube)
 if [ -f /etc/alpine-release ]; then VAR=alpine; else VAR=debian; fi
 VER=$(cat /etc/gopro-release 2>/dev/null || echo unknown)
 s(){ pidof "$1" >/dev/null 2>&1 && printf '1' || printf '0'; }
+# ssh 服务: 内核无 SECCOMP 后 sshd 弃用换 dropbear, 任一活着即在线
+sany(){ pidof "$1" >/dev/null 2>&1 && { printf '1'; return; }; pidof "$2" >/dev/null 2>&1 && { printf '1'; return; }; printf '0'; }
 # 时区 / NTP 服务器列表 / swap (桌面「系统设置」表单回填用)
 TZname=$(readlink /etc/localtime 2>/dev/null | sed 's|.*/zoneinfo/||')
 NTPS=""
@@ -63,6 +65,6 @@ fi
 
 printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s}\n' \
   "$HOST" "$UP" "$LOAD" "$MU" "$MT" "$DU" "$DT" "$DFRAW" "$IP" "$VAR" "$VER" \
-  "$(s smbd)" "$(s minidlnad)" "$(s aria2c)" "$(s sshd)" "$(s lighttpd)" "$(s filebrowser)" \
+  "$(s smbd)" "$(s minidlnad)" "$(s aria2c)" "$(sany sshd dropbear)" "$(s lighttpd)" "$(s filebrowser)" \
   "$ST" "$LOG" "$TZname" "$NTPS" "$SWT" "$SWU"
 exit 0

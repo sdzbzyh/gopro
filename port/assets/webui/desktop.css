@@ -89,13 +89,13 @@ body {
 .btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 .btn {
   border: 0; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600;
-  cursor: pointer; color: #fff; transition: filter .15s;
+  cursor: pointer; color: #fff; background: #455a64; transition: filter .15s;
 }
 .btn:hover { filter: brightness(1.15); }
 .btn.danger { background: #c62828; }
 .btn.warn { background: #ef6c00; }
 .btn.primary { background: #1565c0; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:disabled { background: #cfd8dc; color: #546e7a; opacity: 1; filter: none; cursor: not-allowed; }
 #uplog {
   margin-top: 14px; background: #0b1320; border: 1px solid rgba(255,255,255,.1);
   border-radius: 10px; padding: 12px; font-size: 12.5px; line-height: 1.6;

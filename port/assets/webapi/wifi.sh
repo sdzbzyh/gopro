@@ -125,17 +125,22 @@ EOC
   # 异步: 关联 + DHCP 最长 ~30s, 结果写状态文件, 前端轮询 status
   (
     set +e
+    mkdir -p /var/run/wpa_supplicant 2>/dev/null   # ctrl 目录 (重启后 /run 是空 tmpfs)
     rm -f "/var/run/wpa_supplicant/$IF" 2>/dev/null   # 旧实例残留 control socket
     command -v wpa_supplicant >/dev/null 2>&1 || { printf 'failed|无 wpa_supplicant' > "$STATEF"; exit 1; }
     command -v wpa_cli >/dev/null 2>&1 || { printf 'failed|无 wpa_cli' > "$STATEF"; exit 1; }
-    wpa_supplicant -B -i "$IF" -c /etc/wpa_supplicant/wpa_supplicant.conf -f /var/tmp/wpa.log 2>/dev/null
+    rm -f /var/tmp/wpa.log
+    # 不用 -f: 让 wpa 默认打 stderr, shell 重定向兜住全部输出 (含 fork 前的报错)
+    wpa_supplicant -B -i "$IF" -c /etc/wpa_supplicant/wpa_supplicant.conf >>/var/tmp/wpa.log 2>&1
     if [ $? -ne 0 ]; then
-      printf 'failed|wpa_supplicant 启动失败' > "$STATEF"; exit 1
+      printf 'failed|wpa_supplicant 启动失败: %s' "$(tail -c 160 /var/tmp/wpa.log 2>/dev/null | tr '\n' ' ')" > "$STATEF"; exit 1
     fi
     # -B 父进程返回 0 不代表守护进程活着 → 2s 后活性检查, 秒退带出 log 尾巴
     sleep 2
     if ! pidof wpa_supplicant >/dev/null 2>&1; then
-      printf 'failed|supplicant 秒退: %s' "$(tail -c 200 /var/tmp/wpa.log 2>/dev/null | tr '\n' ' ')" > "$STATEF"
+      printf 'failed|supplicant 秒退(%sB): %s' \
+        "$(wc -c < /var/tmp/wpa.log 2>/dev/null || echo 0)" \
+        "$(tail -c 200 /var/tmp/wpa.log 2>/dev/null | tr '\n' ' ')" > "$STATEF"
       exit 1
     fi
     i=0; st=""; seen=""
