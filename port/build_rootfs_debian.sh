@@ -187,6 +187,12 @@ mountpoint -q /dev/pts || mount -t devpts -o mode=0620,ptmxmode=0666 devpts /dev
 [ -e /dev/ptmx ] || mknod /dev/ptmx c 5 2 || true
 # 1) ViXS SoC 驱动: GPIO + LED (led_status_set) + /dev/vixs/xcodedrv*
 if [ -f "$MOD/xc6drv/xcdrv.ko" ]; then
+  # 2026-12-20 原厂对照实锤: 开机 page cache 碎片化时, 驱动 start_log_print_timer→init_log_buf
+  # 的 order-8(1MB连续页) 分配必失败 → 驱动不查返回值 → NULL 指针 Oops:817 → init 半途而废
+  # → 固件虽上传但设备永不 Ready → open 全 EPERM (原厂 com13/com13_recovery 两次同雷)。
+  # 先释放 page cache + 整理碎片, 再加载驱动。
+  sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true
+  [ -f /proc/sys/vm/compact_memory ] && echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
   insmod "$MOD/xc6drv/xcdrv.ko" 2>/dev/null || true
   mkdir -p /dev/vixs
   major=$(grep -e xcode /proc/devices 2>/dev/null | awk '{print $1}') || major=120
