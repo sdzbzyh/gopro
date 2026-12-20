@@ -431,6 +431,7 @@ install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
   assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh "$WEBROOT/api/"
+install -m 0755 test_webapi.sh "$ROOTFS/usr/local/bin/test_webapi"
 # 注意: @DOCROOT@ 必须替换成【设备上的绝对路径】, 不能用 $WEBROOT (那是宿主机构建路径,
 # 写进 conf 会导致设备上 lighttpd docroot 指向不存在的目录 → 全站 404, 实机踩坑)
 sed "s|@DOCROOT@|/var/www/localhost/htdocs|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
