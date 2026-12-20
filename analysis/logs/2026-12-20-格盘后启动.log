@@ -1,0 +1,396 @@
+# 2026-12-20 格盘后首次启动 — uboot 槽引导全链路 + 我方引导层 FATAL (串口实录)
+# 状态: 分区表+image0(扇区4096)已毁; image1(扇区335872)=我方镜像 md5链3/3通过; sda1(352MiB起)完好
+# 关键信息: uboot 实现 Morega 槽格式 (uImage+md5链), image0→image1 回退; load.sh 从槽取 rootfs/moregafw;
+#           我方 init 无 auto_recovery (原厂 initramfs 才有) → 修复走两阶段 (见 handoff §4 D 状态)
+
+XCode SoC booting ===>>>OK!
+Parameters from bootfw: 00000000 (Invalid)
+
+
+U-Boot 2013.01-rc2-svn105296 (Jan 13 2015 - 09:27:05)
+
+CPU  : XCode 6 Rev 1
+Board: XCode6 SDK
+Baord: Memory Channel 0 presents.
+Memory Init Board: 0x1601
+Memory Init Ver: 10.63-0
+Memory Init Speed: 1600MHz
+Top of RAM usable for U-Boot at: 3fff0000
+Reserving 905k for U-Boot at: 3ff0d000
+DRAM:  1 GiB
+NAND:  No NAND device found!!!
+XC NAND init failed
+Total size: 0 MiB
+MMC:   XCODE MMC: Init SD core 1
+XCode SD/MMC: 0, XCode SD/MMC: 1
+SF: Detected N25Q64 with page size 256 Bytes, erase size 4 KiB, sector size 64 KiB, total 8 MiB
+Using default environment
+
+In:    serial
+Out:   serial
+Err:   serial
+Net:   1000M/100M/10M Ethernet is used.
+RGMII PHY is used.
+eth0
+Hit any key to stop autoboot:  0
+SF: Detected N25Q64 with page size 256 Bytes, erase size 4 KiB, sector size 64 KiB, total 8 MiB
+Clock Freq is 100MHZ
+Not supported SATA clock, set to default 125MHZ
+Enable SATA SS mode
+Target spinup took 11 ms.
+AHCI 0001.0300 32 slots 1 ports 3 Gbps 0x1 impl SATA mode
+flags: ncq stag pm led clo only pmp pio slum part ccc apst
+scanning bus for devices...
+ERROR: v7_dcache_inval_range - start address is not aligned - 0x3fe0b450 - 0x3fe0b650 cache line 32
+ERROR: v7_dcache_inval_range - stop address is not aligned - 0x3fe0b460 - 0x3fe0b650 cache line 32
+  Device 0: (0:0) Vendor: ATA Prod.: Hitachi HTS54505 Rev: GG2O
+            Type: Hard Disk
+            Capacity: 476940.0 MB = 465.7 GB (976773168 x 512)
+Found 1 device(s).
+
+Reset SCSI
+scanning bus for devices...
+ERROR: v7_dcache_inval_range - start address is not aligned - 0x3fe0fa90 - 0x3fe0fc90 cache line 32
+ERROR: v7_dcache_inval_range - stop address is not aligned - 0x3fe0faa0 - 0x3fe0fc90 cache line 32
+  Device 0: (0:0) Vendor: ATA Prod.: Hitachi HTS54505 Rev: GG2O
+            Type: Hard Disk
+            Capacity: 476940.0 MB = 465.7 GB (976773168 x 512)
+Found 1 device(s).
+reset_button: reg - ffee1104, value - 00000fe2
+try to boot from image 0
+
+SCSI read: device 0 block # 4096, count 2 ... 2 blocks read: OK
+image header invalid
+image 0 header invalid
+
+SCSI read: device 0 block # 4096, count 0 ... 0 blocks read: OK
+image header invalid
+try to boot from image 1
+
+SCSI read: device 0 block # 335872, count 2 ... 2 blocks read: OK
+
+SCSI read: device 0 block # 348815, count 2 ... 2 blocks read: OK
+
+SCSI read: device 0 block # 350567, count 2 ... 2 blocks read: OK
+whole image size:72f6be
+
+SCSI read: device 0 block # 335872, count 14716 ... 14716 blocks read: OK
+input md5 for 20000000 ... 20651e23 ==> output md5 for 20000000 ... 20651e23 ==> 8467d0ebae66b745fcadde3b77e5bfd5
+input md5 for 20651e46 ... 2072ce5f ==> output md5 for 20651e46 ... 2072ce5f ==> 66be0934b85a456b6a110608a15906d5
+input md5 for 2072ce82 ... 2072f69b ==> output md5 for 2072ce82 ... 2072f69b ==> 432614ec168353dffcda0781b6c21868
+## Booting kernel from Legacy Image at 10000000 ...
+   Image Name:   orsonzou_recovery
+   Image Type:   ARM Linux Kernel Image (lzma compressed)
+   Data Size:    6626762 Bytes = 6.3 MiB
+   Load Address: 60000000
+   Entry Point:  60000000
+   Verifying Checksum ... OK
+## Adjust Kernel size, FB size 0x40000000 size 256MB kernel entry 0x30000000,
+Compress type: lzma compressed
+   Uncompressing Kernel Image ... OK
+
+Starting kernel ...
+
+Mach ID = 3506 ATAG 14800000 Kernel Entry 30000000[    0.000000] Booting Linux on physical CPU 0xa00
+[    0.000000] Linux version 3.10.12 (buildbot@dev-c201) (gcc version 4.6.2 20110908 (prerelease) (Linaro GCC 4.6-2011.09-1) ) #1 SMP Tue Oct 11 11:26:44 EDT 2016
+[    0.000000] CPU: ARMv7 Processor [414fc091] revision 1 (ARMv7), cr=50c5387d
+[    0.000000] CPU: PIPT / VIPT nonaliasing data cache, VIPT aliasing instruction cache
+[    0.000000] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>ATAG at 14800000
+[    0.000000] Machine: Xcode6
+[    0.000000] Parse tag 54410001
+[    0.000000] Parse tag 54410009
+[    0.000000] Parse tag 54410007
+[    0.000000] Memory policy: ECC disabled, Data cache writealloc
+[    0.000000] On node 0 totalpages: 65280
+[    0.000000] free_area_init_node: node 0, pgdat 80f39340, node_mem_map 81480000
+[    0.000000]   Normal zone: 510 pages used for memmap
+[    0.000000]   Normal zone: 0 pages reserved
+[    0.000000]   Normal zone: 65280 pages, LIFO batch:15
+[    0.000000] xcode6_oscclk_adj_to_25M return: ffffffff
+[    0.000000] PERCPU: Embedded 7 pages/cpu @81685000 s8192 r8192 d12288 u32768
+[    0.000000] pcpu-alloc: s8192 r8192 d12288 u32768 alloc=8*4096
+[    0.000000] pcpu-alloc: [0] 0 [0] 1
+[    0.000000] Built 1 zonelists in Zone order, mobility grouping on.  Total pages: 64770
+[    0.000000] Kernel command line: earlyprintk loglevel=8 console=ttyS0,115200 initcall_debug=0 ethaddr=d4:d9:19:01:88:00 ethaddr1=d4:d9:19:01:88:01 ethaddr2=d4:d9:19:01:88:02 rootfstype=yaffs2 mem=255M button=0 bootver=15000003:73616c66
+[    0.000000] Set eth0 MAC address to d4:d9:19:01:88:00
+[    0.000000] PID hash table entries: 1024 (order: 0, 4096 bytes)
+[    0.000000] Dentry cache hash table entries: 32768 (order: 5, 131072 bytes)
+[    0.000000] Inode-cache hash table entries: 16384 (order: 4, 65536 bytes)
+[    0.000000] Memory: 255MB = 255MB total
+[    0.000000] Memory: 237792k/237792k available, 23328k reserved, 0K highmem
+[    0.000000] Virtual kernel memory layout:
+[    0.000000]     vector  : 0xffff0000 - 0xffff1000   (   4 kB)
+[    0.000000]     fixmap  : 0xfff00000 - 0xfffe0000   ( 896 kB)
+[    0.000000]     vmalloc : 0x90000000 - 0xffff0000   (1791 MB)
+[    0.000000]     lowmem  : 0x80000000 - 0x8ff00000   ( 255 MB)
+[    0.000000]     pkmap   : 0x7fe00000 - 0x80000000   (   2 MB)
+[    0.000000]     modules : 0x7f800000 - 0x7fe00000   (   6 MB)
+[    0.000000]       .text : 0x80008000 - 0x80618d5c   (6212 kB)
+[    0.000000]       .init : 0x80619000 - 0x80ee0000   (8988 kB)
+[    0.000000]       .data : 0x80ee0000 - 0x80f3a0c0   ( 361 kB)
+[    0.000000]        .bss : 0x80f3a0c0 - 0x8147f3d8   (5397 kB)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=4, CPUs=2, Nodes=1
+[    0.000000] Hierarchical RCU implementation.
+[    0.000000]  RCU debugfs-based tracing is enabled.
+[    0.000000]  Additional per-CPU info printed with stalls.
+[    0.000000] NR_IRQS:376
+[    0.000000] sched_clock: 32 bits at 100 Hz, resolution 10000000ns, wraps every 4294967286ms
+[    0.000000] Console: colour dummy device 80x30
+[    0.000000] UART0: Buffer RX 8f806000 TX 8f803000
+[    0.000000] UART1: Buffer RX 8f80c000 TX 8f807000
+[    0.000000] console [ttyS0] enabled
+[    0.000000] Lock dependency validator: Copyright (C) 2006 Red Hat, Inc., Ingo Molnar
+[    0.000000] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.000000] ... MAX_LOCK_DEPTH:         48
+[    0.000000] ... MAX_LOCKDEP_KEYS:       8191
+[    0.000000] ... CLASSHASH_SIZE:         1024
+[    0.000000] ... MAX_LOCKDEP_ENTRIES:    16384
+[    0.000000] ... MAX_LOCKDEP_CHAINS:     16384
+[    0.000000] ... CHAINHASH_SIZE:         16384
+[    0.000000]  memory used by lock dependency info: 3695 kB
+[    0.000000]  per task-struct memory footprint: 1152 bytes
+[    0.250000] Calibrating delay loop... 1889.07 BogoMIPS (lpj=9445376)
+[    0.310000] pid_max: default: 32768 minimum: 301
+[    0.310000] Mount-cache hash table entries: 512
+[    0.320000] CPU: Testing write buffer coherency: ok
+[    0.320000] Kernel_init started
+[    0.320000] CPU0: thread -1, cpu 0, socket 10, mpidr 80000a00
+[    0.330000] Wake secondary....do nothing now!
+[    0.330000] Setting up static identity map for 0x803e6410 - 0x803e645c
+[    0.340000] l2x0: Turn on L2 cache
+[    0.350000] L310 cache controller enabled
+[    0.350000] l2x0: 16 ways, CACHE_ID 0x410000c8, AUX_CTRL 0x7e470000, Cache size: 1048576 B
+[    0.360000] CPU1: Booted secondary processor
+[    0.420000] CPU1: thread -1, cpu 1, socket 10, mpidr 80000a01
+[    0.420000] Brought up 2 CPUs
+[    0.430000] SMP: Total of 2 processors activated (3784.70 BogoMIPS).
+[    0.430000] CPU: All CPU(s) started in SVC mode.
+[    0.440000] devtmpfs: initialized
+[    0.450000] NET: Registered protocol family 16
+[    0.450000] DMA: preallocated 256 KiB pool for atomic coherent allocations
+[    0.460000] [InitPCIeHostBridge:219] pcie :0 as host PCIE_HOST_FB_MASK:1
+[    0.460000] [InitPCIeHostBridge:245]PCIEH0: reset pcie device.
+[    1.770000] [InitPCIeHostBridge:264]PCIEH:0: link is not up !
+[    1.780000] [InitPCIeHostBridge:219] pcie :1 as host PCIE_HOST_FB_MASK:fff00001
+[    2.890000] [InitPCIeHostBridge:264]PCIEH:1: link is not up !
+[    2.910000] bio: create slab <bio-0> at 0
+[    2.910000] SCSI subsystem initialized
+[    2.910000] libata version 3.00 loaded.
+[    2.920000] usbcore: registered new interface driver usbfs
+[    2.920000] usbcore: registered new interface driver hub
+[    2.930000] usbcore: registered new device driver usb
+[    2.930000] Bluetooth: Core ver 2.16
+[    2.930000] NET: Registered protocol family 31
+[    2.940000] Bluetooth: HCI device and connection manager initialized
+[    2.940000] Bluetooth: HCI socket layer initialized
+[    2.950000] Bluetooth: L2CAP socket layer initialized
+[    2.950000] Bluetooth: SCO socket layer initialized
+[    2.960000] Switching to clocksource ARM Core Global Timer
+[    2.970000] FS-Cache: Loaded
+[    2.980000] NET: Registered protocol family 2
+[    2.990000] TCP established hash table entries: 2048 (order: 2, 16384 bytes)
+[    2.990000] TCP bind hash table entries: 2048 (order: 4, 32768 bytes)
+[    3.000000] TCP: Hash tables configured (established 2048 bind 2048)
+[    3.010000] TCP: reno registered
+[    3.010000] UDP: Hash tables configured (established 2048 bind 2048, max 8192)
+[    3.020000] UDP-Lite: Hash tables configured (established 2048 bind 2048, max 8192)
+[    3.030000] NET: Registered protocol family 1
+[    3.030000] RPC: Registered named UNIX socket transport module.
+[    3.040000] RPC: Registered udp transport module.
+[    3.040000] RPC: Registered tcp transport module.
+[    3.050000] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    3.140000] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    3.140000] FS-Cache: Netfs 'nfs' registered for caching
+[    3.150000] NFS: Registering the id_resolver key type
+[    3.150000] NFS: Registering id_legacy key type
+[    3.160000] Installing knfsd (copyright (C) 1999, 2008-2009 Free Software Foundation, Inc.)
+[    3.170000] FS-Cache: Netfs 'cifs' registered for caching
+[    3.170000] NTFS driver 2.1.30 [Flags: R/W].
+[    3.180000] ROMFS MTD (C) 2007 Red Hat, Inc.
+[    3.180000] fuse init (API version 7.22)
+[    3.190000] SGI XFS with security attributes, large block/inode numbers, no debug enabled
+[    3.190000] yaffs: yaffs built Oct 11 2016 11:26:40 Installing.
+[    3.200000] msgmni has been set to 464
+[    3.210000] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 253)
+[    3.210000] io scheduler noop registered
+[    3.220000] io scheduler deadline registered
+[    3.220000] io scheduler cfq registered (default)
+[    3.220000] PROBE UART
+[    3.230000] XCODE_SERIAL_INIT
+[    3.230000] Xcode serial driver version 1.00
+[    3.240000] ttyS0 (irq = 85, address = 0xffeef400) is a builtin UART
+[    3.240000] ttyS1 (irq = 86, address = 0xffeef450) is a builtin UART
+[    3.250000] brd: module loaded
+[    3.260000] loop: module loaded
+[    3.270000] nbd: registered device at major 43
+[    3.280000] xcode-ahci-host0 xcode-ahci-host0: version 3.0
+[    3.280000] Init host controller
+[    3.290000] xcode-ahci-host0 xcode-ahci-host0: forcing PORTS_IMPL to 0x1
+[    3.350000] xcode-ahci-host0 xcode-ahci-host0: AHCI 0001.0300 32 slots 1 ports 3 Gbps 0x1 impl SATA mode
+[    3.350000] xcode-ahci-host0 xcode-ahci-host0: flags: ncq sntf pm led clo only pmp pio slum part
+[    3.360000] Activate ahci host
+[    3.370000] Request irq 58 80
+[    3.370000] scsi0 : xcode-ahci
+[    3.370000] ata1: SATA max UDMA/133 irq_stat 0x00400000, PHY RDY changed
+[    3.380000] xcode-ahci-host1 xcode-ahci-host1: forcing PORTS_IMPL to 0x1
+[    3.440000] xcode-ahci-host1 xcode-ahci-host1: AHCI 0001.0300 32 slots 1 ports 3 Gbps 0x1 impl SATA mode
+[    3.440000] xcode-ahci-host1 xcode-ahci-host1: flags: ncq sntf pm led clo only pmp pio slum part
+[    3.450000] Activate ahci host
+[    3.460000] scsi1 : xcode-ahci
+[    3.460000] ata2: SATA max UDMA/133 irq 58
+[    3.470000] SPI Flash ID = 20ba17
+[    3.470000] Creating 4 MTD partitions on "Morega SPI Flash":
+[    3.470000] 0x000000000000-0x000000180000 : "uboot"
+[    3.480000] 0x000000180000-0x0000007d0000 : "kernel"
+[    3.480000] 0x0000007d0000-0x0000007f0000 : "Sparam"
+[    3.490000] 0x0000007f0000-0x000000800000 : "Uparam"
+[    3.490000] tun: Universal TUN/TAP device driver, 1.6
+[    3.490000] tun: (C) 1999-2004 Max Krasnyansky <maxk@transmeta.com>
+[    3.500000] SynopGMAC: **********************************************************
+[    3.510000] SynopGMAC: * Driver    :This is Synopsys GMAC-UNIV PCI-Network Driver
+[    3.520000] SynopGMAC: * Version   :1.0
+[    3.530000] SynopGMAC: * Copyright :Copyright (c) 2007-2007 Synopsys Inc
+[    3.540000] SynopGMAC: **********************************************************
+[    3.540000] SynopGMAC: Initializing synopsys GMAC interfaces ..
+[    3.550000] Turn on GTX clock
+[    3.600000] SynopGMAC: select RGMII interface for eth 1
+[    3.600000] SynopGMAC: Find ethernet phy device:0x01410e20.Phy index:19
+[    3.620000] SynopGMAC: tso buf at 9009a000, phy at 3e400000 size=0x2f5000
+[    3.630000] SynopGMAC: Find ethernet phy device:0x00000000.Phy index:0
+[    3.650000] SynopGMAC: tso buf at 903a6000, phy at 3e000000 size=0x2f5000
+[    3.650000] synopsis_init
+[    3.650000] ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[    3.660000] Start: SDUH EHCI device registed to platform bus
+[    3.670000] END: SDUH EHCI device registed to platform bus
+[    3.670000] sduh-ehci sduh-ehci: initializing XCode-SOC USB Controller
+[    3.680000] SDUH_HCD_REG_BASE is  ffee2000
+[    3.680000] sduh-ehci sduh-ehci: Vixs On-Chip EHCI Host Controller
+[    3.690000] sduh-ehci sduh-ehci: new USB bus registered, assigned bus number 1
+[    3.690000] try reset SDUH controller
+[    3.710000] reset SDUH controller end
+[    3.710000] phy register setting end
+[    3.720000] enable interrupt mask end
+[    3.720000] try to read ehci cap register
+[    3.730000] try to read ehci params register
+[    3.730000] try to call ehci_halt
+[    3.730000] try to call ehci_init
+[    3.750000] sduh-ehci sduh-ehci: irq 64, io base 0xffee2000
+[    3.750000] sduh-ehci sduh-ehci: USB 2.0 started, EHCI 1.00
+[    3.750000] hub 1-0:1.0: USB hub found
+[    3.760000] hub 1-0:1.0: 2 ports detected
+[    3.760000] usb_hcd_sduh_probe: SDUH add success
+[    3.770000] ehci-pci: EHCI PCI platform driver
+[    3.770000] ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+[    3.780000] Start: SDUH OHCI device registed to platform bus
+[    3.790000] END: SDUH OHCI device registed to platform bus
+[    3.790000] sduh-ohci sduh-ohci: initializing XCode-SOC USB OHCI Controller
+[    3.800000] sduh-ohci sduh-ohci: Vixs On-Chip OHCI Host Controller
+[    3.810000] sduh-ohci sduh-ohci: new USB bus registered, assigned bus number 2
+[    3.810000] ata2: SATA link down (SStatus 0 SControl 300)
+[    3.810000] enable interrupt mask endOHCI SDUH setup finished
+[    3.880000] hub 2-0:1.0: USB hub found
+[    3.890000] hub 2-0:1.0: 2 ports detected
+[    3.890000] uhci_hcd: USB Universal Host Controller Interface driver
+[    3.900000] xhci_register_plat 267
+[    3.900000] Start: SDUH XHCI device registed to platform bus
+[    4.010000] (__le32 *)0xc200=0xc0002540
+[    4.010000] GUSB3PIPECTL=0x010e0002
+[    4.020000] GCTL=0x30c01004
+[    4.030000] GUSB3PIPECTL (2) = 0x810e0002
+[    4.040000] END: SDUH XHCI device registed to platform bus
+[    4.050000] xhci-hcd xhci-hcd: xHCI Host Controller
+[    4.050000] xhci-hcd xhci-hcd: new USB bus registered, assigned bus number 3
+[    4.060000] xhci-hcd xhci-hcd: irq 63, io mem 0xffef2000
+[    4.070000] xHCI xhci_add_endpoint called for root hub
+[    4.070000] xHCI xhci_check_bandwidth called for root hub
+[    4.070000] hub 3-0:1.0: USB hub found
+[    4.080000] hub 3-0:1.0: 1 port detected
+[    4.080000] xhci-hcd xhci-hcd: xHCI Host Controller
+[    4.090000] xhci-hcd xhci-hcd: new USB bus registered, assigned bus number 4
+[    4.090000] xhci-hcd xhci-hcd: irq 63, io mem 0xffef2000
+[    4.100000] xHCI xhci_add_endpoint called for root hub
+[    4.100000] xHCI xhci_check_bandwidth called for root hub
+[    4.110000] hub 4-0:1.0: USB hub found
+[    4.110000] hub 4-0:1.0: 1 port detected
+[    4.120000] usbcore: registered new interface driver cdc_wdm
+[    4.120000] usbcore: registered new interface driver usb-storage
+[    4.130000] usbcore: registered new interface driver usbserial
+[    4.130000] usbcore: registered new interface driver usbserial_generic
+[    4.140000] usbserial: USB Serial support registered for generic
+[    4.140000] usbcore: registered new interface driver ftdi_sio
+[    4.150000] usbserial: USB Serial support registered for FTDI USB Serial Device
+[    4.160000] usbcore: registered new interface driver qcaux
+[    4.160000] usbserial: USB Serial support registered for qcaux
+[    4.170000] usbcore: registered new interface driver qcserial
+[    4.170000] usbserial: USB Serial support registered for Qualcomm USB modem
+[    4.180000] mousedev: PS/2 mouse device common for all mice
+[    4.180000] xcode_wdt_init: Initializing XCode Watchdog
+[    4.190000] xcode_wdt_init:Init RESET_Button input.
+[    4.200000] xcode_wdt: XCODE Watchdog Timer: initial timeout 10 sec
+[    4.200000] device-mapper: ioctl: 4.24.0-ioctl (2013-01-15) initialised: dm-devel@redhat.com
+[    4.210000] Bluetooth: HCI UART driver ver 2.2
+[    4.220000] Bluetooth: HCI H4 protocol initialized
+[    4.220000] Bluetooth: HCI BCSP protocol initialized
+[    4.230000] Bluetooth: HCIATH3K protocol initialized
+[    4.230000] usbcore: registered new interface driver btusb
+[    4.240000] usbcore: registered new interface driver ath3k
+[    4.240000] xcsdh_init: Initializing XCode SD controller
+[    4.250000] XCSDH: Host controller version <0x5342241a:0x07967797>
+[    4.290000] *** supertube_led_init() ***
+[    4.290000] usbcore: registered new interface driver usbhid
+[    4.300000] usbhid: USB HID core driver
+[    4.310000] oprofile: hardware counters not available
+[    4.310000] oprofile: using timer interrupt.
+[    4.310000] ata1: SATA link up 3.0 Gbps (SStatus 123 SControl 300)
+[    4.320000] TCP: cubic registered
+[    4.320000] ata1.00: ATA-8: Hitachi HTS545050A7E380, GG2OA7B0, max UDMA/133
+[    4.320000] ata1.00: 976773168 sectors, multi 16: LBA48 NCQ (depth 31/32)
+[    4.320000] ata1.00: configured for UDMA/133
+[    4.320000] scsi 0:0:0:0: Direct-Access     ATA      Hitachi HTS54505 GG2O PQ: 0 ANSI: 5
+[    4.320000] sd 0:0:0:0: [sda] 976773168 512-byte logical blocks: (500 GB/465 GiB)
+[    4.320000] sd 0:0:0:0: [sda] 4096-byte physical blocks
+[    4.330000] sd 0:0:0:0: [sda] Write Protect is off
+[    4.330000] sd 0:0:0:0: [sda] Mode Sense: 00 3a 00 00
+[    4.330000] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, doesn't support DPO or FUA
+[    4.380000] NET: Registered protocol family 10
+[    4.380000] sit: IPv6 over IPv4 tunneling driver
+[    4.390000] sd 0:0:0:0: Attached scsi generic sg0 type 0
+[    4.390000] NET: Registered protocol family 17
+[    4.400000] Bluetooth: RFCOMM TTY layer initialized
+[    4.400000] Bluetooth: RFCOMM socket initialized
+[    4.410000] Bluetooth: RFCOMM ver 1.11
+[    4.410000] Bluetooth: BNEP (Ethernet Emulation) ver 1.3
+[    4.420000] Bluetooth: BNEP socket initialized
+[    4.420000] Bluetooth: HIDP (Human Interface Emulation) ver 1.2
+[    4.430000] sda: unknown partition table
+[    4.430000] sd 0:0:0:0: [sda] Attached SCSI disk
+[    4.450000] 8021q: 802.1Q VLAN Support v1.8
+[    4.450000] Key type dns_resolver registered
+[    4.460000] VFP support v0.3: implementor 41 architecture 3 part 30 variant 9 rev 10
+[    4.460000] ThumbEE CPU extension supported.
+[    4.470000] Registering SWP/SWPB emulation handler
+[    4.470000] Key type encrypted registered
+[    4.480000] All initcalls complete[    4.490000] Freeing unused kernel memory: 8988K (80619000 - 80ee0000)
+sleep 1 seconds,����������������
+'shell=default', switch root
+enter load.sh
+root: /dev/sda1
+rootdelay: 1
+init: /sbin/init
+#Mount the root device
+clear system, get rootfs from 335872
+#Clear RootFS verified!
+clear system, get moregafw from 335872
+#Clear moregafw.tar verified!
+mount: mounting /dev/sda1 on /mnt/esquash failed: No such device or address
+df: /mnt/esquash/: can't find mount point
+HDD space_used=Use%
+diff: can't stat '/mnt/esquash/supertube_rootfs.squash': No such file or directory
+#rootfs differ
+exit load.sh
+[bootstrap] 引导层启动, root=rootfs on / type rootfs (rw)
+[bootstrap] 挂载 /dev/sda1 失败, 试 /dev/sda1
+mount: mounting /dev/sda1 on /mnt/newroot failed: No such file or directory
+[bootstrap] FATAL: 无法挂载 root 分区, 进入调试 shell
+sh: can't access tty; job control turned off
+~ #
