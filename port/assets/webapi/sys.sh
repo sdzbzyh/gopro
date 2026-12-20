@@ -8,9 +8,10 @@
 #   op=led&id=0..7|all&a=&b=&c=          单灯/全灯三通道 (0..1000)
 #   op=passwd&target=root|fb&pass=       改密码 (root ≥8位; filebrowser ≥12位)
 #   op=svc&name=smb|dlna|aria2&act=start|stop|restart
-printf 'Content-Type: text/plain\r\n\r\n'
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-[ "${HTTP_X_DESK:-}" = "1" ] || { printf '403 forbidden (missing X-Desk)\n'; exit 0; }
+# 鉴权先行: 全部为写操作; CGI 的 Status 头必须在头结束空行之前发 → 真 HTTP 403
+[ "${HTTP_X_DESK:-}" = "1" ] || { printf 'Content-Type: text/plain\r\nStatus: 403 Forbidden\r\n\r\n403 forbidden (missing X-Desk)\n'; exit 0; }
+printf 'Content-Type: text/plain\r\n\r\n'
 
 OP=""; VALUE=""; PASS=""; NAME=""; ACT=""; ZONE=""; SERVERS=""; ID=""; A=""; B=""; C=""; TARGET=""; PRESET=""
 old_IFS=$IFS; IFS='&'
@@ -38,6 +39,16 @@ SERVERS=$(urldec "$SERVERS"); NAME=$(urldec "$NAME")
 
 # 按 pid 逐个杀 (不用 killall — 保持可移植, busybox/Debian 通用)
 kill_by_name() { for p in $(pidof "$1" 2>/dev/null); do kill "$p" 2>/dev/null || true; done; }
+# 等进程退出 (最多 $2 秒, 默认 4), 仍活着 KILL 兜底 — 修 stop 后立即查状态的竞态 (aria2 SIGTERM 优雅退出慢)
+wait_gone() {
+  n=0
+  while pidof "$1" >/dev/null 2>&1 && [ "$n" -lt "${2:-4}" ]; do sleep 1; n=$((n+1)); done
+  if pidof "$1" >/dev/null 2>&1; then
+    for p in $(pidof "$1"); do kill -9 "$p" 2>/dev/null || true; done
+    sleep 1
+  fi
+  return 0
+}
 
 case "$OP" in
 hostname)
@@ -54,7 +65,8 @@ hostname)
   ;;
 
 tz)
-  printf '%s' "$ZONE" | grep -Eq '^[A-Za-z0-9_+-]{1,64}$' \
+  # 层级时区名 (Asia/Hong_Kong) 必须允许 /; 禁 . 与空段 → 挡 ../../ 穿越
+  [ ${#ZONE} -le 80 ] && printf '%s' "$ZONE" | grep -Eq '^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$' \
     || { printf 'fail: 时区格式非法\n'; exit 0; }
   [ -f "/usr/share/zoneinfo/$ZONE" ] || { printf 'fail: zoneinfo 不存在: %s\n' "$ZONE"; exit 0; }
   ln -sf "/usr/share/zoneinfo/$ZONE" /etc/localtime
@@ -199,14 +211,14 @@ svc)
   }
   case "$NAME:$ACT" in
     smb:start)   rc_try start smbd samba samba-server; rc_try start nmbd nmbd; true ;;
-    smb:stop)    rc_try stop smbd samba samba-server; rc_try stop nmbd nmbd; kill_by_name smbd; kill_by_name nmbd; true ;;
+    smb:stop)    rc_try stop smbd samba samba-server; rc_try stop nmbd nmbd; kill_by_name smbd; kill_by_name nmbd; wait_gone smbd; wait_gone nmbd; true ;;
     smb:restart) rc_try restart smbd samba samba-server || { rc_try stop smbd samba; rc_try start smbd samba; }; true ;;
     dlna:start)  rc_try start minidlna || true ;;
-    dlna:stop)   rc_try stop minidlna || true; kill_by_name minidlnad; true ;;
+    dlna:stop)   rc_try stop minidlna || true; kill_by_name minidlnad; wait_gone minidlnad; true ;;
     dlna:restart) rc_try restart minidlna || { rc_try stop minidlna; rc_try start minidlna; }; true ;;
     aria2:start) aria2_start || true ;;
-    aria2:stop)  kill_by_name aria2c; [ -f /run/aria2.pid ] && rm -f /run/aria2.pid; true ;;
-    aria2:restart) kill_by_name aria2c; sleep 1; aria2_start || true ;;
+    aria2:stop)  kill_by_name aria2c; wait_gone aria2c; [ -f /run/aria2.pid ] && rm -f /run/aria2.pid; true ;;
+    aria2:restart) kill_by_name aria2c; wait_gone aria2c; aria2_start || true ;;
     *) printf 'fail: name=smb|dlna|aria2 act=start|stop|restart\n'; exit 0 ;;
   esac
   sleep 1

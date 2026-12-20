@@ -181,6 +181,10 @@ update-rc.d dropbear defaults || true
 cat > /etc/rc.local <<'EOF'
 #!/bin/sh -e
 MOD=/lib/modules/3.10.12
+# 0) devpts (dropbear/ssh 会话 PTY; rc.local 为 sh -e → 每条须 || true)
+mkdir -p /dev/pts || true
+mountpoint -q /dev/pts || mount -t devpts -o mode=0620,ptmxmode=0666 devpts /dev/pts || true
+[ -e /dev/ptmx ] || mknod /dev/ptmx c 5 2 || true
 # 1) ViXS SoC 驱动: GPIO + LED (led_status_set) + /dev/vixs/xcodedrv*
 if [ -f "$MOD/xc6drv/xcdrv.ko" ]; then
   insmod "$MOD/xc6drv/xcdrv.ko" 2>/dev/null || true

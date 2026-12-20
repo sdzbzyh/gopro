@@ -354,6 +354,16 @@ fi
 EOF
 chmod +x /etc/local.d/wifi.start
 
+# devpts: 厂商 initramfs 不挂伪终端 → dropbear/ssh 会话 PTY allocation 失败
+# (ttyS0 串口登录不需要 pts, 所以历史版本从未暴露; 本地.d 幂等, 已挂则跳过)
+cat > /etc/local.d/devpts.start <<'EOF'
+#!/bin/sh
+mkdir -p /dev/pts
+mountpoint -q /dev/pts || mount -t devpts -o mode=0620,ptmxmode=0666 devpts /dev/pts
+[ -e /dev/ptmx ] || mknod /dev/ptmx c 5 2
+EOF
+chmod +x /etc/local.d/devpts.start
+
 # 服务: 基础
 # 内核 3.10 无 SECCOMP → openssh 10.x 特权分离沙箱 prctl(PR_SET_SECCOMP) EINVAL,
 # 每个连接在吐横幅前秒死 (kex_exchange_identification: Connection reset) → sshd 不可用,
