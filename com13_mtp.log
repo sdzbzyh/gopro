@@ -791,9 +791,11 @@ OK
 LOGZIP: Rename old morega.log.?/??.gz files to new format...
 LOGZIP: kernel log
 LOGZIP: Add reboot info to log file...
-
+
+
 Welcome to GoPro
-Supertube018800 login: CHECK_FW: firmware_md5_cal=f2f9e805c3f0aa2ff258f8d2f1821a7a
+
+Supertube018800 login: CHECK_FW: firmware_md5_cal=f2f9e805c3f0aa2ff258f8d2f1821a7a
 [   28.020000] UBoot: v0.4.p13.svn106230 
 CHECK_FW: Firmware MD5 verication failed.
 [   28.140000] Memory Init Ver: 10.63-00/10.5
@@ -896,13 +898,16 @@ root: Temperature Info: 21:34:44:::
 [   30.540000] 6ath6kl: 2VAP/2, NO P2P, vapmode 1, 2, 0, 0
 [   30.540000] 6ath6kl: target bootstrap: 0x00000808
 [   30.560000] 6ath6kl: /lib/firmware/ath6k/AR6004/hw3.0/bdata.bin
-
+
+
 [   30.600000] 6ath6kl: total_len=6144
 [   30.600000] 6ath6kl: /lib/firmware/ath6k/AR6004/hw3.0/softmac.bin
-
+
+
 [   30.600000] 6ath6kl: total_len=6
 [   30.630000] 6ath6kl: /lib/firmware/ath6k/AR6004/hw3.0/fw.ram.bin
-
+
+
 [   30.690000] 6ath6kl: total_len=57981
 [   30.690000] 6ath6kl: target's subtype is 0x7, HT20/40 2SS Dual-band
 [   30.690000] 6ath6kl: debugfs init 7f9c108b
@@ -921,7 +926,8 @@ CHECK_FW: Both firmware Images failed.
 root:  >>> start stubes_main >>> 
 root:  <<<  start stubes_main done <<< 
 root: Cool now
-Core dump size is set to -1
+Core dump size is set to -1
+
 [   33.000000] 6ath6kl:  skb copy disable
 [   33.000000] usbcore: registered new interface driver ath6kl_usb
 1797840312633 [1037]INFO  stubes_main.stubes_main: ***** Supertubes application started ******
@@ -993,39 +999,72 @@ root: Cool now
 ******** DebugConsoleDirector:  /system
 1797840327650 [2930]INFO  CPThread: Thread starting (id is [2930], parent is [1037], policy is [2], priority is [0])
 1797840327650 [2930]INFO  morega.CFreeStorageSpaceMonitor: storage_mon >>
-no catch - SIGABRT will terminate and dump core
-no catch - SIGALRM will be ignored
-no catch - SIGBUS will terminate and dump core
-   catch - SIGCHLD ok, will trace
-   catch - SIGCONT ok, will trace
-no catch - SIGFPE will terminate and dump core
-   catch - SIGHUP ok, will trace
-no catch - SIGILL will terminate and dump core
-   catch - SIGINT ok, will do custom functionality
-no catch - SIGIO will terminate
-no catch - SIGKILL no handling is requested, will terminate
-   catch - SIGPIPE ok, will trace
-no catch - SIGPROF will terminate
-no catch - SIGPWR will terminate
-no catch - SIGQUIT will terminate and dump core
-no catch - SIGSEGV will terminate and dump core
-no catch - SIGSTOP no handling is requested, will stop
-no catch - SIGSYS no handling is requested, will terminate and dump core
-no catch - SIGTERM will terminate
-no catch - SIGTRAP will terminate and dump core
-no catch - SIGTSTP no handling is requested, will stop
-no catch - SIGTTIN no handling is requested, will stop
-no catch - SIGTTOU no handling is requested, will stop
-   catch - SIGURG ok, will trace
-   catch - SIGUSR1 ok, will trace
-   catch - SIGUSR2 ok, will trace
-no catch - SIGVTALRM will terminate
-no catch - SIGWINCH no handling is requested, will ignore
-no catch - SIGXCPU will terminate and dump core
-no catch - SIGXFSZ will terminate and dump core
-----------------
-No errors on signal handler installation
-----------------
+no catch - SIGABRT will terminate and dump core
+
+no catch - SIGALRM will be ignored
+
+no catch - SIGBUS will terminate and dump core
+
+   catch - SIGCHLD ok, will trace
+
+   catch - SIGCONT ok, will trace
+
+no catch - SIGFPE will terminate and dump core
+
+   catch - SIGHUP ok, will trace
+
+no catch - SIGILL will terminate and dump core
+
+   catch - SIGINT ok, will do custom functionality
+
+no catch - SIGIO will terminate
+
+no catch - SIGKILL no handling is requested, will terminate
+
+   catch - SIGPIPE ok, will trace
+
+no catch - SIGPROF will terminate
+
+no catch - SIGPWR will terminate
+
+no catch - SIGQUIT will terminate and dump core
+
+no catch - SIGSEGV will terminate and dump core
+
+no catch - SIGSTOP no handling is requested, will stop
+
+no catch - SIGSYS no handling is requested, will terminate and dump core
+
+no catch - SIGTERM will terminate
+
+no catch - SIGTRAP will terminate and dump core
+
+no catch - SIGTSTP no handling is requested, will stop
+
+no catch - SIGTTIN no handling is requested, will stop
+
+no catch - SIGTTOU no handling is requested, will stop
+
+   catch - SIGURG ok, will trace
+
+   catch - SIGUSR1 ok, will trace
+
+   catch - SIGUSR2 ok, will trace
+
+no catch - SIGVTALRM will terminate
+
+no catch - SIGWINCH no handling is requested, will ignore
+
+no catch - SIGXCPU will terminate and dump core
+
+no catch - SIGXFSZ will terminate and dump core
+
+----------------
+
+No errors on signal handler installation
+
+----------------
+
 Getting ready for sanity check
 Did not find Sanity Check log target
 1797840327652 [1037]DEBUG morega.CExternalProcessInputStream: Child process (2931) started
@@ -1364,12 +1403,14 @@ deviceId=19
 settingsFileContent.size=8147
 }
 1797840346778 [1037]DEBUG bluetooth.CBtStack: Initialize BT stack
-Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+
 root: Same socket command stuck for one seconds, this should not happen anyway
 root: Temperature Info: 21:35:47:1037::
 root: Cool now
 1797840348062 [3661]INFO  morega.CCpuStatLogger: CPU Total: 42.1% Sys: 12.9% User: 16.8%
-Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+
 1797840351833 [1037]DEBUG bluetooth.CBtStack: Bluetooth Stack ID: 2
 1797840351833 [1037]DEBUG bluetooth.CBtStack: BT stack initialized successfully 2
 1797840351833 [1037]DEBUG bluetooth.CMoregaGatt: Device Chipset: 4.0.
@@ -4212,7 +4253,8 @@ ONZWGEZDAOJXHAYDK7CGNNHDOVDZMVLEKQKJJAYDMTC7MZXXE3LBOQ6WU4DHEZXGC3LFHVWWKZDJOVWX
 root:  >>> start stubes_main >>> 
 root:  <<<  start stubes_main done <<< 
 root: Cool now
-Core dump size is set to -1
+Core dump size is set to -1
+
 1797840531082 [7885]INFO  stubes_main.stubes_main: ***** Supertubes application started ******
 1797840531082 [7885]INFO  stubes_main.stubes_main: ***** UPGRADED ******
 ******** Morega dongle, build 131759 - Oct 11 201610:35:10, Version 0.0.25********
@@ -4244,39 +4286,72 @@ root: Cool now
 ******** DebugConsoleDirector:  /system
 1797840542880 [9339]INFO  CPThread: Thread starting (id is [9339], parent is [7885], policy is [2], priority is [0])
 1797840542880 [9339]INFO  morega.CFreeStorageSpaceMonitor: storage_mon >>
-no catch - SIGABRT will terminate and dump core
-no catch - SIGALRM will be ignored
-no catch - SIGBUS will terminate and dump core
-   catch - SIGCHLD ok, will trace
-   catch - SIGCONT ok, will trace
-no catch - SIGFPE will terminate and dump core
-   catch - SIGHUP ok, will trace
-no catch - SIGILL will terminate and dump core
-   catch - SIGINT ok, will do custom functionality
-no catch - SIGIO will terminate
-no catch - SIGKILL no handling is requested, will terminate
-   catch - SIGPIPE ok, will trace
-no catch - SIGPROF will terminate
-no catch - SIGPWR will terminate
-no catch - SIGQUIT will terminate and dump core
-no catch - SIGSEGV will terminate and dump core
-no catch - SIGSTOP no handling is requested, will stop
-no catch - SIGSYS no handling is requested, will terminate and dump core
-no catch - SIGTERM will terminate
-no catch - SIGTRAP will terminate and dump core
-no catch - SIGTSTP no handling is requested, will stop
-no catch - SIGTTIN no handling is requested, will stop
-no catch - SIGTTOU no handling is requested, will stop
-   catch - SIGURG ok, will trace
-   catch - SIGUSR1 ok, will trace
-   catch - SIGUSR2 ok, will trace
-no catch - SIGVTALRM will terminate
-no catch - SIGWINCH no handling is requested, will ignore
-no catch - SIGXCPU will terminate and dump core
-no catch - SIGXFSZ will terminate and dump core
-----------------
-No errors on signal handler installation
-----------------
+no catch - SIGABRT will terminate and dump core
+
+no catch - SIGALRM will be ignored
+
+no catch - SIGBUS will terminate and dump core
+
+   catch - SIGCHLD ok, will trace
+
+   catch - SIGCONT ok, will trace
+
+no catch - SIGFPE will terminate and dump core
+
+   catch - SIGHUP ok, will trace
+
+no catch - SIGILL will terminate and dump core
+
+   catch - SIGINT ok, will do custom functionality
+
+no catch - SIGIO will terminate
+
+no catch - SIGKILL no handling is requested, will terminate
+
+   catch - SIGPIPE ok, will trace
+
+no catch - SIGPROF will terminate
+
+no catch - SIGPWR will terminate
+
+no catch - SIGQUIT will terminate and dump core
+
+no catch - SIGSEGV will terminate and dump core
+
+no catch - SIGSTOP no handling is requested, will stop
+
+no catch - SIGSYS no handling is requested, will terminate and dump core
+
+no catch - SIGTERM will terminate
+
+no catch - SIGTRAP will terminate and dump core
+
+no catch - SIGTSTP no handling is requested, will stop
+
+no catch - SIGTTIN no handling is requested, will stop
+
+no catch - SIGTTOU no handling is requested, will stop
+
+   catch - SIGURG ok, will trace
+
+   catch - SIGUSR1 ok, will trace
+
+   catch - SIGUSR2 ok, will trace
+
+no catch - SIGVTALRM will terminate
+
+no catch - SIGWINCH no handling is requested, will ignore
+
+no catch - SIGXCPU will terminate and dump core
+
+no catch - SIGXFSZ will terminate and dump core
+
+----------------
+
+No errors on signal handler installation
+
+----------------
+
 Getting ready for sanity check
 Did not find Sanity Check log target
 1797840542882 [7885]DEBUG morega.CExternalProcessInputStream: Child process (9340) started
@@ -4596,8 +4671,10 @@ deviceId=19
 settingsFileContent.size=8147
 }
 1797840557280 [7885]DEBUG bluetooth.CBtStack: Initialize BT stack
-Device_BD_ADDR = 33:2c:bb:af:fc:e8 
-Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+
+Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+
 1797840557954 [7885]DEBUG bluetooth.CBtStack: Bluetooth Stack ID: 2
 1797840557954 [7885]DEBUG bluetooth.CBtStack: BT stack initialized successfully 2
 1797840557954 [7885]DEBUG bluetooth.CMoregaGatt: Device Chipset: 4.0.
@@ -7095,7 +7172,8 @@ root: Temperature Info: 21:37:49:7885::
 root:  >>> start stubes_main >>> 
 root:  <<<  start stubes_main done <<< 
 root: Cool now
-Core dump size is set to -1
+Core dump size is set to -1
+
 1797840686262 [13137]INFO  stubes_main.stubes_main: ***** Supertubes application started ******
 1797840686262 [13137]INFO  stubes_main.stubes_main: ***** UPGRADED ******
 ******** Morega dongle, build 131759 - Oct 11 201610:35:10, Version 0.0.25********
@@ -7127,39 +7205,72 @@ root: Cool now
 ******** DebugConsoleDirector:  /system
 1797840698224 [14589]INFO  CPThread: Thread starting (id is [14589], parent is [13137], policy is [2], priority is [0])
 1797840698224 [14589]INFO  morega.CFreeStorageSpaceMonitor: storage_mon >>
-no catch - SIGABRT will terminate and dump core
-no catch - SIGALRM will be ignored
-no catch - SIGBUS will terminate and dump core
-   catch - SIGCHLD ok, will trace
-   catch - SIGCONT ok, will trace
-no catch - SIGFPE will terminate and dump core
-   catch - SIGHUP ok, will trace
-no catch - SIGILL will terminate and dump core
-   catch - SIGINT ok, will do custom functionality
-no catch - SIGIO will terminate
-no catch - SIGKILL no handling is requested, will terminate
-   catch - SIGPIPE ok, will trace
-no catch - SIGPROF will terminate
-no catch - SIGPWR will terminate
-no catch - SIGQUIT will terminate and dump core
-no catch - SIGSEGV will terminate and dump core
-no catch - SIGSTOP no handling is requested, will stop
-no catch - SIGSYS no handling is requested, will terminate and dump core
-no catch - SIGTERM will terminate
-no catch - SIGTRAP will terminate and dump core
-no catch - SIGTSTP no handling is requested, will stop
-no catch - SIGTTIN no handling is requested, will stop
-no catch - SIGTTOU no handling is requested, will stop
-   catch - SIGURG ok, will trace
-   catch - SIGUSR1 ok, will trace
-   catch - SIGUSR2 ok, will trace
-no catch - SIGVTALRM will terminate
-no catch - SIGWINCH no handling is requested, will ignore
-no catch - SIGXCPU will terminate and dump core
-no catch - SIGXFSZ will terminate and dump core
-----------------
-No errors on signal handler installation
-----------------
+no catch - SIGABRT will terminate and dump core
+
+no catch - SIGALRM will be ignored
+
+no catch - SIGBUS will terminate and dump core
+
+   catch - SIGCHLD ok, will trace
+
+   catch - SIGCONT ok, will trace
+
+no catch - SIGFPE will terminate and dump core
+
+   catch - SIGHUP ok, will trace
+
+no catch - SIGILL will terminate and dump core
+
+   catch - SIGINT ok, will do custom functionality
+
+no catch - SIGIO will terminate
+
+no catch - SIGKILL no handling is requested, will terminate
+
+   catch - SIGPIPE ok, will trace
+
+no catch - SIGPROF will terminate
+
+no catch - SIGPWR will terminate
+
+no catch - SIGQUIT will terminate and dump core
+
+no catch - SIGSEGV will terminate and dump core
+
+no catch - SIGSTOP no handling is requested, will stop
+
+no catch - SIGSYS no handling is requested, will terminate and dump core
+
+no catch - SIGTERM will terminate
+
+no catch - SIGTRAP will terminate and dump core
+
+no catch - SIGTSTP no handling is requested, will stop
+
+no catch - SIGTTIN no handling is requested, will stop
+
+no catch - SIGTTOU no handling is requested, will stop
+
+   catch - SIGURG ok, will trace
+
+   catch - SIGUSR1 ok, will trace
+
+   catch - SIGUSR2 ok, will trace
+
+no catch - SIGVTALRM will terminate
+
+no catch - SIGWINCH no handling is requested, will ignore
+
+no catch - SIGXCPU will terminate and dump core
+
+no catch - SIGXFSZ will terminate and dump core
+
+----------------
+
+No errors on signal handler installation
+
+----------------
+
 Getting ready for sanity check
 Did not find Sanity Check log target
 1797840698227 [13137]DEBUG morega.CExternalProcessInputStream: Child process (14590) started
@@ -7473,8 +7584,10 @@ deviceId=19
 settingsFileContent.size=8147
 }
 1797840712090 [13137]DEBUG bluetooth.CBtStack: Initialize BT stack
-Device_BD_ADDR = 33:2c:bb:af:fc:e8 
-Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+
+Device_BD_ADDR = 33:2c:bb:af:fc:e8 
+
 1797840712765 [13137]DEBUG bluetooth.CBtStack: Bluetooth Stack ID: 2
 1797840712765 [13137]DEBUG bluetooth.CBtStack: BT stack initialized successfully 2
 1797840712765 [13137]DEBUG bluetooth.CMoregaGatt: Device Chipset: 4.0.
