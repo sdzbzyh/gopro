@@ -1,0 +1,3 @@
+# GoPro 原厂盘解包产物（可由 GoPro/*.squash 再生，见分析报告 §0）
+analysis/extracted/goPro_rootfs/
+analysis/extracted/goPro_moregafw/
