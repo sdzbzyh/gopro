@@ -1,0 +1,12 @@
+I:14003596
+E:ID_BUS=usb
+E:ID_MODEL=Vixs_On-Chip_OHCI_Host_Controller
+E:ID_MODEL_ENC=Vixs\x20On-Chip\x20OHCI\x20Host\x20Controller
+E:ID_MODEL_ID=0001
+E:ID_REVISION=0310
+E:ID_SERIAL=Linux_3.10.12_ohci_hcd_Vixs_On-Chip_OHCI_Host_Controller_sduh-ohci
+E:ID_SERIAL_SHORT=sduh-ohci
+E:ID_USB_INTERFACES=:090000:
+E:ID_VENDOR=Linux_3.10.12_ohci_hcd
+E:ID_VENDOR_ENC=Linux\x203.10.12\x20ohci_hcd
+E:ID_VENDOR_ID=1d6b

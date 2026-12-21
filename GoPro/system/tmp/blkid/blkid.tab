@@ -1,0 +1,2 @@
+<device DEVNO="0x0700" TIME="1797772507.793338" TYPE="squashfs">/dev/loop0</device>
+<device DEVNO="0x0801" TIME="1797772508.183550" UUID="a64aa397-69d2-4d11-84e4-b8456909c0b4" TYPE="ext4" PARTLABEL="primary" PARTUUID="5004aec9-5dc0-4284-b216-d1506683795f">/dev/sda1</device>

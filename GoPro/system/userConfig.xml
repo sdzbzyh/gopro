@@ -1,0 +1,133 @@
+<Config>
+    <Association>
+        <AssociatedUserId></AssociatedUserId>
+    </Association>
+    <Content>
+        <TasksFromJakartaBrain>1</TasksFromJakartaBrain>
+        <JakartaServer>
+            <url>https://api.staging.gopro.com</url>
+            <UseSimulator>0</UseSimulator>
+            <DirectUploadEnable>1</DirectUploadEnable>
+            <UploadChunkSize>5242880</UploadChunkSize>
+            <SecurityCredentials>
+                <ClientId>926467630843b878f8026643426bf15f2a863af06567da1109199c5508a877e5</ClientId>
+                <ClientSecret>02aabad1d8ff658b0141b744295feaeb5945ed182a07bedff99fcdbafafef932</ClientSecret>
+                <Username>enter username</Username>
+                <Password>enter password</Password>
+                <UserAgent>gpsdk_jakarta ; Device=Supertubes; Library_Version=0.4 ; Supertubes_FW_Version=p0.18</UserAgent>
+                <ServerScope>public media_library_beta me upload</ServerScope>
+            </SecurityCredentials>
+        </JakartaServer>
+        <DLNA>
+            <Enable>0</Enable>
+        </DLNA>
+        <DeleteOriginal>
+            <Enable>0</Enable>
+        </DeleteOriginal>
+        <UploadOriginal>
+            <Enable>1</Enable>
+        </UploadOriginal>
+        <Streaming>
+            <Resolution platform="default" horizontal="1920" vertical="1080"/>
+        </Streaming>
+        <Upload>
+            <VideoContent>
+                <VideoProxy medium_format="proxy_mp4" width="848" height="480" fps="30" bitrate="0"/>
+                <VideoProxy medium_format="low_res_proxy_mp4" width="320" height="240" fps="30" bitrate="0"/>
+                <ThumbnailProxy medium_format="first_frame" type="HI" position="START"/>
+                <ThumbnailProxy medium_format="thumbnail" type="LOW" position="START"/>
+            </VideoContent>
+            <ImageContent>
+                <ThumbnailProxy medium_format="large" type="HI"/>
+                <ThumbnailProxy medium_format="thumbnail" type="LOW"/>
+            </ImageContent>
+        </Upload>
+    </Content>
+    <Drive>
+        <PollingPeriodSecs>10</PollingPeriodSecs>
+    </Drive>
+    <MTP>
+        <DevicePollingPeriodSecs>1</DevicePollingPeriodSecs>
+        <ChargingStatusPollingPeriodSecs>10</ChargingStatusPollingPeriodSecs>
+    </MTP>
+    <FirmwareUpdate>
+        <FirmwareUpgradePath>/system/morega/</FirmwareUpgradePath>
+        <ImageFileName>image.bin</ImageFileName>
+        <TempMd5FileName>image_temp.md5</TempMd5FileName>
+        <Md5FileName>image_current.md5</Md5FileName>
+        <FlashScriptFilename>/home/tools/program_firmware.sh</FlashScriptFilename>
+        <FWUpdateAgent>
+            <Enable>1</Enable>
+            <MandatoryTypeOnly>0</MandatoryTypeOnly>
+            <FWAutoUpdatePeriodSec>600</FWAutoUpdatePeriodSec>
+        </FWUpdateAgent>
+    </FirmwareUpdate>
+    <Extraction>
+        <Path>/system/.debugLog</Path>
+    </Extraction>
+    <TestMode>
+        <UseTestCertificates>1</UseTestCertificates>
+        <UseUnsignedImageFile>1</UseUnsignedImageFile>
+        <UseTestDeviceEventFileName></UseTestDeviceEventFileName>
+    </TestMode>
+    <WebServer>
+        <Port>80</Port>
+        <Htdocs>/root/www</Htdocs>
+    </WebServer>
+    <System>
+        <Device>
+            <DeviceName>my-first-supertubes</DeviceName>
+            <Manufacturer>GoPro,Inc.</Manufacturer>
+            <DefaultName>my-first-supertubes</DefaultName>
+            <MarketingName>Supertubes</MarketingName>
+            <SettingsJsonFile>/root/settings.json.gz</SettingsJsonFile>
+        </Device>
+        <Network>
+            <EthernetInterfaceName>eth0</EthernetInterfaceName>
+            <WirelessInterfaceName>wlan0</WirelessInterfaceName>
+            <AccessPointInterfaceName>ap0</AccessPointInterfaceName>
+        </Network>
+        <NetworkConnectivityManager>
+            <PeriodSeconds>5</PeriodSeconds>
+        </NetworkConnectivityManager>
+        <NetworkStatusObserver>
+            <InternetDetectServerUrl>google.com:80</InternetDetectServerUrl>
+            <InternetDetectTimeoutInSec>5</InternetDetectTimeoutInSec>
+            <ObserverPollingPeriodInSec>10</ObserverPollingPeriodInSec>
+        </NetworkStatusObserver>
+        <FileShare>
+            <Enable>1</Enable>
+        </FileShare>
+    </System>
+    <Control>
+        <UserConfigFilename>/system/userConfig.xml</UserConfigFilename>
+        <Scripts>
+            <DHCP>/root/webadmin/set_network.sh</DHCP>
+            <IsWirelessRadioOn>/root/webadmin/is_wireless_radio_on.sh</IsWirelessRadioOn>
+            <ListSsids>/root/webadmin/list_ssids.sh</ListSsids>
+            <SetWirelessRadio>/root/webadmin/set_wireless_radio.sh</SetWirelessRadio>
+            <ConnectWireless>/root/webadmin/connect_wireless.sh</ConnectWireless>
+            <DisksInfo>/root/webadmin/disks_info.sh</DisksInfo>
+            <IsWifiConnected>/root/webadmin/is_wifi_connected.sh</IsWifiConnected>
+            <IsEthernetConnected>/root/webadmin/is_ethernet_connected.sh</IsEthernetConnected>
+            <IsAccessPointModeOn>/root/webadmin/is_ap_mode_on.sh</IsAccessPointModeOn>
+            <SetWifiAP>/root/webadmin/wifi_AP.sh</SetWifiAP>
+            <FormatDisk>/root/webadmin/format_disk.sh</FormatDisk>
+            <UnmountDisk>/root/webadmin/unmount_disk.sh</UnmountDisk>
+            <GetDiskInfo>/root/webadmin/get_disk_info.sh</GetDiskInfo>
+            <SetFileShare>/root/webadmin/samba.sh</SetFileShare>
+            <RunSmartTest>/root/webadmin/run_smart_test.sh</RunSmartTest>
+            <GetHardwareInfo>/sbin/get_version</GetHardwareInfo>
+            <ResetNetwork>/root/webadmin/reset_network.sh</ResetNetwork>
+            <ResetFactoryDefault>/root/webadmin/reset_factory_default.sh</ResetFactoryDefault>
+            <ResetDeleteAll>/root/webadmin/delete_all.sh</ResetDeleteAll>
+            <GetBtleMACAddress>/root/webadmin/getMacAddress.sh</GetBtleMACAddress>
+            <GetCurrWirelessAddress>/root/webadmin/get_current_wireless_network_address.sh</GetCurrWirelessAddress>
+            <DisconnectWireless>/root/webadmin/disconnect.sh</DisconnectWireless>
+            <GetProvisionSignature>/sbin/getStKeys.sh</GetProvisionSignature>
+        </Scripts>
+        <SsidCache>
+            <Filename>/system/ssid_cache</Filename>
+        </SsidCache>
+    </Control>
+</Config>

@@ -1,0 +1,12 @@
+I:13979358
+E:ID_BUS=usb
+E:ID_MODEL=xHCI_Host_Controller
+E:ID_MODEL_ENC=xHCI\x20Host\x20Controller
+E:ID_MODEL_ID=0003
+E:ID_REVISION=0310
+E:ID_SERIAL=Linux_3.10.12_xhci-hcd_xHCI_Host_Controller_xhci-hcd
+E:ID_SERIAL_SHORT=xhci-hcd
+E:ID_USB_INTERFACES=:090000:
+E:ID_VENDOR=Linux_3.10.12_xhci-hcd
+E:ID_VENDOR_ENC=Linux\x203.10.12\x20xhci-hcd
+E:ID_VENDOR_ID=1d6b

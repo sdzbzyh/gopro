@@ -1,0 +1,9 @@
+###################
+# AAC ES Media 
+# ViXS Systems Inc. Prioprietary and Confidential
+###################
+[MEDIA]
+name = maes
+media_type = 6 4
+[MEDIA]
+
