@@ -2,3 +2,4 @@
 analysis/extracted/goPro_rootfs/
 analysis/extracted/goPro_moregafw/
 __pycache__/
+port/tools/out/
