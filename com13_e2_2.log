@@ -1,0 +1,1458 @@
+1798253124320 [3625]INFO  morega.CCpuStatLogger: CPU Total: 6.4% Sys: 0.0% User: 6.4%
+root: Temperature Info: 18:31:43:888::
+1798253124876 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253124877 [4657]DEBUG sock_listener: Processing socket request
+1798253124877 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253124877 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253125330 [3625]INFO  morega.CCpuStatLogger: CPU Total: 31.2% Sys: 7.9% User: 11.4%
+1798253125830 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253125920 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253125920 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253125920 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253126320 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253126320 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253126370 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253126371 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8276) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253126390 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8276) exited
+1798253126392 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8282) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253126402 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8282) exited
+1798253126404 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8284) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253126423 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8284) exited
+1798253126423 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253126427 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+1798253126551 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8290) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253126570 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8290) exited
+1798253126570 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253126572 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8296) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253126582 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8296) exited
+1798253127640 [4646]TRACE jakarta.CJakartaService: >> step()
+1798253127640 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: >> gpsdkGetDeviceProvisionAndToken()
+1798253127640 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: wifiMac e8:fc:af:bb:2c:32 
+1798253127640 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: etheMac d4:d9:19:01:88:00 
+1798253127642 [4646]DEBUG morega.CExternalProcessInputStream: Child process (8300) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253128048 [4646]DEBUG morega.CExternalProcessInputStream: Child process (8300) exited
+1798253128048 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: socId = MDAwMDAwMDAyNzAwMDY3MQ== 
+1798253128048 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: fixChallenge = //////////////////////////////////////////8= 
+1798253128048 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: signature = /////////////////////////////////////////////////////////////////////////////////////w== 
+1798253128048 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: publicKey = VVNfMDAzQQAAAAAAAAAAAP////////////////////8= 
+1798253128048 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: serial # D4111424500074 
+1798253128048 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: Attempt to LOGIN. 
+1798253128048 [4646]TRACE gpsdk.CGpsdkContext: >> login()
+1798253128048 [4646]TRACE gpsdk.CGpsdkContext: >> loginPasswordFlow()
+1798253128048 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.048 /home/smcconnell/workspace/supertubes-develop/gopro-sdk-jakarta/src/gpsdk_jakarta_settings.c 1015 gpsdk_jakarta_settings_get_client_id_secret error oauth2_client_id_size [64] too small, string needs [65] bytes
+ 
+1798253128048 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.048 gpsdk_jakarta_oauth2_request_access_token_via_password_flow_v2 request: {
+	"client_id":	"926467630843b878f8026643426bf15f2a863af06567da1109199c5508a877e5",
+	"client_secret":	"02aabad1d8ff658b0141b744295feaeb5945ed182a07bedff99fcdbafafef932",
+	"grant_type":	"password",
+	"scope":	"public media_library_beta me upload",
+	"username":	"enter username",
+	"password":	"**********"
+}
+ 
+1798253128048 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.048 http_post(0xac0068,https://api.staging.gopro.com/v1/oauth2/token)
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,114,(nil))
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,115,(nil))
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,122,(nil))
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,102,0x75909f88)
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,102,0x6f9ea0)
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,100,0x3ea)
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,101,0x61ffd6fc)
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,106,0x4c0f61)
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,108,0x61ffd680)
+ 
+1798253128049 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.049 http_request_setopt(0x75909160,111,0x121)
+ 
+1798253128050 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.050 http_request_setopt(0x75909160,105,0x4c0ec9)
+ 
+1798253128050 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.050 http_request_setopt(0x75909160,109,0x61ffd678)
+ 
+1798253128050 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.050 http_request_setopt(0x75909160,113,0xac01c0)
+ 
+1798253128050 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.050 http_request_setopt(0x75909160,114,(nil))
+ 
+1798253128050 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.050 http_request_setopt(0x75909160,115,(nil))
+ 
+1798253128050 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.050 http_request_setopt(0x75909160,118,0x7d0)
+ 
+1798253128050 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.050 http_request_setopt(0x75909160,119,0xb4)
+ 
+1798253128052 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:45:28.052 http_request_perform(0x75909160)
+ 
+1798253130380 [3625]INFO  morega.CCpuStatLogger: CPU Total: 25.7% Sys: 1.5% User: 13.4%
+root: Temperature Info: 18:31:44:888::
+1798253130574 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253130574 [4657]DEBUG sock_listener: Processing socket request
+1798253130574 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253130574 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253130840 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253131561 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8427) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253131580 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8427) exited
+1798253131580 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253131582 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8433) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253131592 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8433) exited
+1798253135850 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+root: Temperature Info: 18:31:44:888::
+1798253136274 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253136274 [4657]DEBUG sock_listener: Processing socket request
+1798253136274 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253136274 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253136380 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253136382 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8525) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253136405 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8525) exited
+1798253136407 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8531) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253136419 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8531) exited
+1798253136421 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8533) started
+1798253136440 [3625]INFO  morega.CCpuStatLogger: CPU Total: 43.6% Sys: 13.9% User: 17.8%
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253136446 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8533) exited
+1798253136446 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253136451 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+1798253136572 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8547) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253136613 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8547) exited
+1798253136613 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253136616 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8553) started
+[  261.680000] P0 ipc_init_spinlock: spinlock@0x1948160, caller@0xb7f9f6
+P0 ipc_init_spinlock: spinlock@0x19490e0, caller@0xb74092
+P0 ipc_init_spinlock: spinlock@0x1946960, caller@0xb7f9f6
+P0 ipc_init_spinlock: spinlock@0x194a0e0, caller@0xb74092
+P14 ipc_init_spinlock: spinlock@0x194c160, caller@0xb7f9f6
+P14 ipc_init_spinlock: spinlock@0x194b0e0, caller@0xb74092
+P0 ipc_init_spinlock: spinlock@0x19530e0, caller@0xb74092
+P0 ipc_init_spinlock: spinlock@0x19462e0, caller@0xb73788
+P0 ipc_init_spinlock: spinlock@0x19540e0, caller@0xb74092
+[  261.680000] P0 ipc_init_spinlock: spinlock@0x19522e0, caller@0xb73788
+[  261.680000] P0 ipc_init_spinlock: spinlock@0x19550e0, caller@0xb74092
+[  261.680000] P0 ipc_init_spinlock: spinlock@0x19526e0, caller@0xb73788
+[  261.680000] P0 ipc_init_spinlock: spinlock@0x19860e0, caller@0xb74092
+[  261.680000] P0 ipc_init_spinlock: spinlock@0x1952ae0, caller@0xb73788
+[  261.680000] T237231 P0 M16 L2 start_at=39e68, time used=71, p_async_item=378b0 | 2, 0, 0
+[  261.680000] ipc_init_interlock: ret_addr=be3102, plock=1987b60, hw_lock_id=b9cc4
+[  261.680000] P0 ipc_init_spinlock: spinlock@0x1988120, caller@0xc36cc0
+[  261.680000] T237251 P0 M18 L2 yuv_pool_create:504, pool=19880e0, user=0
+19880e0: y=2c1a6000-2e185fff/1fe000, u=2e186000-2e97dfff/7f800, v=2e97e000-2f175fff/7f800, num=16, cnt=1
+T237251 P0 M18 L2 yuv_pool_acquire:780, pool=19880e0, user=1988160
+19880e0: y=2c1a6000-2e185fff/1fe000, u=2e186000-2e97dfff/7f800, v=2e97e000-2f175fff/7f800, num=16, cnt=2
+ 0|1988160: y=2c1a6000-2e185fff/1fe000, u=2e186000-2e97dfff/7f800, v=2e97e000-2f175fff/7f800, num=16, cnt=1
+T237263 P0 M16 L2 start_at=39ec0, time used=15, p_async_item=384b0 | 2, 0, 0
+T237263 P0 M20 L2 xc_mq:long wait: 237250, 13, mid=6:0x0
+T237263 P0 M20 L2 xc_mq:long wait: 237252, 11, mid=4:0x1
+T237266 P0 M20 L2 xc_mq:long wait: 237253, 13, mid=12:0x16
+T237266 P0 M20 L2 xc_mq:long wait: 237255, 11, mid=12:0x16
+T237266 P0 M20 L2 xc_mq:long wait: 237256, 10, mid=12:0x16
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253136818 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8553) exited
+[  263.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  265.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253140860 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253141330 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253141330 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253141490 [3625]INFO  morega.CCpuStatLogger: CPU Total: 13.4% Sys: 3.5% User: 9.9%
+1798253141581 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8612) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253141602 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8612) exited
+1798253141602 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253141604 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8618) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253141614 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8618) exited
+root: Temperature Info: 18:31:44:888::
+1798253142010 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253142010 [4657]DEBUG sock_listener: Processing socket request
+1798253142010 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253142011 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253142500 [3625]INFO  morega.CCpuStatLogger: CPU Total: 31.2% Sys: 9.4% User: 8.9%
+[  267.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253144489 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253144489 [4785]INFO  morega.MdnsUtil: number of questions: 4.
+[  269.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253144738 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253144738 [4785]INFO  morega.MdnsUtil: number of questions: 4.
+1798253144989 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253144989 [4785]INFO  morega.MdnsUtil: number of questions: 4.
+1798253145239 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253145239 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+1798253145870 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253145930 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253145930 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253145930 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253146241 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253146241 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+1798253146390 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253146391 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8679) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253146410 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8679) exited
+1798253146412 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8685) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253146422 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8685) exited
+1798253146424 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8687) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253146442 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8687) exited
+1798253146443 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253146447 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+1798253146591 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8693) started
+[  271.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253146610 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8693) exited
+1798253146610 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253146612 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8699) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253146622 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8699) exited
+====== snapshot #4 begin ======  made on 2026-12-26 at 02:45:47 GMT
+- 0 threads reported ----------
+====== snapshot #4 end ========  made on 2026-12-26 at 02:45:47 GMT
+
+1798253147550 [3625]INFO  morega.CCpuStatLogger: CPU Total: 29.7% Sys: 5.4% User: 13.4%
+root: Temperature Info: 18:31:44:888::
+1798253147737 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253147738 [4657]DEBUG sock_listener: Processing socket request
+1798253147738 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253147738 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253148248 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253148248 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+1798253148560 [3625]INFO  morega.CCpuStatLogger: CPU Total: 11.9% Sys: 5.9% User: 5.9%
+[  273.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  274.260000] Watchdog:flag=0&1 count=57
+[  275.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253150880 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253151601 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8794) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253151620 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8794) exited
+1798253151620 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253151622 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8800) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253151632 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8800) exited
+1798253152241 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253152241 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+[  277.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:31:44:888::
+1798253153442 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253153442 [4657]DEBUG sock_listener: Processing socket request
+1798253153442 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253153442 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253153610 [3625]INFO  morega.CCpuStatLogger: CPU Total: 41.1% Sys: 8.9% User: 17.8%
+[  279.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253155890 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253156340 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253156340 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253156400 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253156401 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8873) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253156420 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8873) exited
+1798253156422 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8879) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253156432 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8879) exited
+1798253156434 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8881) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253156453 [4644]DEBUG morega.CExternalProcessInputStream: Child process (8881) exited
+1798253156453 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253156457 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  281.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253156611 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8887) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253156631 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8887) exited
+1798253156631 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253156633 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8893) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253156643 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8893) exited
+[  283.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253158660 [3625]INFO  morega.CCpuStatLogger: CPU Total: 10.9% Sys: 1.5% User: 8.9%
+root: Temperature Info: 18:31:44:888::
+1798253159144 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253159144 [4657]DEBUG sock_listener: Processing socket request
+1798253159144 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253159145 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253159670 [3625]INFO  morega.CCpuStatLogger: CPU Total: 26.7% Sys: 5.4% User: 9.4%
+1798253160256 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253160256 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+[  285.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253160900 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253161621 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8985) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253161640 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8985) exited
+1798253161640 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253161642 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8991) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253161652 [4643]DEBUG morega.CExternalProcessInputStream: Child process (8991) exited
+[  287.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  289.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253164720 [3625]INFO  morega.CCpuStatLogger: CPU Total: 30.7% Sys: 3.0% User: 13.4%
+root: Temperature Info: 18:32:44:888::
+root: Cool now
+1798253164879 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253164881 [4657]DEBUG sock_listener: Processing socket request
+1798253164881 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253164881 [4657]DEBUG sock_listener: Processing socket request complete
+1798253165730 [3625]INFO  morega.CCpuStatLogger: CPU Total: 9.9% Sys: 4.5% User: 5.4%
+1798253165910 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253165940 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253165940 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253165940 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253166410 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253166412 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9082) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253166430 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9082) exited
+1798253166432 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9088) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253166442 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9088) exited
+1798253166444 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9090) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253166463 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9090) exited
+1798253166463 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253166467 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  291.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253166631 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9096) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253166650 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9096) exited
+1798253166650 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253166652 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9102) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253166662 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9102) exited
+[  293.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:31:44:888::
+1798253170590 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253170590 [4657]DEBUG sock_listener: Processing socket request
+1798253170590 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253170590 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  295.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253170780 [3625]INFO  morega.CCpuStatLogger: CPU Total: 39.6% Sys: 9.9% User: 17.3%
+1798253170920 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253171350 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253171350 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253171641 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9172) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253171660 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9172) exited
+1798253171660 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253171662 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9178) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253171672 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9178) exited
+[  297.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  299.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253175830 [3625]INFO  morega.CCpuStatLogger: CPU Total: 16.3% Sys: 5.0% User: 11.4%
+1798253175930 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253176253 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253176254 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+root: Temperature Info: 18:31:44:888::
+1798253176332 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253176332 [4657]DEBUG sock_listener: Processing socket request
+1798253176332 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253176332 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253176420 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253176422 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9268) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253176440 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9268) exited
+1798253176442 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9274) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253176452 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9274) exited
+1798253176454 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9276) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253176472 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9276) exited
+1798253176473 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253176477 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  301.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253176651 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9282) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253176670 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9282) exited
+1798253176670 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253176672 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9288) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253176682 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9288) exited
+1798253176840 [3625]INFO  morega.CCpuStatLogger: CPU Total: 32.2% Sys: 9.4% User: 9.4%
+[  303.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  304.260000] Watchdog:flag=0&1 count=56
+[  305.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253180940 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253181662 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9350) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253181680 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9350) exited
+1798253181681 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253181682 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9356) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253181692 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9356) exited
+1798253181890 [3625]INFO  morega.CCpuStatLogger: CPU Total: 34.7% Sys: 6.4% User: 12.9%
+root: Temperature Info: 18:31:44:888::
+1798253182080 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253182080 [4657]DEBUG sock_listener: Processing socket request
+1798253182080 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253182080 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  307.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  309.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253185950 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253185950 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253185950 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253185950 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253186360 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253186360 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253186430 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253186431 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9417) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253186450 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9417) exited
+1798253186452 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9423) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253186462 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9423) exited
+1798253186464 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9425) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253186483 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9425) exited
+1798253186483 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253186486 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  311.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253186671 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9431) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253186691 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9431) exited
+1798253186691 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253186693 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9437) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253186703 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9437) exited
+root: Temperature Info: 18:31:44:888::
+1798253187810 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253187810 [4657]DEBUG sock_listener: Processing socket request
+1798253187810 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253187810 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253187950 [3625]INFO  morega.CCpuStatLogger: CPU Total: 41.1% Sys: 9.9% User: 19.8%
+[  313.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  315.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253190960 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253191681 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9529) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253191700 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9529) exited
+1798253191700 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253191702 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9535) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253191712 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9535) exited
+[  317.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253193000 [3625]INFO  morega.CCpuStatLogger: CPU Total: 9.4% Sys: 1.5% User: 7.9%
+root: Temperature Info: 18:31:43:888::
+1798253193546 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253193546 [4657]DEBUG sock_listener: Processing socket request
+1798253193546 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253193547 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253194010 [3625]INFO  morega.CCpuStatLogger: CPU Total: 31.7% Sys: 10.9% User: 8.4%
+[  319.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253195970 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253196440 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253196442 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9604) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253196460 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9604) exited
+1798253196462 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9610) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253196472 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9610) exited
+1798253196474 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9612) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253196493 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9612) exited
+1798253196493 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253196497 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  321.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253196691 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9640) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253196710 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9640) exited
+1798253196710 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253196712 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9646) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253196722 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9646) exited
+[  323.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253199060 [3625]INFO  morega.CCpuStatLogger: CPU Total: 26.2% Sys: 1.5% User: 12.9%
+root: Temperature Info: 18:31:43:888::
+1798253199279 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253199279 [4657]DEBUG sock_listener: Processing socket request
+1798253199279 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253199279 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253200070 [3625]INFO  morega.CCpuStatLogger: CPU Total: 16.8% Sys: 8.9% User: 5.9%
+[  325.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253200980 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253201370 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253201370 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253201701 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9714) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253201724 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9714) exited
+1798253201724 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253201726 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9722) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253201736 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9722) exited
+[  327.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  329.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:31:44:888::
+1798253204991 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253204991 [4657]DEBUG sock_listener: Processing socket request
+1798253204991 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253204991 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253205120 [3625]INFO  morega.CCpuStatLogger: CPU Total: 39.1% Sys: 11.4% User: 15.8%
+1798253205960 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253205960 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253205960 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253205990 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253206450 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253206452 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9814) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253206470 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9814) exited
+1798253206472 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9820) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253206482 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9820) exited
+1798253206484 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9822) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253206503 [4644]DEBUG morega.CExternalProcessInputStream: Child process (9822) exited
+1798253206503 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253206507 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  331.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253206711 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9828) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253206730 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9828) exited
+1798253206730 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253206732 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9834) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253206742 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9834) exited
+====== snapshot #5 begin ======  made on 2026-12-26 at 02:46:48 GMT
+- 0 threads reported ----------
+====== snapshot #5 end ========  made on 2026-12-26 at 02:46:48 GMT
+
+1798253208291 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253208291 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+[  333.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  334.260000] Watchdog:flag=0&1 count=54
+1798253210170 [3625]INFO  morega.CCpuStatLogger: CPU Total: 8.4% Sys: 1.5% User: 6.9%
+[  335.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:32:44:888::
+1798253210699 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253210699 [4657]DEBUG sock_listener: Processing socket request
+1798253210699 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253210699 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253211000 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253211180 [3625]INFO  morega.CCpuStatLogger: CPU Total: 29.7% Sys: 7.4% User: 10.4%
+1798253211721 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9909) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253211740 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9909) exited
+1798253211740 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253211742 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9915) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253211752 [4643]DEBUG morega.CExternalProcessInputStream: Child process (9915) exited
+[  337.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  339.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253216010 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253216230 [3625]INFO  morega.CCpuStatLogger: CPU Total: 25.7% Sys: 1.0% User: 12.9%
+1798253216380 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253216380 [4653]TRACE jakarta.CJakartaBrainService: << step()
+root: Temperature Info: 18:32:44:888::
+1798253216438 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253216438 [4657]DEBUG sock_listener: Processing socket request
+1798253216438 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253216438 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253216460 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253216462 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10014) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253216481 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10014) exited
+1798253216483 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10020) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253216493 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10020) exited
+1798253216495 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10022) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253216513 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10022) exited
+1798253216513 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253216518 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  341.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253216731 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10028) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253216750 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10028) exited
+1798253216750 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253216752 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10034) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253216762 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10034) exited
+1798253217240 [3625]INFO  morega.CCpuStatLogger: CPU Total: 19.8% Sys: 10.9% User: 7.4%
+[  343.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  345.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253221020 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253221742 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10092) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253221760 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10092) exited
+1798253221760 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253221762 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10098) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253221772 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10098) exited
+root: Temperature Info: 18:32:44:888::
+1798253222137 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253222137 [4657]DEBUG sock_listener: Processing socket request
+1798253222137 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253222137 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253222290 [3625]INFO  morega.CCpuStatLogger: CPU Total: 40.1% Sys: 9.4% User: 18.8%
+[  347.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  349.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253225970 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253225970 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253225970 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253226030 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253226470 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253226472 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10162) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253226490 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10162) exited
+1798253226492 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10168) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253226502 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10168) exited
+1798253226504 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10170) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253226523 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10170) exited
+1798253226523 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253226527 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  351.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253226751 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10176) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253226770 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10176) exited
+1798253226770 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253226772 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10182) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253226782 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10182) exited
+1798253227340 [3625]INFO  morega.CCpuStatLogger: CPU Total: 18.8% Sys: 7.9% User: 8.9%
+root: Temperature Info: 18:32:45:888::
+1798253227877 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253227877 [4657]DEBUG sock_listener: Processing socket request
+1798253227877 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253227877 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253228350 [3625]INFO  morega.CCpuStatLogger: CPU Total: 30.2% Sys: 7.4% User: 10.4%
+[  353.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  355.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253231040 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253231390 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253231390 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253231761 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10272) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253231780 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10272) exited
+1798253231780 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253231782 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10278) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253231792 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10278) exited
+[  357.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253233400 [3625]INFO  morega.CCpuStatLogger: CPU Total: 28.2% Sys: 6.4% User: 12.4%
+root: Temperature Info: 18:32:44:888::
+1798253233578 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253233578 [4657]DEBUG sock_listener: Processing socket request
+1798253233579 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253233579 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  359.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253236050 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253236480 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253236482 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10370) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253236500 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10370) exited
+1798253236502 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10376) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253236512 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10376) exited
+1798253236514 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10378) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253236533 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10378) exited
+1798253236533 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253236537 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  361.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253236771 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10384) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253236790 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10384) exited
+1798253236790 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253236792 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10390) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253236802 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10390) exited
+[  363.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:32:44:888::
+1798253239278 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253239278 [4657]DEBUG sock_listener: Processing socket request
+1798253239278 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253239278 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  364.260000] Watchdog:flag=0&1 count=59
+1798253239460 [3625]INFO  morega.CCpuStatLogger: CPU Total: 43.1% Sys: 13.4% User: 17.8%
+[  365.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253241060 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253241781 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10461) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253241800 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10461) exited
+1798253241800 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253241802 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10467) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253241812 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10467) exited
+[  367.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253244510 [3625]INFO  morega.CCpuStatLogger: CPU Total: 12.4% Sys: 2.0% User: 10.4%
+[  369.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:32:44:888::
+1798253244980 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253244980 [4657]DEBUG sock_listener: Processing socket request
+1798253244980 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253244980 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253245520 [3625]INFO  morega.CCpuStatLogger: CPU Total: 26.2% Sys: 7.4% User: 6.9%
+1798253245980 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253245980 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253245980 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253246070 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253246400 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253246400 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253246490 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253246492 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10559) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253246513 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10559) exited
+1798253246515 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10565) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253246525 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10565) exited
+1798253246526 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10567) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253246545 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10567) exited
+1798253246546 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253246549 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  371.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253246791 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10573) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253246810 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10573) exited
+1798253246810 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253246812 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10579) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253246822 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10579) exited
+[  373.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253250570 [3625]INFO  morega.CCpuStatLogger: CPU Total: 31.2% Sys: 5.9% User: 13.4%
+[  375.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:32:44:888::
+1798253250691 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253250691 [4657]DEBUG sock_listener: Processing socket request
+1798253250691 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253250691 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253251080 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253251801 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10669) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253251820 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10669) exited
+1798253251820 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253251822 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10675) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253251832 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10675) exited
+[  377.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  379.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253256090 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+root: Temperature Info: 18:32:44:888::
+1798253256404 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253256404 [4657]DEBUG sock_listener: Processing socket request
+1798253256404 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253256404 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253256500 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253256502 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10746) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253256520 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10746) exited
+1798253256522 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10752) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253256532 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10752) exited
+1798253256534 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10754) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253256553 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10754) exited
+1798253256553 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253256557 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  381.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253256630 [3625]INFO  morega.CCpuStatLogger: CPU Total: 40.6% Sys: 10.4% User: 18.3%
+1798253256811 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10760) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253256830 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10760) exited
+1798253256830 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253256832 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10766) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253256842 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10766) exited
+[  383.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  385.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253261100 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253261410 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253261410 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253261680 [3625]INFO  morega.CCpuStatLogger: CPU Total: 18.3% Sys: 5.4% User: 12.9%
+1798253261822 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10823) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253261840 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10823) exited
+1798253261840 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253261842 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10829) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253261852 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10829) exited
+root: Temperature Info: 18:32:44:888::
+1798253262113 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253262113 [4657]DEBUG sock_listener: Processing socket request
+1798253262113 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253262113 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  387.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253262690 [3625]INFO  morega.CCpuStatLogger: CPU Total: 24.8% Sys: 6.9% User: 5.4%
+[  389.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253265990 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253265990 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253265990 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253266110 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253266510 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253266512 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10892) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253266530 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10892) exited
+1798253266532 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10898) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253266542 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10898) exited
+1798253266544 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10900) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253266563 [4644]DEBUG morega.CExternalProcessInputStream: Child process (10900) exited
+1798253266563 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253266567 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  391.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253266831 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10906) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253266850 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10906) exited
+1798253266850 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253266852 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10912) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253266862 [4643]DEBUG morega.CExternalProcessInputStream: Child process (10912) exited
+====== snapshot #6 begin ======  made on 2026-12-26 at 02:47:47 GMT
+- 0 threads reported ----------
+====== snapshot #6 end ========  made on 2026-12-26 at 02:47:47 GMT
+
+1798253267740 [3625]INFO  morega.CCpuStatLogger: CPU Total: 39.6% Sys: 11.4% User: 14.9%
+root: Temperature Info: 18:32:44:888::
+1798253267822 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253267822 [4657]DEBUG sock_listener: Processing socket request
+1798253267822 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253267822 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  393.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  394.260000] Watchdog:flag=0&1 count=57
+[  395.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253271120 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253271841 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11005) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253271860 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11005) exited
+1798253271860 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253271862 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11011) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253271872 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11011) exited
+1798253272355 [4785]INFO  morega.CMdnsResponderSteppable: parsing requests.
+1798253272355 [4785]INFO  morega.MdnsUtil: number of questions: 0.
+[  397.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:32:44:888::
+1798253273533 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253273533 [4657]DEBUG sock_listener: Processing socket request
+1798253273533 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253273533 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1. Find the USB external hard drive...
+1798253273800 [3625]INFO  morega.CCpuStatLogger: CPU Total: 48.5% Sys: 18.8% User: 19.3%
+The total sd* count is 1.
+the mount_point is sda.
+Will not process the mount_point sda.
+[  399.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253276130 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253276420 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253276420 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253276520 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253276522 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11120) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253276540 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11120) exited
+1798253276542 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11126) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253276552 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11126) exited
+1798253276554 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11128) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253276573 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11128) exited
+1798253276573 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253276577 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  401.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253276851 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11134) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253276870 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11134) exited
+1798253276870 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253276872 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11140) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253276882 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11140) exited
+[  403.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253278850 [3625]INFO  morega.CCpuStatLogger: CPU Total: 16.3% Sys: 2.0% User: 12.9%
+root: Temperature Info: 18:32:44:888::
+1798253279233 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253279233 [4657]DEBUG sock_listener: Processing socket request
+1798253279233 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253279233 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253279860 [3625]INFO  morega.CCpuStatLogger: CPU Total: 25.7% Sys: 9.9% User: 5.9%
+[  405.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253281140 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253281861 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11208) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253281883 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11208) exited
+1798253281883 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253281885 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11214) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253281895 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11214) exited
+[  407.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  409.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253284910 [3625]INFO  morega.CCpuStatLogger: CPU Total: 36.1% Sys: 7.4% User: 17.3%
+root: Temperature Info: 18:32:44:888::
+1798253284933 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253284933 [4657]DEBUG sock_listener: Processing socket request
+1798253284933 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253284933 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253286000 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253286000 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253286000 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253286150 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253286530 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253286532 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11305) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253286551 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11305) exited
+1798253286553 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11312) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253286564 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11312) exited
+1798253286566 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11315) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253286585 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11315) exited
+1798253286585 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253286589 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+[  411.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253286871 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11321) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253286890 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11321) exited
+1798253286890 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253286892 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11327) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253286902 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11327) exited
+[  413.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+[  415.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+root: Temperature Info: 18:32:44:888::
+1798253290634 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253290634 [4657]DEBUG sock_listener: Processing socket request
+1798253290634 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253290634 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253290970 [3625]INFO  morega.CCpuStatLogger: CPU Total: 36.6% Sys: 7.9% User: 17.3%
+1798253291160 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253291430 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253291430 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253291881 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11417) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253291901 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11417) exited
+1798253291901 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253291903 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11423) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253291913 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11423) exited
+[  417.090000] xcode_ioctl: error - return=-1038 cmd=0x3002a
+[  417.380000] T392881 P0 M18 L2 yuv_pool_release:844, pool=19880e0, user=1988160
+19880e0: y=2c1a6000-2e185fff/1fe000, u=2e186000-2e97dfff/7f800, v=2e97e000-2f175fff/7f800, num=16, cnt=2
+ 0|1988160: y=2c1a6000-2e185fff/1fe000, u=2e186000-2e97dfff/7f800, v=2e97e000-2f175fff/7f800, num=16, cnt=1
+T392882 P0 M18 L2 yuv_pool_destroy:559, pool=19880e0, user=0
+19880e0: y=2c1a6000-2e185fff/1fe000, u=2e186000-2e97dfff/7f800, v=2e97e000-2f175fff/7f800, num=16, cnt=1
+[  417.490000] xcode_ioctl: error - return=-1038 cmd=0x3b
+1798253296020 [3625]INFO  morega.CCpuStatLogger: CPU Total: 20.3% Sys: 2.5% User: 12.9%
+1798253296170 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+root: Temperature Info: 18:32:44:888::
+1798253296369 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253296369 [4657]DEBUG sock_listener: Processing socket request
+1798253296369 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253296369 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253296540 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253296542 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11491) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253296560 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11491) exited
+1798253296562 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11497) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253296572 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11497) exited
+1798253296574 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11499) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253296593 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11499) exited
+1798253296593 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253296597 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+1798253296891 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11507) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253296910 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11507) exited
+1798253296910 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253296912 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11513) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253296922 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11513) exited
+1798253297030 [3625]INFO  morega.CCpuStatLogger: CPU Total: 26.7% Sys: 8.4% User: 7.9%
+[  424.260000] Watchdog:flag=0&1 count=56
+1798253301180 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253301902 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11574) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253301929 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11574) exited
+1798253301929 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253301932 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11592) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253301946 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11592) exited
+1798253302080 [3625]INFO  morega.CCpuStatLogger: CPU Total: 38.6% Sys: 7.4% User: 18.8%
+root: Temperature Info: 18:32:44:888::
+1798253302088 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253302088 [4657]DEBUG sock_listener: Processing socket request
+1798253302088 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253302088 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  427.490000] xcode_ioctl: error - return=-1038 cmd=0x9002a
+1798253306010 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253306010 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253306010 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253306190 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253306440 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253306440 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253306550 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253306551 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11640) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253306570 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11640) exited
+1798253306572 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11646) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253306582 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11646) exited
+1798253306584 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11648) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253306603 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11648) exited
+1798253306603 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253306607 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+1798253306912 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11678) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253306930 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11678) exited
+1798253306930 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253306932 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11684) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253306942 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11684) exited
+root: Temperature Info: 18:32:44:888::
+1798253307779 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253307779 [4657]DEBUG sock_listener: Processing socket request
+1798253307779 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253307779 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253308140 [3625]INFO  morega.CCpuStatLogger: CPU Total: 37.1% Sys: 8.9% User: 15.3%
+1798253311200 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253311921 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11752) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253311940 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11752) exited
+1798253311940 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253311942 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11758) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253311952 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11758) exited
+[  437.490000] xcode_ioctl: error - return=-1038 cmd=0x9002a
+[  437.490000] xcode_ioctl: error - return=-1039 cmd=0x3002b
+[  437.490000] xcode_ioctl: error - return=-1037 cmd=0x29
+[  437.500000] xcode_ioctl: error - return=-1039 cmd=0x3002b
+[  437.500000] xcode_ioctl: error - return=-1039 cmd=0x3002b
+[  437.500000] xcode_ioctl: error - return=-1040 cmd=0x34
+[  437.780000] T413304 P5 C0 TH532 M200 L0 [post_dev_destroy] 191:Destroy device failed! ret_code=-1037 cmd=0x29 dev_handle=0x1
+T413311 P0 spinlock: duration=275268208, spinlock=1946960, T1=437947397, T2=713215605, task=2
+T413314 P14 spinlock: duration=275266471, spinlock=194c160, T1=437952820, T2=713219291, task=917506
+1798253313190 [3625]INFO  morega.CCpuStatLogger: CPU Total: 25.0% Sys: 5.0% User: 16.0%
+1798253316210 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253316560 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253316562 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11829) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253316580 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11829) exited
+1798253316582 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11835) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253316592 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11835) exited
+1798253316594 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11837) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253316613 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11837) exited
+1798253316613 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253316618 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+root: Temperature Info: 18:32:44:888::
+1798253316784 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253316784 [4657]DEBUG sock_listener: Processing socket request
+1798253316784 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253316784 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+[  441.680000] T417311 P5 C0 TH532 M200 L0 [post_dev_destroy] 191:Destroy device failed! ret_code=-1037 cmd=0x29 dev_handle=0x1
+1798253316932 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11865) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253316950 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11865) exited
+1798253316950 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253316952 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11871) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253316962 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11871) exited
+1798253321220 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253321450 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253321450 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253321942 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11905) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253321969 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11905) exited
+1798253321969 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253321971 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11912) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253321982 [4643]DEBUG morega.CExternalProcessInputStream: Child process (11912) exited
+1798253322280 [3625]INFO  morega.CCpuStatLogger: CPU Total: 26.7% Sys: 5.0% User: 14.4%
+root: Temperature Info: 18:32:44:888::
+1798253322501 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253322501 [4657]DEBUG sock_listener: Processing socket request
+1798253322501 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253322501 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253323290 [3625]INFO  morega.CCpuStatLogger: CPU Total: 12.9% Sys: 5.0% User: 5.9%
+1798253326020 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- START
+1798253326020 [4636]INFO  task_manager.CSTTaskManager: Num tasks in greylist: 0. Num tasks moved to whitelist: 0
+1798253326020 [4636]INFO  task_manager.CSTTaskManager: Process tasks in grey list -- END
+1798253326230 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253326570 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253326572 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11995) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253326590 [4644]DEBUG morega.CExternalProcessInputStream: Child process (11995) exited
+1798253326592 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12001) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253326602 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12001) exited
+1798253326604 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12003) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253326623 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12003) exited
+1798253326623 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253326627 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+1798253326952 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12010) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253326971 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12010) exited
+1798253326971 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253326973 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12017) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253326983 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12017) exited
+====== snapshot #7 begin ======  made on 2026-12-26 at 02:48:48 GMT
+- 0 threads reported ----------
+====== snapshot #7 end ========  made on 2026-12-26 at 02:48:48 GMT
+
+root: Temperature Info: 18:32:44:888::
+1798253328214 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253328214 [4657]DEBUG sock_listener: Processing socket request
+1798253328214 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253328214 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253328340 [3625]INFO  morega.CCpuStatLogger: CPU Total: 43.6% Sys: 12.9% User: 18.8%
+[  454.260000] Watchdog:flag=0&1 count=58
+1798253330509 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.509 gpsdk_jakarta_http_request_perform_curl: Error curl_easy_perform error (35)
+ 
+1798253330509 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.509 gpsdk_http_post on endpoint [https://api.staging.gopro.com/v1/oauth2/token] took 202457.355 milliseconds
+ 
+1798253330509 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.509 http_post(0xac0068,https://api.staging.gopro.com/v1/oauth2/token) ERROR failed to connect (-1)
+ 
+1798253330510 [4646]TRACE gpsdk.CGpsdkContext: Error # 1 HTTP Response  
+1798253330510 [4646]TRACE gpsdk.CGpsdkContext: << loginPasswordFlow() -- with exception
+1798253330510 [4646]TRACE gpsdk.CGpsdkContext: << login() -- with exception
+1798253330510 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: << gpsdkGetDeviceProvisionAndToken() -- with exception
+1798253330510 [4646]TRACE jakarta.CJakartaService: CGpsdkException exception: Unable to login Gpsdk error code 1, http error code 0 raw response null
+1798253330510 [4646]TRACE jakarta.CJakartaService: >> sendCloudStatusEvent()
+1798253330510 [4646]TRACE jakarta.CJakartaService: Generate event: CloudConnection disconnected https://api.staging.gopro.com 
+1798253330510 [4646]DEBUG morega.CEventDispatcher: >> handleEvent() for event 'CloudConnection disconnected https://api.staging.gopro.com'
+1798253330510 [4646]INFO  morega.CLedController: Handle event: CloudConnection disconnected https://api.staging.gopro.com
+1798253330511 [4646]INFO  morega.CLedController: Observed event: HasCloudConnection/EVENTFINISH
+1798253330511 [4646]TRACE jakarta.CJakartaService: Jakarta disconnected.
+1798253330511 [4646]TRACE jakarta.CJakartaService: << sendCloudStatusEvent()
+1798253330511 [4646]TRACE jakarta.CJakartaService: << step()
+1798253330511 [4646]TRACE jakarta.CJakartaService: >> step()
+1798253330511 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: >> gpsdkGetDeviceProvisionAndToken()
+1798253330511 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: wifiMac e8:fc:af:bb:2c:32 
+1798253330511 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: etheMac d4:d9:19:01:88:00 
+1798253330513 [4646]DEBUG morega.CExternalProcessInputStream: Child process (12090) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253330916 [4646]DEBUG morega.CExternalProcessInputStream: Child process (12090) exited
+1798253330916 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: socId = MDAwMDAwMDAyNzAwMDY3MQ== 
+1798253330916 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: fixChallenge = //////////////////////////////////////////8= 
+1798253330916 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: signature = /////////////////////////////////////////////////////////////////////////////////////w== 
+1798253330916 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: publicKey = VVNfMDAzQQAAAAAAAAAAAP////////////////////8= 
+1798253330916 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: serial # D4111424500074 
+1798253330916 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: Attempt to LOGIN. 
+1798253330916 [4646]TRACE gpsdk.CGpsdkContext: >> login()
+1798253330916 [4646]TRACE gpsdk.CGpsdkContext: >> loginPasswordFlow()
+1798253330917 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.917 /home/smcconnell/workspace/supertubes-develop/gopro-sdk-jakarta/src/gpsdk_jakarta_settings.c 1015 gpsdk_jakarta_settings_get_client_id_secret error oauth2_client_id_size [64] too small, string needs [65] bytes
+ 
+1798253330917 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.917 gpsdk_jakarta_oauth2_request_access_token_via_password_flow_v2 request: {
+	"client_id":	"926467630843b878f8026643426bf15f2a863af06567da1109199c5508a877e5",
+	"client_secret":	"02aabad1d8ff658b0141b744295feaeb5945ed182a07bedff99fcdbafafef932",
+	"grant_type":	"password",
+	"scope":	"public media_library_beta me upload",
+	"username":	"enter username",
+	"password":	"**********"
+}
+ 
+1798253330917 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.917 http_post(0xac0068,https://api.staging.gopro.com/v1/oauth2/token)
+ 
+1798253330917 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.917 http_request_setopt(0x75909f58,114,(nil))
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.917 http_request_setopt(0x75909f58,115,(nil))
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,122,(nil))
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,102,0x7590d3a8)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,102,0x6f9ea0)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,100,0x3ea)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,101,0x61ffd6fc)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,106,0x4c0f61)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,108,0x61ffd680)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,111,0x121)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,105,0x4c0ec9)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,109,0x61ffd678)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,113,0xac01c0)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,114,(nil))
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,115,(nil))
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,118,0x7d0)
+ 
+1798253330918 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.918 http_request_setopt(0x75909f58,119,0xb4)
+ 
+1798253330920 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:50.920 http_request_perform(0x75909f58)
+ 
+1798253331035 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:51.035 gpsdk_jakarta_http_request_perform_curl: Error curl_easy_perform error (35)
+ 
+1798253331035 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:51.035 gpsdk_http_post on endpoint [https://api.staging.gopro.com/v1/oauth2/token] took 114.475 milliseconds
+ 
+1798253331035 [4646]TRACE gpsdk.CGpsdkContext: GPSDK logging 2026-12-26T02:48:51.035 http_post(0xac0068,https://api.staging.gopro.com/v1/oauth2/token) ERROR failed to connect (-1)
+ 
+1798253331035 [4646]TRACE gpsdk.CGpsdkContext: Error # 1 HTTP Response  
+1798253331035 [4646]TRACE gpsdk.CGpsdkContext: << loginPasswordFlow() -- with exception
+1798253331035 [4646]TRACE gpsdk.CGpsdkContext: << login() -- with exception
+1798253331036 [4646]TRACE gpsdk.CGpsdkDeviceRegistrar: << gpsdkGetDeviceProvisionAndToken() -- with exception
+1798253331036 [4646]TRACE jakarta.CJakartaService: CGpsdkException exception: Unable to login Gpsdk error code 1, http error code 0 raw response null
+1798253331036 [4646]TRACE jakarta.CJakartaService: >> sendCloudStatusEvent()
+1798253331036 [4646]TRACE jakarta.CJakartaService: Generate event: CloudConnection disconnected https://api.staging.gopro.com 
+1798253331036 [4646]DEBUG morega.CEventDispatcher: >> handleEvent() for event 'CloudConnection disconnected https://api.staging.gopro.com'
+1798253331036 [4646]INFO  morega.CLedController: Handle event: CloudConnection disconnected https://api.staging.gopro.com
+1798253331036 [4646]INFO  morega.CLedController: Observed event: HasCloudConnection/EVENTFINISH
+1798253331036 [4646]TRACE jakarta.CJakartaService: Jakarta disconnected.
+1798253331036 [4646]TRACE jakarta.CJakartaService: << sendCloudStatusEvent()
+1798253331036 [4646]TRACE jakarta.CJakartaService: << step()
+1798253331240 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253331370 [3625]INFO  morega.CCpuStatLogger: CPU Total: 32.2% Sys: 23.3% User: 5.9%
+1798253331961 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12178) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253331981 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12178) exited
+1798253331981 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253331983 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12184) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253331993 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12184) exited
+1798253333390 [3625]INFO  morega.CCpuStatLogger: CPU Total: 8.4% Sys: 1.0% User: 7.4%
+root: Temperature Info: 18:32:44:888::
+1798253333924 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253333924 [4657]DEBUG sock_listener: Processing socket request
+1798253333924 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253333924 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253334400 [3625]INFO  morega.CCpuStatLogger: CPU Total: 29.7% Sys: 6.4% User: 11.4%
+1798253336250 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253336460 [4653]TRACE jakarta.CJakartaBrainService: >> step()
+1798253336460 [4653]TRACE jakarta.CJakartaBrainService: << step()
+1798253336580 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: trying to connect! 
+1798253336582 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12252) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253336600 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12252) exited
+1798253336602 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12258) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253336612 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12258) exited
+1798253336614 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12260) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253336633 [4644]DEBUG morega.CExternalProcessInputStream: Child process (12260) exited
+1798253336633 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: LAN connected.
+1798253336637 [4644]TRACE stubes_main.CNetworkStatusObserver: CNetworkStatusObserver: Internet connected.
+1798253336971 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12266) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253336990 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12266) exited
+1798253336990 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253336992 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12272) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253337002 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12272) exited
+1798253339450 [3625]INFO  morega.CCpuStatLogger: CPU Total: 27.2% Sys: 2.5% User: 12.9%
+root: Temperature Info: 18:32:44:888::
+1798253339672 [4657]INFO  sock_listener: Incoming connection from  has been detected
+1798253339672 [4657]DEBUG sock_listener: Processing socket request
+1798253339672 [4657]DEBUG morega.CDaemon: CDaemon::notify
+1798253339672 [4657]DEBUG sock_listener: Processing socket request complete
+root: Cool now
+1798253340460 [3625]INFO  morega.CCpuStatLogger: CPU Total: 14.4% Sys: 6.9% User: 5.4%
+1798253341260 [4610]INFO  stubes_main.CStPeriodicPrintJobs: RUNNING_JOBS: []
+1798253341981 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12364) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253342000 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12364) exited
+1798253342000 [4643]DEBUG stubes_main.CNetworkConnectivityManager: Ethernet: connected
+1798253342002 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12370) started
+
+main_dongle:  Got signal SIGCHLD  from process:888, ignored
+1798253342012 [4643]DEBUG morega.CExternalProcessInputStream: Child process (12370) exited

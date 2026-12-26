@@ -58,6 +58,10 @@ fi
 echo "input: $INPUT ($(wc -c < "$INPUT") bytes)"
 md5sum "$INPUT" 2>/dev/null
 
+# NOTE (2026-12-26 实证): xct 的 XCT: 日志与 xct>> REPL 直接写 /dev/tty,
+# 不进重定向的 $LOG (日志只含启动数行)。本脚本以 result 文件出现与否为
+# 判据, $LOG 尾仅作参考; 完整现场看串口/前台窗口转录。
+
 # --- ensure testapp unpacked ---
 if [ ! -x /morega/testapp/xct/xct ]; then
   echo "unpacking testapp..."

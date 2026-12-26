@@ -22,7 +22,7 @@
 #   * `status` is read-only and runs without confirmation.
 #   * `swap32` / `restore58` require CONFIRM_DRIVER32=1.
 #   * swap32 first backs up the CURRENT .58 files (ko + 3 firmware bins)
-#     to /root/driver_backup_58_<timestamp>/ and refuses to proceed if
+#     to /mnt/exttmpfs/driver_backup_58_<timestamp>/ (/root 在只读 squash 上写不进; 备份也随重启消失) and refuses to proceed if
 #     the backup copy does not verify by md5.
 #   * Reload uses platform rebind when available, else rmmod+insmod;
 #     never loads xcvidr/xcaud, never kills stubes_main.
@@ -38,7 +38,7 @@ KO58=/mnt/moregafw/xc6drv/xcdrv.ko
 [ -f "$KO58" ] || KO58=/lib/modules/3.10.12/xc6drv/xcdrv.ko
 FWDIR=/lib/firmware
 TS=$(date +%Y%m%d_%H%M%S 2>/dev/null || echo manual)
-BK=/root/driver_backup_58_$TS
+BK=/mnt/exttmpfs/driver_backup_58_$TS  # /root 在只读 squash 上, 备份必须落 exttmpfs (重启即失, 同 boot 内回滚有效)
 
 find32() {
   for d in /morega/testapp/xc6drv /mnt/exttmpfs/media/testapp/xc6drv; do
@@ -64,7 +64,7 @@ status() {
     echo "testapp .32 set NOT unpacked (looked in /morega/testapp/xc6drv) — unpack first:"
     echo "  tar xf /mnt/moregafw/testapp.tar -C /morega"
   fi
-  ls -d /root/driver_backup_58_* 2>/dev/null | tail -3
+  ls -d /mnt/exttmpfs/driver_backup_58_* 2>/dev/null | tail -3
 }
 
 reload_driver() {
@@ -118,13 +118,13 @@ if [ "$CMD" = "swap32" ]; then
     a=$(md5sum "$BK/$f" | cut -d' ' -f1)
     echo "  backup $f md5=$a"
   done
-  echo "installing .32 set..."
-  cp "$D32/xcdrv.ko" "$KO58" || exit 1
-  [ "$KO58" != "/lib/modules/3.10.12/xc6drv/xcdrv.ko" ] && cp "$D32/xcdrv.ko" /lib/modules/3.10.12/xc6drv/xcdrv.ko 2>/dev/null
-  cp "$D32/xcode6_arc600.bin" "$FWDIR/xcode6_arc600.bin" || exit 1
-  cp "$D32/xcode6_arc700.bin" "$FWDIR/xcode6_arc700.bin" || exit 1
+  echo "installing .32 set (bind-mount 法: stock 路径只读, 覆盖写不进去)..."
+  FW32=/mnt/exttmpfs/fw32_$TS; mkdir -p "$FW32"
+  cp "$D32/xcode6_arc600.bin" "$D32/xcode6_arc700.bin" "$FW32/" || exit 1
+  mount --bind "$FW32" "$FWDIR" || { echo "ERROR: bind mount /lib/firmware failed"; exit 1; }
+  echo "$FW32" > /mnt/exttmpfs/driver32_fwdir.txt
   sync
-  reload_driver "$KO58"
+  reload_driver "$D32/xcdrv.ko"
   V=$(dmesg 2>/dev/null | grep -oE "Driver 2.0.0.[0-9]+" | tail -1)
   echo "loaded driver line: ${V:-<none — CHECK dmesg>}"
   echo "expect Firmware Version 2.0.0.32 + probe Leave above."
@@ -134,12 +134,11 @@ if [ "$CMD" = "swap32" ]; then
 fi
 
 # restore58
-LATEST=$(ls -d /root/driver_backup_58_* 2>/dev/null | tail -1)
-[ -n "$LATEST" ] && [ -f "$LATEST/xcdrv.ko" ] || { echo "ERROR: no /root/driver_backup_58_* backup found."; exit 1; }
+LATEST=$(ls -d /mnt/exttmpfs/driver_backup_58_* 2>/dev/null | tail -1)
+[ -n "$LATEST" ] && [ -f "$LATEST/xcdrv.ko" ] || { echo "ERROR: no /mnt/exttmpfs/driver_backup_58_* backup found."; exit 1; }
 echo "===== E4 restore58 from $LATEST ====="
-cp "$LATEST/xcdrv.ko" "$KO58" || exit 1
-[ "$KO58" != "/lib/modules/3.10.12/xc6drv/xcdrv.ko" ] && cp "$LATEST/xcdrv.ko" /lib/modules/3.10.12/xc6drv/xcdrv.ko 2>/dev/null
-cp "$LATEST/xcode6_arc600.bin" "$LATEST/xcode6_arc700.bin" "$LATEST/xcode6_p9_pm.bin" "$FWDIR/" || exit 1
+# 回滚: 卸掉 .32 固件 bind 即恢复 squash 上的 .58 三件套; ko 从原厂只读路径 insmod
+mount 2>/dev/null | grep -q " $FWDIR " && umount "$FWDIR"
 sync
 reload_driver "$KO58"
 echo "expect Firmware Version 2.0.0.58 + probe Leave. Verify with: sh $0 status"
