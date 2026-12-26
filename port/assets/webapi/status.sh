@@ -74,9 +74,11 @@ if [ ! -e "/sys/block/$DDISK" ]; then   # 源为符号链别名时再解一次 (
   fi
 fi
 DMODEL=$( { cat "/sys/block/$DDISK/device/vendor" 2>/dev/null; cat "/sys/block/$DDISK/device/model" 2>/dev/null; } | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//' | tr -d '"\\')
-printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s,"disk_dev":"%s","disk_model":"%s"}\n' \
+DLABEL=$(blkid -o value -s LABEL "/dev/$DDEV" 2>/dev/null | head -n1 | tr -d '"\\ \r\n')
+DFST=$(blkid -o value -s TYPE "/dev/$DDEV" 2>/dev/null | head -n1 | tr -d '"\\ \r\n')
+printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s,"disk_dev":"%s","disk_model":"%s","disk_label":"%s","disk_fst":"%s"}\n' \
   "$HOST" "$UP" "$LOAD" "$MU" "$MT" "$DU" "$DT" "$DFRAW" "$IP" "$VAR" "$VER" \
   "$(s smbd)" "$(s minidlnad)" "$(s aria2c)" "$(sany sshd dropbear)" "$(s lighttpd)" "$(s filebrowser)" \
   "$ST" "$LOG" "$TZname" "$NTPS" "$SWT" "$SWU" \
-  "$DDEV" "$DMODEL"
+  "$DDEV" "$DMODEL" "$DLABEL" "$DFST"
 exit 0

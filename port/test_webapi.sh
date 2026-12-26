@@ -61,7 +61,7 @@ done
 hdr "2. status.sh — JSON 字段 (新功能数据源)"
 S=$(cg "$API/status.sh")
 echo "$S" | grep -q '^{"hostname"' && ok "JSON 头合法" || bad "输出异常: $(echo "$S" | head -c 120)"
-for pat in '"swap_total":[0-9]' '"swap_used":[0-9]' '"tz":"' '"ntp_servers":"' '"svc":{' '"up_state":"'; do
+for pat in '"swap_total":[0-9]' '"swap_used":[0-9]' '"tz":"' '"ntp_servers":"' '"svc":{' '"up_state":"' '"disk_dev":"' '"disk_label":"' '"disk_fst":"'; do
   echo "$S" | grep -q "$pat" && ok "字段 $pat" || bad "缺字段 $pat"
 done
 CURH=$(echo "$S" | sed -n 's/.*"hostname":"\([^"]*\)".*/\1/p')

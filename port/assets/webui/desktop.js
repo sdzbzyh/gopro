@@ -123,8 +123,12 @@ async function poll() {
   const dPct = s.disk_total ? Math.round(100 * s.disk_used / s.disk_total) : 0;
   $('#diskb').style.width = dPct + '%';
   $('#diskb').classList.toggle('hot', dPct > 90);
-  $('#diskt').textContent = `${fmtMB(s.disk_used)} / ${fmtMB(s.disk_total)} (${dPct}%)`;
-  const _dt = $('#disktitle'); if (_dt && s.disk_dev) _dt.textContent = '存储 (/ · ' + s.disk_dev + ')';
+  { const _sh = $('#sysdisk-head'), _sd = s.disk_dev || '';
+    if (_sh && _sd) {
+      $('#sysdisk-head').textContent = (s.disk_model || '系统盘') + ' · ' + _sd.replace(/([0-9]+|p[0-9]+)$/, '');
+      $('#sysdisk-name').textContent = '▸ ' + (s.disk_label ? s.disk_label + ' (' + _sd + ')' : _sd + ' (/)');
+      $('#sysdisk-meta').textContent = (s.disk_fst || '?') + ' · ' + fmtMB(s.disk_total) + ' · 已用 ' + dPct + '%';
+    } }
 
   $('#s-host').textContent = s.hostname;
   $('#s-ip').textContent = s.ip || '–';
@@ -256,6 +260,8 @@ $('#removable-list').addEventListener('click', async e => {
   }
   openFilesAt(mp);
 });
+
+$('#sysdisk').addEventListener('click', e => openFilesAt(e.currentTarget.dataset.mount || '/'));
 
 /* ---------- 操作按钮 ---------- */
 function enableBtns() {

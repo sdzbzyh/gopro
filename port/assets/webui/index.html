@@ -36,9 +36,15 @@
     <span id="upt" class="big">–</span>
     <span id="loadt" class="sub">负载 –</span>
   </div>
-  <div class="wg"><b id="disktitle">存储 (/)</b>
-    <div class="bar"><i id="diskb"></i></div>
-    <span id="diskt" class="sub">–</span>
+  <div class="wg"><b>存储</b>
+    <div class="remob-disk">
+      <div class="remob-head"><span id="sysdisk-head">系统盘</span></div>
+      <button class="remob-part" id="sysdisk" data-mount="/" title="打开根文件系统">
+        <span class="remob-name" id="sysdisk-name">▸ (/) 根文件系统</span>
+        <span class="sub" id="sysdisk-meta">–</span>
+        <span class="bar"><i id="diskb"></i></span>
+      </button>
+    </div>
   </div>
   <div class="wg" id="removable-box" hidden><b>可移动存储</b>
     <div id="removable-list"></div>
