@@ -40,7 +40,7 @@ done
 if [ -n "$CCX" ]; then
   echo "== cross build with $CCX =="
   for c in sps_scan xc6_probe xc_pod_replay; do
-    "$CCX" -O2 -Wall -Wextra -o "$OUT/bin/$c" "port/tools/$c.c"
+    "$CCX" -O2 -Wall -Wextra -static -o "$OUT/bin/$c" "port/tools/$c.c"
     echo "  built $OUT/bin/$c"
   done
 else
