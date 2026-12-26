@@ -62,18 +62,21 @@ jobs:
             arm-linux-gnueabihf-gcc -O2 -Wall -Wextra -static \
               -o "port/tools/out/bin-static/$c" "port/tools/$c.c"
           done
+          # 未压缩 tar 变体: 设备 BusyBox tar 无 -z 支持 (stock 实测), 部署时可直解
+          tar cf port/tools/out/device-tools.tar -C port/tools/out bin scripts MANIFEST.txt
           echo "::notice::产物类型:"
           file port/tools/out/bin/* port/tools/out/bin-static/* | tee /tmp/filetypes.log
           ls -lh port/tools/out/device-tools.tar.gz port/tools/out/bin-static/*
           md5sum port/tools/out/device-tools.tar.gz port/tools/out/bin-static/*
           sed 's/^/::notice::/' /tmp/filetypes.log
-          md5sum port/tools/out/device-tools.tar.gz | sed 's/^/::notice::/'
+          md5sum port/tools/out/device-tools.tar.gz port/tools/out/device-tools.tar | sed 's/^/::notice::/'
 
       - uses: actions/upload-artifact@v4
         with:
           name: device-tools
           path: |
             port/tools/out/device-tools.tar.gz
+            port/tools/out/device-tools.tar
             port/tools/out/MANIFEST.txt
             port/tools/out/bin-static/
           if-no-files-found: error
