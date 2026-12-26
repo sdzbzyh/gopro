@@ -30,7 +30,12 @@ jobs:
             echo "::error::apt-get update 最终失败: $(tail -n 20 /tmp/apt-update.log | tr '\n' '|' | cut -c1-1500)"
             exit 1
           fi
-          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf
+          # 交叉 libc 头文件必须齐: 只装 gcc 本体时新版 Ubuntu 可能漏 libc6-dev-armhf-cross,
+          # 表现为编译器误找宿主 /usr/include/stdio.h 再死于 bits/libc-header-start.h 缺失 (首轮CI实测)
+          sudo apt-get install -y gcc-arm-linux-gnueabihf libc6-dev-armhf-cross
+          printf '#include <stdio.h>\nint main(void){return 0;}\n' | arm-linux-gnueabihf-gcc -x c - -o /tmp/cross-probe \
+            && file /tmp/cross-probe | sed 's/^/::notice::cross-probe: /' \
+            || { echo "::error::交叉编译冒烟失败: 头文件/库缺失, 查 libc6-dev-armhf-cross 包名(26.04 若改名改此处)"; exit 1; }
 
       - name: Build device-tools bundle (dynamic, via repo script)
         shell: bash
