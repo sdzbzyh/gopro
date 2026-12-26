@@ -3,7 +3,8 @@
 # 管线: ffmpeg demux (视频copy→ES, 音频copy→ADTS) → xct(.32, GOPR_wnc.ins)
 #       → faststart remux → /var/lib/transcode/out/<源名>.transcoded.mp4
 # 状态: 每 job 目录内 state/src/created/updated/out/log 文件, 供 Web API (transcode.sh) 读
-# 已证配方 (E6b/E6c/E6d): xct 必须前台且 stdin 用 tail 管道喂掉 (REPL EOF/SIGTTIN 双坑)
+# 已证配方 (E6b-E6d): xct 必须前台且 stdin 喂入防 REPL EOF/SIGTTIN; worker 用 FIFO(RDWR)
+# 喂入 — tail 管道法在 xct 退出后 tail 不退会挂死 worker (E7a 实证), 故不用。
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 TC=/var/lib/transcode
 INBOX=$TC/inbox; JOBS=$TC/jobs; OUT=$TC/out; WORK=$TC/work
@@ -49,7 +50,11 @@ process() { # $1=jobdir
   # 3) 硬件转码 (timeout 900s 兜底防挂死; 正常 .32 数秒自终)
   cp "$WORK/video.avc" /morega/GOPR0088_out.avc
   rm -f /morega/GOPR0088_result.avc
-  timeout 900 sh -c 'tail -f /dev/null | /usr/local/bin/xct -f /usr/local/share/xct/cfg/1920x1080p24/GOPR_wnc.ins' >>"$d/log" 2>&1
+  rm -f "$WORK/infifo"; mkfifo "$WORK/infifo"
+  exec 3<>"$WORK/infifo"
+  timeout 900 /usr/local/bin/xct -f /usr/local/share/xct/cfg/1920x1080p24/GOPR_wnc.ins <&3 >>"$d/log" 2>&1
+  exec 3<&-
+  rm -f "$WORK/infifo"
   if [ ! -s /morega/GOPR0088_result.avc ]; then
     echo "xct produced no result (see log above)" >> "$d/log"
     setstate "$d" failed; led error; return
