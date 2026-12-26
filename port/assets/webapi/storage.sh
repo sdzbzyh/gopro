@@ -35,7 +35,7 @@ resolve_basename() { # $1=路径 → 逐跳 readlink 的最终 basename (相对�
 }
 find_rootdev() { # 输出 "<分区名> <整盘名>": mounts 根源逐跳解链接; 整盘不在 /sys/block 时再用
                # 根 fs 设备号经 /sys/dev/block 反查分区名兜底 (源为 by-label//dev/root 等形态时)
-  _src=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
+  _src=$(awk '$2=="/"{s=$1} END{print s}' /proc/mounts)
   [ -n "$_src" ] || _src=$(df / 2>/dev/null | awk 'NR==2{print $1}')
   _part=$(resolve_basename "$_src")
   _rd=$(printf '%s' "$_part" | sed 's/[0-9]*$//; s/p$//')
@@ -56,12 +56,12 @@ find_rootdev() { # 输出 "<分区名> <整盘名>": mounts 根源逐跳解链�
 _rootline=$(find_rootdev)
 ROOTPART=${_rootline%% *}
 ROOTDEV=${_rootline##* }
-ROOTSRCRAW=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
+ROOTSRCRAW=$(awk '$2=="/"{s=$1} END{print s}' /proc/mounts)   # 末条 / 挂载为准 (堆叠挂载时首条可能是 initramfs 空根 rootfs)
 ROOTBACKED=""
 case "$ROOTSRCRAW" in
   /dev/*) : ;;   # 根源即设备路径, 无需回溯
   *) # 根源非设备路径 (如 overlay 根的 rootfs): 沿根行 options 的 *dir= 挂载点回溯底层源设备
-     _opts=$(awk '$2=="/"{print $4; exit}' /proc/mounts)
+     _opts=$(awk '$2=="/"{o=$4} END{print o}' /proc/mounts)
      for _mp in $(printf '%s' "$_opts" | tr ',' '\n' | sed -n 's/^[a-z]*dir=//p' | tr ':' ' '); do
        _src2=$(awk -v mp="$_mp" '$2==mp{print $1; exit}' /proc/mounts)
        case "$_src2" in /dev/*) ROOTBACKED="$ROOTBACKED $_src2" ;; esac

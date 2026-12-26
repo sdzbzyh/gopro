@@ -33,7 +33,7 @@ resolve_basename() { # $1=路径 → 逐跳 readlink 的最终 basename (相对�
 }
 find_rootdev() { # 输出 "<分区名> <整盘名>": mounts 根源逐跳解链接; 整盘不在 /sys/block 时再用
                # 根 fs 设备号经 /sys/dev/block 反查分区名兜底 (源为 by-label//dev/root 等形态时)
-  _src=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
+  _src=$(awk '$2=="/"{s=$1} END{print s}' /proc/mounts)
   [ -n "$_src" ] || _src=$(df / 2>/dev/null | awk 'NR==2{print $1}')
   _part=$(resolve_basename "$_src")
   _rd=$(printf '%s' "$_part" | sed 's/[0-9]*$//; s/p$//')

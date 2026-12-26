@@ -200,10 +200,10 @@ r=$(cx "$API/transcode.sh?op=cancel&id=bad"); case "$r" in fail*) ok "cancel 坏
 hdr "8. storage.sh — 可移动存储列表/鉴权/设备校验 (不真挂载/弹出)"
 r=$(curl -s -m 15 "$API/storage.sh?op=list"); case "$r" in *'"disks"'*) ok "storage list JSON (disks 数组)" ;; *) bad "storage list 异常: $(printf '%s' "$r" | head -c 120)" ;; esac
 grep -q 'find_rootdev' "$DOC/api/storage.sh" 2>/dev/null && grep -q 'is_root_disk' "$DOC/api/storage.sh" 2>/dev/null && grep -q 'is_root_source' "$DOC/api/storage.sh" 2>/dev/null && ok "storage.sh 为新版 (ROOTDEV 推导+根源直判)" || bad "storage.sh 非新版 — 下载未生效? (grep find_rootdev/is_root_disk/is_root_source 应有命中)"
-ROOTSRC=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
+ROOTSRC=$(awk '$2=="/"{s=$1} END{print s}' /proc/mounts)
 case "$ROOTSRC" in
   /dev/*) ROOTDISK=$(printf '%s' "${ROOTSRC##*/}" | sed 's/[0-9]*$//; s/p$//') ;;
-  *) _mp=$(awk '$2=="/"{print $4; exit}' /proc/mounts | tr ',' '\n' | sed -n 's/^[a-z]*dir=//p' | head -n1 | cut -d: -f1)
+  *) _mp=$(awk '$2=="/"{o=$4} END{print o}' /proc/mounts | tr ',' '\n' | sed -n 's/^[a-z]*dir=//p' | head -n1 | cut -d: -f1)
      [ -z "$ROOTDISK" ] && ROOTDISK=$(awk -v mp="$_mp" '$2==mp{print $1; exit}' /proc/mounts | sed 's|.*/||; s/[0-9]*$//; s/p$//') ;;
 esac
 [ -n "$ROOTDISK" ] || ROOTDISK=$ROOTSRC
