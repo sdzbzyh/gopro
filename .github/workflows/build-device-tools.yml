@@ -12,6 +12,9 @@ on:
     paths: ['port/tools/**', 'port/assets/hardware/**', '.github/workflows/build-device-tools.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -75,3 +78,34 @@ jobs:
             port/tools/out/MANIFEST.txt
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: device-tools
+          path: dist
+
+      - name: Publish to GitHub Release "device-tools-latest"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          ls -lh dist/
+          (cd dist && md5sum device-tools.tar device-tools.tar.gz | sed 's/^/::notice::/')
+          if gh release view device-tools-latest >/tmp/rel.log 2>&1; then
+            echo "::notice::release device-tools-latest 已存在, 将覆盖更新"
+          else
+            gh release create device-tools-latest \
+              --title "Device tools bundle (static ARM)" \
+              --notes "静态链接 ARM 工具包 (sps_scan/xc6_probe/xc_pod_replay + ref_*.sh, 含 MANIFEST.txt)。设备端直取: wget https://github.com/sdzbzyh/gopro/releases/download/device-tools-latest/device-tools.tar (未压缩 tar, BusyBox 直解)" \
+              >>/tmp/rel.log 2>&1 || { echo "::error::release create 失败: $(tr '\n' '|' < /tmp/rel.log | cut -c1-2000)"; exit 1; }
+          fi
+          gh release upload device-tools-latest dist/* --clobber >>/tmp/rel.log 2>&1 \
+            || { echo "::error::release upload 失败: $(tr '\n' '|' < /tmp/rel.log | cut -c1-2000)"; exit 1; }
+          echo "::notice::release device-tools-latest 发布成功: $(ls dist/ | tr '\n' ' ')"
