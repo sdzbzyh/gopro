@@ -205,7 +205,7 @@ python3 mk_uimage.py verify out.uimage
 | 现状 | 2× MT41K256M16HA-125:E (D9PXV, 4Gb) | **1 GiB** | U-Boot 打印 `Memory Channel 0 presents` |
 | 方案1 | **补焊 2 处空焊盘** (同款 D9PXV) | **2 GiB** (若为通道1) | U-Boot 已有双通道探测 (`Memory Channel 1 presents`), 上电看 DRAM init 即知 |
 | 方案2 | 4 颗全换 8Gb x16 (MT41K512M16, 需确认同 96-ball 封装) | **4 GiB** | 32-bit 物理寻址上限, 内核 HIGHMEM 已开; 风险最高 |
-| 软件侧 | 现 cmdline `mem=255M`、uenv `memsize=0x20000000` 均远小于物理内存 | 已有 1G 也先改 | 移植盘的 bootargs 不写 `mem=` 即用满 |
+| 软件侧 | cmdline `mem=255M` 圈 255MiB 给系统 (内核实测 `Memory: 255MB total`); 余 768MiB 由 xcdrv 的 fb 池占用 (模块参数 `allocator_himem_size` 默认 -1 自动→日志 `total_fb_size=0x30000000`, 转码帧数据走此池) | **不可直接去 `mem=`**: fb 池在高端裸物理段、内核未登记其 reserve, 去掉 mem= 后内核可能把池内存当普通 RAM 分配而与引擎踩踏 (须先实测驱动是否独占该段) | 释放实验程序见交接“内存划分证据链定论”条: 先用 `/etc/gopro/fbsize` 旋钮小步缩池校准参数单位并冒烟转码, 全程可回退; 原厂盘参数不动 |
 
 ---
 

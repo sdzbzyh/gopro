@@ -193,7 +193,13 @@ if [ -f "$MOD/xc6drv/xcdrv.ko" ]; then
   # 先释放 page cache + 整理碎片, 再加载驱动。
   sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true
   [ -f /proc/sys/vm/compact_memory ] && echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
-  insmod "$MOD/xc6drv/xcdrv.ko" 2>/dev/null || true
+  # fb 池可调旋钮 (默认不传参=原厂自动 768MiB; /etc/gopro/fbsize 存十进制字节数时才传参 — 单位未经设备实测校准, 见交接内存证据链, 谨慎试探)
+  FBP=""
+  if [ -f /etc/gopro/fbsize ]; then
+    FBV=$(cat /etc/gopro/fbsize 2>/dev/null | tr -d ' \r\n')
+    case "$FBV" in ''|*[!0-9]*) ;; *) [ "$FBV" -gt 0 ] 2>/dev/null && FBP="allocator_himem_size=$FBV" ;; esac
+  fi
+  insmod "$MOD/xc6drv/xcdrv.ko" $FBP 2>/dev/null || true
   mkdir -p /dev/vixs
   major=$(grep -e xcode /proc/devices 2>/dev/null | awk '{print $1}') || major=120
   [ -n "$major" ] || major=120
