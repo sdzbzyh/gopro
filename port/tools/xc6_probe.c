@@ -87,11 +87,19 @@ static int do_health(void)
 {
     int rc = 0;
     int maj = find_major();
+    struct stat st;
+    /* E6-0 (2026-12-26): on stock the /proc/devices name lookup misses
+     * (registered name is not "xcodedrv") while the node exists with
+     * major 120 — node stat is ground truth, fall back to it. */
+    const char *via = "registered";
+    if (maj < 0 && stat(DEVPATH, &st) == 0) {
+        maj = (int)(st.st_rdev >> 8);
+        via = "via node stat (procfs name lookup missed)";
+    }
     printf("[health] xcodedrv major=%d (%s)\n", maj,
-           maj >= 0 ? "registered" : "NOT REGISTERED");
+           maj >= 0 ? via : "NOT REGISTERED");
     if (maj < 0) rc = 1;
 
-    struct stat st;
     const char *nodes[] = {"/dev/vixs/xcodedrv", "/dev/vixs/xcodedrv2",
                            "/dev/vixs/xcodeio", "/dev/vixs/xcodevideo",
                            "/dev/vixs/xcodeaud", NULL};
