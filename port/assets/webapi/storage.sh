@@ -57,8 +57,29 @@ _rootline=$(find_rootdev)
 ROOTPART=${_rootline%% *}
 ROOTDEV=${_rootline##* }
 ROOTSRCRAW=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
-is_root_source() { # $1=dev → 其 /dev 节点即根 (/) 的挂载源时回 0 (sda1 先挂 /mnt/esquash 后挂 / 亦命中)
-  [ "$ROOTSRCRAW" = "/dev/$1" ]
+ROOTBACKED=""
+case "$ROOTSRCRAW" in
+  /dev/*) : ;;   # 根源即设备路径, 无需回溯
+  *) # 根源非设备路径 (如 overlay 根的 rootfs): 沿根行 options 的 *dir= 挂载点回溯底层源设备
+     _opts=$(awk '$2=="/"{print $4; exit}' /proc/mounts)
+     for _mp in $(printf '%s' "$_opts" | tr ',' '\n' | sed -n 's/^[a-z]*dir=//p' | tr ':' ' '); do
+       _src2=$(awk -v mp="$_mp" '$2==mp{print $1; exit}' /proc/mounts)
+       case "$_src2" in /dev/*) ROOTBACKED="$ROOTBACKED $_src2" ;; esac
+     done
+     [ -n "$ROOTBACKED" ] || {
+       _src3=$(awk '$2=="/mnt/esquash"{print $1; exit}' /proc/mounts)
+       case "$_src3" in /dev/*) ROOTBACKED=" $_src3" ;; esac
+     }
+     ;;
+esac
+if [ ! -e "/sys/block/$ROOTDEV" ] && [ -n "$ROOTBACKED" ]; then
+  _b1=${ROOTBACKED# }
+  ROOTDEV=$(printf '%s' "${_b1##*/}" | sed 's/[0-9]*$//; s/p$//')
+fi
+is_root_source() { # $1=dev → /dev/$1 为根挂载源、或根 overlay 回溯到的底层源设备时回 0
+  [ "$ROOTSRCRAW" = "/dev/$1" ] && return 0
+  case " $ROOTBACKED " in *" /dev/$1 "*) return 0 ;; esac
+  return 1
 }
 is_root_disk() { # $1=整盘名 → 盘上含根文件系统时回 0: ROOTDEV 命中 / 分区名==ROOTPART /
                  # 任一分区在 /proc/mounts 中即为根 (/) 的挂载源 (后者不依赖推导结果)
