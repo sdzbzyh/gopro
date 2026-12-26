@@ -162,8 +162,8 @@ jobs:
             echo "::error::filebrowser 启动缺 --baseURL /fb: $(grep filebrowser "$FBSTART" 2>/dev/null || echo 未找到启动文件)"
             exit 1
           fi
-          if ! grep -q -- '--locale zh-CN' "$FBSTART" 2>/dev/null; then
-            echo "::error::filebrowser 启动缺默认中文 --locale zh-CN"
+          if ! grep -q -- '--locale zh-cn' "$FBSTART" 2>/dev/null; then
+            echo "::error::filebrowser 启动缺默认中文 --locale zh-cn"
             exit 1
           fi
           # xct = 原厂 glibc ELF → 包装器必须指向 /opt/stocklib loader (裸跑在 musl/Debian 必 "not found")
