@@ -138,7 +138,7 @@ apk add alpine-base openssh dropbear sudo wpa_supplicant wpa_supplicant-openrc \
 echo "[stage] apk-core ok"
 
 # --- 负载软件 (单个失败不致命) ---
-for p in samba aria2 ffmpeg; do
+for p in samba aria2 ffmpeg ntfs-3g exfat-utils; do
   echo "[stage] apk pkg $p ..."
   apk add "$p" || echo "WARN: apk add $p 失败, 跳过"
 done

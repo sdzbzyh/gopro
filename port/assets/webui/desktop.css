@@ -41,7 +41,7 @@ body {
 
 /* 右侧小组件 */
 #widgets {
-  position: fixed; top: 56px; right: 14px; width: 210px;
+  position: fixed; top: 56px; right: 14px; width: 246px;
   display: flex; flex-direction: column; gap: 10px;
 }
 .wg {
@@ -56,8 +56,9 @@ body {
 .bar i.hot { background: linear-gradient(90deg, #ffa726, #ef5350); }
 .remob-disk { margin-top: 9px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 8px; }
 .remob-disk:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
-.remob-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #cfd8dc; margin-bottom: 3px; }
-.remob-eject { background: none; border: 1px solid rgba(255,255,255,.18); color: #b0bec5; border-radius: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer; }
+.remob-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: #cfd8dc; margin-bottom: 3px; }
+.remob-head span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remob-eject { background: none; border: 1px solid rgba(255,255,255,.18); color: #b0bec5; border-radius: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer; white-space: nowrap; flex: none; }
 .remob-eject:hover { color: #fff; border-color: #ef5350; }
 .remob-eject:disabled { opacity: .4; cursor: default; }
 .remob-part { display: block; width: 100%; text-align: left; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 6px 9px; margin-top: 4px; cursor: pointer; color: #eceff1; font: inherit; }

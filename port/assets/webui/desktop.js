@@ -122,6 +122,7 @@ async function poll() {
   $('#diskb').style.width = dPct + '%';
   $('#diskb').classList.toggle('hot', dPct > 90);
   $('#diskt').textContent = `${fmtMB(s.disk_used)} / ${fmtMB(s.disk_total)} (${dPct}%)`;
+  if (s.disk_dev) $('#disktitle').textContent = '存储 (/ · ' + s.disk_dev + ')';
 
   $('#s-host').textContent = s.hostname;
   $('#s-ip').textContent = s.ip || '–';
@@ -129,7 +130,7 @@ async function poll() {
   $('#s-up').textContent = fmtUp(s.uptime_s);
   $('#s-mem').textContent = `${fmtMB(s.mem_used)} / ${fmtMB(s.mem_total)}`;
   $('#s-swap').textContent = s.swap_total ? `${fmtMB(s.swap_used)} / ${fmtMB(s.swap_total)}` : '–';
-  $('#s-disk').textContent = `${fmtMB(s.disk_used)} / ${fmtMB(s.disk_total)}`;
+  $('#s-disk').textContent = `${fmtMB(s.disk_used)} / ${fmtMB(s.disk_total)}${s.disk_dev ? ' (' + s.disk_dev + (s.disk_model ? ' · ' + s.disk_model : '') + ')' : ''}`;
   $('#s-load').textContent = s.load;
   const names = { smb: 'Samba', minidlna: 'DLNA', aria2: 'aria2', sshd: 'SSH', lighttpd: 'Web', filebrowser: '文件' };
   $('#s-svc').textContent = Object.entries(s.svc || {})

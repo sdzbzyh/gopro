@@ -22,7 +22,11 @@ DEV=$(printf '%s' "$DEV" | sed 's/+/ /g; s/%/\\x/g' | while IFS= read -r l || [ 
 num() { case "$1" in ''|*[!0-9]*) echo 0 ;; *) echo "$1" ;; esac; }
 jes() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\r\n'; }
 # 系统盘设备名 (rootfs 所在整盘), 列表排除 + 写操作拒绝
-ROOTDEV=$(awk '$2=="/"{d=$1;sub(/\/dev\//,"",d);if(d~/p[0-9]+$/)sub(/p[0-9]+$/,"",d);else sub(/[0-9]+$/,"",d);print d;exit}' /proc/mounts)
+ROOTSRC=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
+[ -n "$ROOTSRC" ] || ROOTSRC=$(df / 2>/dev/null | awk 'NR==2{print $1}')
+ROOTREAL=$(readlink -f "$ROOTSRC" 2>/dev/null)
+[ -n "$ROOTREAL" ] || ROOTREAL=$ROOTSRC
+ROOTDEV=$(printf '%s' "$ROOTREAL" | sed 's|.*/||; s/[0-9]*$//; s/p$//')
 is_diskname() {
   case "$1" in
     sd*[!0-9]) return 0 ;;
@@ -98,7 +102,8 @@ do_list() {
     done
     [ -n "$parts" ] || parts=$(part_json "$d" "$d")
     if [ $first = 1 ]; then first=0; else out="$out,"; fi
-    out="$out{\"dev\":\"$(jes "$d")\",\"model\":\"$(jes "$model")\",\"parts\":[$parts]}"
+    rem=$(num "$(cat /sys/block/$d/removable 2>/dev/null)")
+    out="$out{\"dev\":\"$(jes "$d")\",\"model\":\"$(jes "$model")\",\"removable\":$rem,\"parts\":[$parts]}"
   done
   printf '%s]}\n' "$out"
 }
@@ -122,11 +127,23 @@ do_mount() {
   [ -n "$mp" ] && { printf 'ok %s\n' "$mp"; exit 0; }
   mnt=/media/$DEV
   mkdir -p "$mnt" 2>/dev/null
-  err=$( { mount "/dev/$DEV" "$mnt" || mount -t vfat "/dev/$DEV" "$mnt" || mount -t ext4 "/dev/$DEV" "$mnt"; } 2>&1 )
-  if [ $? -eq 0 ]; then
+  fst=$(blkid_val "/dev/$DEV" TYPE)
+  ok=0
+  # NTFS 优先 ntfs-3g (可写) 而不是内核只读驱动; exFAT 同理优先 FUSE 实现
+  if [ "$fst" = ntfs ] && command -v ntfs-3g >/dev/null 2>&1; then
+    ntfs-3g "/dev/$DEV" "$mnt" >/dev/null 2>&1 && ok=1
+  fi
+  [ $ok = 0 ] && { mount "/dev/$DEV" "$mnt" >/dev/null 2>&1 && ok=1; }
+  if [ $ok = 0 ] && [ "$fst" = exfat ] && command -v mount.exfat >/dev/null 2>&1; then
+    mount.exfat "/dev/$DEV" "$mnt" >/dev/null 2>&1 && ok=1
+  fi
+  [ $ok = 0 ] && [ -n "$fst" ] && { mount -t "$fst" "/dev/$DEV" "$mnt" >/dev/null 2>&1 && ok=1; }
+  [ $ok = 0 ] && { mount -t vfat "/dev/$DEV" "$mnt" >/dev/null 2>&1 && ok=1; }
+  if [ $ok = 1 ]; then
     printf 'ok %s\n' "$mnt"
   else
-    printf 'fail: 挂载失败 %s\n' "$(printf '%s' "$err" | tr '\n' ' ' | cut -c1-160)"
+    err=$(mount "/dev/$DEV" "$mnt" 2>&1 | head -n1)
+    printf 'fail: 挂载失败 (%s) %s\n' "${fst:-未知格式}" "$(printf '%s' "$err" | cut -c1-120)"
   fi
 }
 do_eject() {

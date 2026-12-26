@@ -123,7 +123,7 @@ apt-get install -y --no-install-recommends isc-dhcp-client \
   || echo "WARN: 无 DHCP 客户端, 请手动配置网络"
 
 # --- 负载软件 (单个失败不致命) ---
-for p in samba aria2 minidlna ffmpeg; do
+for p in samba aria2 minidlna ffmpeg ntfs-3g exfat-fuse; do
   apt-get install -y --no-install-recommends "$p" || echo "WARN: apt install $p 失败, 跳过"
 done
 # 校时工具 (无 RTC 板; 缺失则回退 busybox ntpd)

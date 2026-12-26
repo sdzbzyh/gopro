@@ -19,9 +19,9 @@ BODY="{\"username\":\"admin\",\"password\":\"$(jesc "$PASS")\"}"
 
 try_login() { # $1=path → 原始响应 (失败为空/错误页)
   if command -v curl >/dev/null 2>&1; then
-    curl -s -m 5 -H 'Content-Type: application/json' -d "$BODY" "http://$FBADDR$1" 2>/dev/null
+    curl -s -m 5 -H 'Content-Type: application/json' -H "Origin: http://$FBADDR" -d "$BODY" "http://$FBADDR$1" 2>/dev/null
   else
-    wget -qO- -T 5 --header='Content-Type: application/json' --post-data="$BODY" "http://$FBADDR$1" 2>/dev/null
+    wget -qO- -T 5 --header='Content-Type: application/json' --header="Origin: http://$FBADDR" --post-data="$BODY" "http://$FBADDR$1" 2>/dev/null
   fi
 }
 norm_tok() { # 响应 → JWT (兼容纯文本令牌与 {"token":...} 两种形态)
