@@ -168,13 +168,13 @@ passwd)
         (umask 077; printf '%s' "$PASS" > /etc/gopro/filebrowser.pw) 2>/dev/null
         start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
           /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
-          --address 0.0.0.0 --port 8080 \
+          --address 0.0.0.0 --port 8080 --baseURL /fb \
           >>/var/log/filebrowser.log 2>&1 || true
         printf 'filebrowser admin 密码已修改 (服务已重启)\n'
       else
         start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
           /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
-          --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
+          --address 0.0.0.0 --port 8080 --baseURL /fb --password 'gopro-admin-2026' \
           >>/var/log/filebrowser.log 2>&1 || true
         printf 'fail: users update 失败 (详见 /var/log/filebrowser.log), 服务已拉起\n'
       fi

@@ -257,7 +257,7 @@ if [ -e /dev/rtc ] || [ -e /dev/rtc0 ]; then hwclock -s 2>/dev/null; fi
 EOF
 chmod +x /etc/local.d/ntp.start
 
-# filemanager (filebrowser) 自启: http://<ip>:8080
+# filemanager (filebrowser) 自启: http://<ip>:8080/fb (桌面经 :80/fb 代理自动登录; --baseURL 见下)
 # --password 仅在【首次建库】(quick setup) 生效 — v2.63 默认随机密码只打印一次到日志;
 # 最少 12 位。已有 DB 时该参数忽略 (改密码用 users update, 先停服务解锁 DB)。
 mkdir -p /var/lib
@@ -269,7 +269,7 @@ cat > /etc/local.d/filebrowser.start <<'EOF'
 [ -x /usr/local/bin/filebrowser ] || exit 0
 start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
   /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
-  --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
+  --address 0.0.0.0 --port 8080 --baseURL /fb --password 'gopro-admin-2026' \
   >>/var/log/filebrowser.log 2>&1
 EOF
 chmod +x /etc/local.d/filebrowser.start
@@ -481,6 +481,10 @@ sed "s|@DOCROOT@|/var/www/localhost/htdocs|" assets/lighttpd.conf.in > "$ROOTFS/
 if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then
   echo "WARN: mod_cgi.so 缺失, 降级移除 CGI (API 不可用)"
   sed -i '/mod_cgi/d; /cgi.assign/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"
+fi
+if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_proxy.so" ]; then
+  echo "WARN: mod_proxy.so 缺失, 降级移除 /fb 代理 (文件管理免登录不可用, 直连 :8080/fb 仍可)"
+  sed -i '/mod_proxy/d; /proxy.server/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"
 fi
 SHA="${GIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 echo "gopro-alpine $(date -u +%Y%m%d) ${SHA}" > "$ROOTFS/etc/gopro-release"

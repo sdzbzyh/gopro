@@ -92,7 +92,8 @@ jobs:
           for f in etc/os-release boot/uImage_arm_gz \
                    lib/modules/3.10.12/AR6004/ath6kl_usb.ko \
                    usr/local/bin/filebrowser supertube_rootfs.squash \
-                   etc/lighttpd/lighttpd.conf etc/gopro-release; do
+                   etc/lighttpd/lighttpd.conf etc/gopro-release \
+                   lib/lighttpd/mod_proxy.so; do
             chk "$f"
           done
           if [ "${{ matrix.variant }}" = "alpine" ]; then
@@ -138,6 +139,27 @@ jobs:
             || tar -xzf "$T" -C /tmp/rc etc/lighttpd/lighttpd.conf 2>/dev/null || true
           if ! grep -q 'server.document-root = "/var/www' /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null; then
             echo "::error::lighttpd docroot 非设备路径: $(grep document-root /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null || echo 未找到conf)"
+            exit 1
+          fi
+          # /fb 代理拓扑: lighttpd conf 须加载 mod_proxy 并配 proxy.server (桌面文件管理免登录依赖)
+          if ! grep -q 'mod_proxy' /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null \
+             || ! grep -q 'proxy.server' /tmp/rc/etc/lighttpd/lighttpd.conf 2>/dev/null; then
+            echo "::error::lighttpd.conf 缺 /fb 代理配置 (mod_proxy/proxy.server)"
+            exit 1
+          fi
+          # filebrowser 启动须带 --baseURL /fb (与 /fb 前缀一致; 漏配则代理后资源路径全错)
+          rm -rf /tmp/fbchk; mkdir -p /tmp/fbchk
+          if [ "${{ matrix.variant }}" = "alpine" ]; then
+            tar -xzf "$T" -C /tmp/fbchk ./etc/local.d/filebrowser.start 2>/dev/null \
+              || tar -xzf "$T" -C /tmp/fbchk etc/local.d/filebrowser.start 2>/dev/null || true
+            FBSTART=/tmp/fbchk/etc/local.d/filebrowser.start
+          else
+            tar -xzf "$T" -C /tmp/fbchk ./etc/rc.local 2>/dev/null \
+              || tar -xzf "$T" -C /tmp/fbchk etc/rc.local 2>/dev/null || true
+            FBSTART=/tmp/fbchk/etc/rc.local
+          fi
+          if ! grep -q -- '--baseURL /fb' "$FBSTART" 2>/dev/null; then
+            echo "::error::filebrowser 启动缺 --baseURL /fb: $(grep filebrowser "$FBSTART" 2>/dev/null || echo 未找到启动文件)"
             exit 1
           fi
           # xct = 原厂 glibc ELF → 包装器必须指向 /opt/stocklib loader (裸跑在 musl/Debian 必 "not found")

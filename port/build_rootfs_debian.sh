@@ -222,7 +222,7 @@ insmod "$MOD/AR6004/ath6kl_usb.ko" debug_quirks=0x800220 2>/dev/null || true
 # 4) xcvidr/xcaud 不在开机加载 (对齐原厂 rc.xcode6, 只加载 xcdrv):
 #    depends=xcdisp/xcg2d 本 SKU 无显示栈, 全源缺失 → insmod 必 unknown symbol。
 #    .ko 留包内备用; 捞到依赖后再恢复。
-# filebrowser: http://<ip>:8080 — --password 仅首次建库生效 (最少12位, v2.63 随机密码坑)
+# filebrowser: http://<ip>:8080/fb (桌面经 :80/fb 代理自动登录) — --password 仅首次建库生效 (最少12位, v2.63 随机密码坑)
 mkdir -p "$ROOTFS/etc/gopro"
 printf '%s' 'gopro-admin-2026' > "$ROOTFS/etc/gopro/filebrowser.pw"
 chmod 600 "$ROOTFS/etc/gopro/filebrowser.pw"
@@ -230,7 +230,7 @@ if [ -x /usr/local/bin/filebrowser ]; then
   mkdir -p /var/lib
   start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
     /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
-    --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
+    --address 0.0.0.0 --port 8080 --baseURL /fb --password 'gopro-admin-2026' \
     >>/var/log/filebrowser.log 2>&1 || true
 fi
 # transcode worker + LED 状态灯 (队列 /var/lib/transcode; 见 assets/transcode_worker.sh)
@@ -358,6 +358,10 @@ sed "s|@DOCROOT@|/var/www/html|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd
 if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then
   echo "WARN: mod_cgi.so 缺失, 降级移除 CGI (API 不可用)"
   sed -i '/mod_cgi/d; /cgi.assign/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"
+fi
+if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_proxy.so" ]; then
+  echo "WARN: mod_proxy.so 缺失, 降级移除 /fb 代理 (文件管理免登录不可用, 直连 :8080/fb 仍可)"
+  sed -i '/mod_proxy/d; /proxy.server/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"
 fi
 SHA="${GIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 echo "gopro-debian $(date -u +%Y%m%d) ${SHA}" > "$ROOTFS/etc/gopro-release"
