@@ -199,7 +199,7 @@ r=$(cx "$API/transcode.sh?op=cancel&id=bad"); case "$r" in fail*) ok "cancel 坏
 
 hdr "8. storage.sh — 可移动存储列表/鉴权/设备校验 (不真挂载/弹出)"
 r=$(curl -s -m 15 "$API/storage.sh?op=list"); case "$r" in *'"disks"'*) ok "storage list JSON (disks 数组)" ;; *) bad "storage list 异常: $(printf '%s' "$r" | head -c 120)" ;; esac
-grep -q 'find_rootdev' "$DOC/api/storage.sh" 2>/dev/null && grep -q 'is_root_disk' "$DOC/api/storage.sh" 2>/dev/null && ok "storage.sh 为新版 (双路 ROOTDEV 推导+挂载源判定)" || bad "storage.sh 非新版 — 下载未生效? (grep find_rootdev/is_root_disk 应有命中)"
+grep -q 'find_rootdev' "$DOC/api/storage.sh" 2>/dev/null && grep -q 'is_root_disk' "$DOC/api/storage.sh" 2>/dev/null && grep -q 'is_root_source' "$DOC/api/storage.sh" 2>/dev/null && ok "storage.sh 为新版 (ROOTDEV 推导+根源直判)" || bad "storage.sh 非新版 — 下载未生效? (grep find_rootdev/is_root_disk/is_root_source 应有命中)"
 ROOTDISK=$(awk '$2=="/"{print $1; exit}' /proc/mounts | sed 's|.*/||; s/[0-9]*$//; s/p$//')
 case "$r" in *'"dev":"'"$ROOTDISK"'","model"'*) bad "系统盘 $ROOTDISK 仍在可移动列表 (ROOTDEV 推导失效?)" ;; *) ok "系统盘 $ROOTDISK 已排除出可移动列表" ;; esac
 r=$(curl -s -m 15 "$API/storage.sh?op=mount&dev=sdb1"); case "$r" in *403*) ok "mount 无 X-Desk 被拒 (403)" ;; *) bad "mount 未鉴权异常: $r" ;; esac

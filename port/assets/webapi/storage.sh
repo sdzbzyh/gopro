@@ -56,9 +56,9 @@ find_rootdev() { # 输出 "<分区名> <整盘名>": mounts 根源逐跳解链�
 _rootline=$(find_rootdev)
 ROOTPART=${_rootline%% *}
 ROOTDEV=${_rootline##* }
-is_root_source() { # $1=dev → /proc/mounts 中 $1 即根 (/) 挂载源时回 0 (同设备可多处挂载, 须全扫:
-                     # 如 sda1 先挂 /mnt/esquash 后挂 /, 只看首条会漏)
-  awk -v d="/dev/$1" '$1==d && $2=="/"{f=1} END{exit(f?0:1)}' /proc/mounts
+ROOTSRCRAW=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
+is_root_source() { # $1=dev → 其 /dev 节点即根 (/) 的挂载源时回 0 (sda1 先挂 /mnt/esquash 后挂 / 亦命中)
+  [ "$ROOTSRCRAW" = "/dev/$1" ]
 }
 is_root_disk() { # $1=整盘名 → 盘上含根文件系统时回 0: ROOTDEV 命中 / 分区名==ROOTPART /
                  # 任一分区在 /proc/mounts 中即为根 (/) 的挂载源 (后者不依赖推导结果)
