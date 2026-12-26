@@ -124,7 +124,7 @@ async function poll() {
   $('#diskb').style.width = dPct + '%';
   $('#diskb').classList.toggle('hot', dPct > 90);
   $('#diskt').textContent = `${fmtMB(s.disk_used)} / ${fmtMB(s.disk_total)} (${dPct}%)`;
-  if (s.disk_dev) $('#disktitle').textContent = '存储 (/ · ' + s.disk_dev + ')';
+  const _dt = $('#disktitle'); if (_dt && s.disk_dev) _dt.textContent = '存储 (/ · ' + s.disk_dev + ')';
 
   $('#s-host').textContent = s.hostname;
   $('#s-ip').textContent = s.ip || '–';

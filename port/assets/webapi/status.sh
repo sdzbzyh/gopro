@@ -63,11 +63,17 @@ if [ -f /var/tmp/sysupgrade.log ]; then
   LOG=$(tr '\n' '|' < /var/tmp/sysupgrade.log 2>/dev/null | tail -c 700 | sed 's/"/\\"/g')
 fi
 
-ROOTSRC=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
-ROOTREAL=$(readlink -f "$ROOTSRC" 2>/dev/null); [ -n "$ROOTREAL" ] || ROOTREAL=$ROOTSRC
-DDEV=$(printf '%s' "$ROOTREAL" | sed 's|.*/||')
+ROOTSRC=$(awk '$2=="/"{s=$1} END{print s}' /proc/mounts)   # 末条 / 为准 (堆叠挂载首条是 initramfs 空根 rootfs)
+DDEV=$(printf '%s' "$ROOTSRC" | sed 's|.*/||')
 DDISK=$(printf '%s' "$DDEV" | sed 's/[0-9]*$//;s/p$//')
-DMODEL=$( { cat "/sys/block/$DDISK/device/model" 2>/dev/null; cat "/sys/block/$DDISK/device/vendor" 2>/dev/null; } | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//' | tr -d '"\\')
+if [ ! -e "/sys/block/$DDISK" ]; then   # 源为符号链别名时再解一次 (解不出则保持原基名显示)
+  _rr=$(readlink -f "$ROOTSRC" 2>/dev/null)
+  if [ -n "$_rr" ]; then
+    DDEV=$(printf '%s' "$_rr" | sed 's|.*/||')
+    DDISK=$(printf '%s' "$DDEV" | sed 's/[0-9]*$//;s/p$//')
+  fi
+fi
+DMODEL=$( { cat "/sys/block/$DDISK/device/vendor" 2>/dev/null; cat "/sys/block/$DDISK/device/model" 2>/dev/null; } | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//' | tr -d '"\\')
 printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s,"disk_dev":"%s","disk_model":"%s"}\n' \
   "$HOST" "$UP" "$LOAD" "$MU" "$MT" "$DU" "$DT" "$DFRAW" "$IP" "$VAR" "$VER" \
   "$(s smbd)" "$(s minidlnad)" "$(s aria2c)" "$(sany sshd dropbear)" "$(s lighttpd)" "$(s filebrowser)" \
