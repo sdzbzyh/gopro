@@ -24,7 +24,7 @@ function openWin(id) {
     ifr.src = base; ifr.dataset.loaded = '1';
   }
   if (!w.dataset.placed) {                       // 首次打开轻微错位, 避免完全重叠; 文件窗走 CSS 近全屏定位不套用 (会溢出右下)
-    if (id !== 'w-files') {
+    if (id !== 'w-files' && id !== 'w-dl') {
       w.style.left = (130 + (z % 5) * 26) + 'px';
       w.style.top = (70 + (z % 5) * 22) + 'px';
     }

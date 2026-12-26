@@ -80,13 +80,17 @@ dim4() { # LED4 进入驱动正弦呼吸 (只写一次, 驱动持续)
 for i in 0 1 2 3 4 5 6 7; do printf '%s, 0, 0, 0\n' "$i" > "$SYSLED" 2>/dev/null || true; done
 L0=0; L1=0; L2=0; L3=0; L4=0; L5=0; L6=0; L7=0
 
-readst() { awk '{print $1}' "$STATEF" 2>/dev/null; }
+# 状态读取已内联主循环 (builtin read 取首字段, 零 fork)
 
 # --- 插入/活跃检测 (每 tick; tick 计数驱动闪烁相位) ---
 tick=0
 u20_dev=""; u30_dev=""; u20_prev=""; u30_prev=""; u20_act=-99; u30_act=-99
 sd_prev=""; sd_act=-99
-ds_sum() { awk -v d="$1" '$3==d {print $6+$10}' /proc/diskstats 2>/dev/null; }
+ds_sum() { # $1=dev → diskstats 第6+10字段和 (builtin read 逐行扫, 零 fork)
+  while read -r _a _b _c _d _e _f _g _h _i _j _rest; do # _rest 吃尾部多余字段 (第11+个都是丢弃域)
+    if [ "$_c" = "$1" ]; then echo $((_f + _j)); return; fi
+  done < /proc/diskstats
+}
 scan_usb() {
   u20_dev=""; u30_dev=""
   for d in /sys/block/sd*; do
@@ -106,27 +110,25 @@ scan_usb() {
   done
 }
 # 目标电平: 活跃宽限内 200ms 方波闪烁, 否则插入=1/未插入=0
-lvl() { # $1=act_tick
-  if [ $((tick - $1)) -lt 6 ]; then
-    [ $((tick / 4 % 2)) = 0 ] && echo 1 || echo 0
-  else echo 1; fi
+lvl() { # $1=act_tick → LVLRET (免 $() 子壳)
+  if [ $((tick - $1)) -lt 6 ]; then LVLRET=$((1 - tick / 4 % 2)); else LVLRET=1; fi
 }
 upd_sdi() {
-  scan_usb
+  [ $((tick % 20)) = 0 ] && scan_usb   # USB 扫描节流至 1s 一次 (readlink/sed/cat 各一次, 免每 tick fork)
   if [ -n "$u20_dev" ]; then
     cur=$(ds_sum "$u20_dev")
     if [ -n "$cur" ] && [ "$cur" != "$u20_prev" ] && [ -n "$u20_prev" ]; then u20_act=$tick; fi
-    u20_prev=$cur; setled 6 "$(lvl $u20_act)"
+    u20_prev=$cur; lvl $u20_act; setled 6 "$LVLRET"
   else u20_prev=""; setled 6 0; fi
   if [ -n "$u30_dev" ]; then
     cur=$(ds_sum "$u30_dev")
     if [ -n "$cur" ] && [ "$cur" != "$u30_prev" ] && [ -n "$u30_prev" ]; then u30_act=$tick; fi
-    u30_prev=$cur; setled 7 "$(lvl $u30_act)"
+    u30_prev=$cur; lvl $u30_act; setled 7 "$LVLRET"
   else u30_prev=""; setled 7 0; fi
   if [ -e /sys/block/mmcblk0 ]; then
     cur=$(ds_sum mmcblk0)
     if [ -n "$cur" ] && [ "$cur" != "$sd_prev" ] && [ -n "$sd_prev" ]; then sd_act=$tick; fi
-    sd_prev=$cur; setled 5 "$(lvl $sd_act)"
+    sd_prev=$cur; lvl $sd_act; setled 5 "$LVLRET"
   else sd_prev=""; setled 5 0; fi
 }
 
@@ -134,7 +136,8 @@ cur=""; chase=3; chase_t=0; err_t=0; err_phase=0
 while true; do
   tick=$((tick + 1))
   upd_sdi
-  st=$(readst); [ -n "$st" ] || st=idle
+  st=""; { IFS= read -r _line < "$STATEF"; } 2>/dev/null || true
+  set -- $_line; [ -n "$1" ] && st=$1; [ -n "$st" ] || st=idle
   if [ "$st" != "$cur" ]; then
     cur=$st; chase=3; chase_t=0; err_t=0; err_phase=0
     case "$st" in
