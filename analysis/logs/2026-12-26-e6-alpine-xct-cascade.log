@@ -1,0 +1,43 @@
+# E6 我方 Alpine 上 xct(.58) SIGINT 收尾级联原文
+# 来源: SSH 窗口1 tty 输出, 用户 2026-12-26 13:06 HKT 粘贴回传 (E6 ③ 收尾观察)
+# 背景: /usr/local/bin/xct -f .../GOPR_wnc.ins 在 Alpine+.58 上运行约 620s 零产出
+#       (dmesg cmd=0x3b -1038 每2.0sx227), 用户 Ctrl-C 后输出; 与 stock 上 E3-A 级联逐行同形
+xct>> XCT get SIGINT signal.
+
+XCT:13:06:07.462 xcodeio.cpp(277):io(): ERROR: io: cmd=42 sub_cmd=3 ioctl failed ec=XCE_TIMEOUT(-1038)
+
+XCT:13:06:17.862 xcodeio.cpp(277):io(): ERROR: io: cmd=42 sub_cmd=9 ioctl failed ec=XCE_TIMEOUT(-1038)
+
+XCT:13:06:17.862 port.cpp(242):disconnect(): error: failed to disconnt from buffer!
+
+XCT:13:06:17.862 port.cpp(97):destroy(): error: port 'vdec-vdec_in(0x77f93cb0:0x1952fe0)' can't disconnect buffer due to XCE_TIMEOUT(-1038)
+
+XCT:13:06:27.862 xcodeio.cpp(277):io(): ERROR: io: cmd=42 sub_cmd=9 ioctl failed ec=XCE_TIMEOUT(-1038)
+
+XCT:13:06:27.862 port.cpp(242):disconnect(): error: failed to disconnt from buffer!
+
+XCT:13:06:27.862 port.cpp(97):destroy(): error: port 'vdec-vdec_out(0x77f98cc0:0x19874e0)' can't disconnect buffer due to XCE_TIMEOUT(-1038)
+
+XCT:13:06:27.862 xcodeio.cpp(277):io(): ERROR: io: cmd=43 sub_cmd=3 ioctl failed ec=XCE_CANCELLED(-1039)
+
+XCT:13:06:27.862 xcodeio.cpp(277):io(): ERROR: io: cmd=41 sub_cmd=0 ioctl failed ec=XCE_WRONG_STATE(-1037)
+
+XCT:13:06:27.863 device_io.cpp(132):xcode_destroy(): error: VIDEO_DECODER device 'vdec(0x77f97390) failed to destroy mini-device due to XCE_WRONG_STATE
+
+XCT:13:06:27.863 device.cpp(277):destroy(): error: device 'vdec(0x77f97390:0x1)' destroy failed to destroy mini-device
+
+XCT:13:06:27.865 xcodeio.cpp(277):io(): ERROR: io: cmd=43 sub_cmd=3 ioctl failed ec=XCE_CANCELLED(-1039)
+
+XCT:13:06:27.867 xcodeio.cpp(277):io(): ERROR: io: cmd=43 sub_cmd=3 ioctl failed ec=XCE_CANCELLED(-1039)
+
+XCT:13:06:27.868 xcodeio.cpp(277):io(): ERROR: io: cmd=52 sub_cmd=0 ioctl failed ec=XCE_IN_USE(-1040)
+
+XCT:13:06:27.868 buffer.cpp(107):destroy(): error: buffer 'bsrc(0x77f9a280:0x19462e0)' failed to destroy
+
+cleanup!
+
+13:06:27 XCT is ending - 620 sec
+
+xclog_exit!
+
+wait xclog thread terminated!
