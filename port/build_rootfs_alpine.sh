@@ -261,6 +261,9 @@ chmod +x /etc/local.d/ntp.start
 # --password 仅在【首次建库】(quick setup) 生效 — v2.63 默认随机密码只打印一次到日志;
 # 最少 12 位。已有 DB 时该参数忽略 (改密码用 users update, 先停服务解锁 DB)。
 mkdir -p /var/lib
+mkdir -p "$ROOTFS/etc/gopro"
+printf '%s' 'gopro-admin-2026' > "$ROOTFS/etc/gopro/filebrowser.pw"
+chmod 600 "$ROOTFS/etc/gopro/filebrowser.pw"
 cat > /etc/local.d/filebrowser.start <<'EOF'
 #!/bin/sh
 [ -x /usr/local/bin/filebrowser ] || exit 0
@@ -467,7 +470,7 @@ install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
   assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh assets/webapi/transcode.sh \
-  assets/webapi/storage.sh "$WEBROOT/api/"
+  assets/webapi/storage.sh assets/webapi/fblogin.sh "$WEBROOT/api/"
 install -m 0755 test_webapi.sh "$ROOTFS/usr/local/bin/test_webapi"
 install -d -m 0755 "$ROOTFS/usr/local/libexec"
 install -m 0755 assets/transcode_worker.sh "$ROOTFS/usr/local/libexec/transcode-worker"

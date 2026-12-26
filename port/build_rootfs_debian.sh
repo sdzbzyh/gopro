@@ -223,6 +223,9 @@ insmod "$MOD/AR6004/ath6kl_usb.ko" debug_quirks=0x800220 2>/dev/null || true
 #    depends=xcdisp/xcg2d 本 SKU 无显示栈, 全源缺失 → insmod 必 unknown symbol。
 #    .ko 留包内备用; 捞到依赖后再恢复。
 # filebrowser: http://<ip>:8080 — --password 仅首次建库生效 (最少12位, v2.63 随机密码坑)
+mkdir -p "$ROOTFS/etc/gopro"
+printf '%s' 'gopro-admin-2026' > "$ROOTFS/etc/gopro/filebrowser.pw"
+chmod 600 "$ROOTFS/etc/gopro/filebrowser.pw"
 if [ -x /usr/local/bin/filebrowser ]; then
   mkdir -p /var/lib
   start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
@@ -345,7 +348,7 @@ install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
   assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh assets/webapi/transcode.sh \
-  assets/webapi/storage.sh "$WEBROOT/api/"
+  assets/webapi/storage.sh assets/webapi/fblogin.sh "$WEBROOT/api/"
 install -m 0755 test_webapi.sh "$ROOTFS/usr/local/bin/test_webapi"
 install -d -m 0755 "$ROOTFS/usr/local/libexec"
 install -m 0755 assets/transcode_worker.sh "$ROOTFS/usr/local/libexec/transcode-worker"

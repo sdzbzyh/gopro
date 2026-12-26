@@ -164,6 +164,8 @@ passwd)
       sleep 1
       if filebrowser users update admin --password "$PASS" --database /var/lib/filebrowser.db \
            >>/var/log/filebrowser.log 2>&1; then
+        mkdir -p /etc/gopro
+        (umask 077; printf '%s' "$PASS" > /etc/gopro/filebrowser.pw) 2>/dev/null
         start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
           /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
           --address 0.0.0.0 --port 8080 \

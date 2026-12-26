@@ -205,6 +205,10 @@ r=$(cx "$API/storage.sh?op=mount&dev=..%2Fetc%2Fpasswd"); case "$r" in fail*) ok
 r=$(cx "$API/storage.sh?op=eject&dev=sdb1"); case "$r" in fail*) ok "eject 拒绝分区名 (需整盘)" ;; *) bad "eject 校验异常: $r" ;; esac
 r=$(cx "$API/storage.sh?op=mount&dev=zz9"); case "$r" in fail*) ok "mount 不存在设备被拒" ;; *) bad "mount 不存在设备异常: $r" ;; esac
 
+hdr "9. fblogin.sh — 代理自动登录令牌"
+r=$(curl -s -m 15 "$API/fblogin.sh"); case "$r" in *403*) ok "fblogin 无 X-Desk 被拒 (403)" ;; *) bad "fblogin 未鉴权异常: $r" ;; esac
+r=$(cx "$API/fblogin.sh"); case "$r" in *'"token"'*) ok "fblogin 取令牌成功 (代理免登录可用)" ;; *'自动登录失败'*) skp "fblogin 自动登录失败 — 密码副本失效 (曾在 filebrowser 内改密? 在桌面重设一次即可)" ;; *) bad "fblogin 异常: $(printf '%s' "$r" | head -c 120)" ;; esac
+
 hdr "结果"
 printf 'PASS=%s  FAIL=%s  SKIP=%s\n' "$PASS" "$FAIL" "$SKIP"
 if [ "$FAIL" -eq 0 ]; then
@@ -223,6 +227,7 @@ if [ "$FAIL" -eq 0 ]; then
   [ ] 改密两项真跑一遍 (记住新密码)
   [ ] 转码: 文件管理上传 MP4 到 /var/lib/transcode/inbox → 转码页提交 → 状态变完成 → 产物 .transcoded.mp4 可下载播放; 观察 LED 跑马灯→全亮
   [ ] 可移动存储: 插 U 盘 → 右侧栏「存储 (/ )」下方出现磁盘块 (型号/卷标/分区/类型/用量条); 点分区 → 挂载并进入文件管理对应目录; 点「弹出」→ 安全弹出后该块消失、实物可拔
+  [ ] 文件管理免登录: 点桌面「文件管理」或右侧盘符 → 直达目录、不再要求 filebrowser 密码 (经 80 端口代理自动登录; 直连 :8080 仍需密码)
   [ ] SD/USB 灯: 插入常亮、读写闪烁、拔出熄灭 (led-loop v4)
 CHK
 else

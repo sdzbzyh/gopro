@@ -103,7 +103,7 @@ jobs:
                      lib/firmware/xcode6_arc600.bin usr/local/bin/test_gpio usr/local/libexec/test_gpio usr/local/share/xct/xct \
                      usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
                      lib/ld-linux-armhf.so.3 \
-                     api/transcode.sh api/storage.sh usr/local/libexec/transcode-worker usr/local/libexec/led-loop \
+                     api/transcode.sh api/storage.sh api/fblogin.sh usr/local/libexec/transcode-worker usr/local/libexec/led-loop \
                      var/www/localhost/htdocs/index.html \
                      var/www/localhost/htdocs/desktop.js \
                      var/www/localhost/htdocs/api/status.sh \
@@ -119,7 +119,7 @@ jobs:
                      usr/local/bin/test_gpio usr/local/libexec/test_gpio usr/local/share/xct/xct \
                      usr/local/bin/xct opt/stocklib/ld-linux-armhf.so.3 \
                      lib/ld-linux-armhf.so.3 \
-                     api/transcode.sh api/storage.sh usr/local/libexec/transcode-worker usr/local/libexec/led-loop \
+                     api/transcode.sh api/storage.sh api/fblogin.sh usr/local/libexec/transcode-worker usr/local/libexec/led-loop \
                      var/www/html/index.html \
                      var/www/html/desktop.js \
                      var/www/html/api/status.sh \

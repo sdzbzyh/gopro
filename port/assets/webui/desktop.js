@@ -32,7 +32,10 @@ function openWin(id) {
   if (id === 'w-tc') tcStart();
   if (id === 'w-log') logStart();
 }
-$$('.ico').forEach(b => b.addEventListener('click', () => openWin(b.dataset.win)));
+$$('.ico').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.win === 'w-files') openFilesAt('/');
+  else openWin(b.dataset.win);
+}));
 $$('.win .x').forEach(b => b.addEventListener('click', () => {
   const w = b.closest('.win'); w.hidden = true;
   if (w.id === 'w-wifi') wfStop();
@@ -170,14 +173,28 @@ let storageCache = '';
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-/* 点盘符直达文件管理对应目录 (未挂载时先挂载再打开, 见下方点击处理) */
-function openFilesAt(path) {
-  if (!path) return;
+/* 桌面代理自动登录: 先向 fblogin.sh 取令牌预置 localStorage (同源 :80),
+   再打开 /fb/files<path>; 取不到令牌则照常打开 (登录页退回)。 */
+let fbTokP = null;
+function fbToken() {
+  if (!fbTokP) fbTokP = (async () => {
+    try {
+      const r = await callApi('fblogin.sh', {}, true);
+      const m = r.match(/"token"\s*:\s*"([^"]+)"/);
+      return m ? m[1] : null;
+    } catch (e) { return null; }
+  })();
+  return fbTokP;
+}
+async function openFilesAt(path) {
+  if (!path) path = '/';
+  const tok = await fbToken();
+  if (tok) { try { localStorage.setItem('auth', tok); } catch (e) {} }
   openWin('w-files');
   const ifr = document.querySelector('#w-files iframe');
-  const url = location.protocol + '//' + location.hostname + ':8080/files' +
-    path.split('/').map(encodeURIComponent).join('/');
-  if (ifr.src !== url) ifr.src = url;
+  const url = '/fb/files' + path.split('/').map(encodeURIComponent).join('/');
+  const abs = new URL(url, location.href).href;
+  if (ifr.src !== abs) ifr.src = abs;
 }
 function renderStorage(d) {
   const box = $('#removable-box'), list = $('#removable-list');
