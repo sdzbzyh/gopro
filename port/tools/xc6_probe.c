@@ -73,23 +73,23 @@ static int find_major(void)
     FILE *f = fopen("/proc/devices", "r");
     if (!f) return -1;
     char line[256];
-    int major = -1;
+    int maj = -1;
     while (fgets(line, sizeof(line), f)) {
         int m; char name[128];
         if (sscanf(line, "%d %127s", &m, name) == 2 &&
-            strstr(name, "xcodedrv")) { major = m; break; }
+            strstr(name, "xcodedrv")) { maj = m; break; }
     }
     fclose(f);
-    return major;
+    return maj;
 }
 
 static int do_health(void)
 {
     int rc = 0;
-    int major = find_major();
-    printf("[health] xcodedrv major=%d (%s)\n", major,
-           major >= 0 ? "registered" : "NOT REGISTERED");
-    if (major < 0) rc = 1;
+    int maj = find_major();
+    printf("[health] xcodedrv major=%d (%s)\n", maj,
+           maj >= 0 ? "registered" : "NOT REGISTERED");
+    if (maj < 0) rc = 1;
 
     struct stat st;
     const char *nodes[] = {"/dev/vixs/xcodedrv", "/dev/vixs/xcodedrv2",

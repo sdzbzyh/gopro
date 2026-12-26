@@ -35,9 +35,18 @@ jobs:
       - name: Build device-tools bundle (dynamic, via repo script)
         shell: bash
         run: |
-          set -eo pipefail
-          sh port/tools/build_device_tools.sh 2>&1 | tee /tmp/build.log
-          test -s port/tools/out/device-tools.tar.gz || { echo "::error::bundle 未产出 (交叉编译器缺失?)"; exit 1; }
+          set +eo pipefail
+          arm-linux-gnueabihf-gcc --version 2>/dev/null | head -1 | sed 's/^/::notice::cross-cc: /'
+          sh port/tools/build_device_tools.sh > /tmp/build.log 2>&1
+          rc=$?
+          cat /tmp/build.log
+          if [ $rc -ne 0 ]; then
+            echo "::error::build_device_tools.sh failed rc=$rc"
+            grep -E "error:|fatal|undefined|No such" /tmp/build.log | head -6 | while IFS= read -r l; do printf '::error::%s\n' "$(printf '%s' "$l" | sed 's/%/%25/g')"; done
+            tail -n 6 /tmp/build.log | while IFS= read -r l; do printf '::error::LOGTAIL %s\n' "$(printf '%s' "$l" | sed 's/%/%25/g')"; done
+            exit $rc
+          fi
+          test -s port/tools/out/device-tools.tar.gz || { echo "::error::bundle missing after rc=0"; exit 1; }
 
       - name: Static builds (musl/Alpine direct-run)
         shell: bash
@@ -52,6 +61,8 @@ jobs:
           file port/tools/out/bin/* port/tools/out/bin-static/* | tee /tmp/filetypes.log
           ls -lh port/tools/out/device-tools.tar.gz port/tools/out/bin-static/*
           md5sum port/tools/out/device-tools.tar.gz port/tools/out/bin-static/*
+          sed 's/^/::notice::/' /tmp/filetypes.log
+          md5sum port/tools/out/device-tools.tar.gz | sed 's/^/::notice::/'
 
       - uses: actions/upload-artifact@v4
         with:
