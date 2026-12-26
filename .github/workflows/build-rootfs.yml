@@ -153,6 +153,22 @@ jobs:
             echo "::error::test_gpio 包装器缺失或未指向 /opt/stocklib (glibc ELF exec ENOENT)"
             exit 1
           fi
+          # 驱动基线 .32 (E4/E6b/E6c 实证; .58 配对必 stall): ko/arc600/arc700 必须为 .32 版
+          # (2026-12-26 改烘: port/assets/lib staging 上游 = testapp.tar 内 .32 套件, md5 逐字节锁,
+          #  防 assets 被误换回 .58 三件套; xcvidr 同为 .32 套内文件但从不加载故不锁)
+          rm -rf /tmp/drvchk; mkdir -p /tmp/drvchk
+          tar -xzf "$T" -C /tmp/drvchk --wildcards '*xc6drv/xcdrv.ko' '*firmware/xcode6_arc600.bin' '*firmware/xcode6_arc700.bin' 2>/dev/null || true
+          drvfail=""
+          for pair in "xcdrv.ko 972b1e7caafbcd99cfdf8d81ae4cc36f" "xcode6_arc600.bin 3c7674c765b0b10c29a21b393504ba3b" "xcode6_arc700.bin 10b7c23cb500cb88c0541b6aaebc1078"; do
+            set -- $pair
+            got=$(find /tmp/drvchk -name "$1" -exec md5sum {} + 2>/dev/null | awk '{print $1}' | head -1)
+            [ "$got" = "$2" ] || drvfail="$drvfail $1(md5=$got)"
+          done
+          if [ -n "$drvfail" ]; then
+            echo "::error::驱动非 .32 基线 (assets/lib staging 被改回 .58?):$drvfail"
+            exit 1
+          fi
+          echo "::notice::驱动基线 .32 md5 对版 (ko/arc600/arc700)"
           # 防回归: glibc 库绝不能出现在 /lib 根 (musl 同名抢占 → ffmpeg 全线
           # Error relocating; 15cd53d 事故) — 仅 glibc 独有名字, musl 永不提供
           if [ "${{ matrix.variant }}" = "alpine" ]; then
