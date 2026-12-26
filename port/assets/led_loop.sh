@@ -19,6 +19,8 @@ export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 SYSLED=/sys/class/led_status_set/status_set
 STATEF=/var/lib/transcode/led.state
 DIM_MS=1000   # LED4 呼吸半周期 (上升/下降各 DIM_MS); 设备实测后微调 (周期≈2*DIM_MS)
+# 系统盘设备名 (如 sda/mmcblk0): USB 检测时排除, 否则系统盘(若走 USB 总线)会抢先占位
+ROOTDEV=$(awk '$2=="/"{d=$1;sub(/\/dev\//,"",d);if(d~/p[0-9]+$/)sub(/p[0-9]+$/,"",d);else sub(/[0-9]+$/,"",d);print d;exit}' /proc/mounts)
 [ -e "$SYSLED" ] || exit 0
 
 # 输出缓存 ("o"=亮/"x"=灭/"d"=调光中), 状态没变不重复写 sysfs
@@ -61,6 +63,7 @@ scan_usb() {
     n=$(printf '%s' "$link" | sed 's|.*/usb\([0-9][0-9]*\)/.*|\1|')
     spd=$(cat "/sys/bus/usb/devices/usb$n/speed" 2>/dev/null)
     dev=${d##*/}
+    [ -n "$ROOTDEV" ] && [ "$dev" = "$ROOTDEV" ] && continue
     if [ "$spd" = 5000 ]; then
       [ -z "$u30_dev" ] && u30_dev=$dev
     elif [ -z "$u20_dev" ]; then
