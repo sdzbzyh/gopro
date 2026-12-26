@@ -1,0 +1,64 @@
+name: build-device-tools
+
+# ARM 交叉构建设备工具包 (sps_scan / xc6_probe / xc_pod_replay + ref_*.sh):
+#   - 动态 bundle (device-tools.tar.gz): 给原厂 glibc 环境 (E0-E5 引用脚本同行)
+#   - 静态三工具 (bin-static/): 给我方 musl/Alpine (E6), 无解释器依赖直跑
+# 解锁 E6 前置: 免在 PC 手动装 gcc-arm-linux-gnueabihf (沙箱亦无此编译器)
+
+on:
+  push:
+    branches: [arena/f57bb936-gopro]
+    paths: ['port/tools/**', 'port/assets/hardware/**', '.github/workflows/build-device-tools.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install ARM cross compiler
+        shell: bash
+        run: |
+          set -eo pipefail
+          for i in 1 2 3; do
+            if sudo apt-get update 2>&1 | tee /tmp/apt-update.log; then break; fi
+            echo "::warning::apt-get update 第 ${i} 次失败, 10s 后重试"
+            sleep 10
+          done
+          if ! sudo apt-get update >/dev/null 2>&1; then
+            echo "::error::apt-get update 最终失败: $(tail -n 20 /tmp/apt-update.log | tr '\n' '|' | cut -c1-1500)"
+            exit 1
+          fi
+          sudo apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf
+
+      - name: Build device-tools bundle (dynamic, via repo script)
+        shell: bash
+        run: |
+          set -eo pipefail
+          sh port/tools/build_device_tools.sh 2>&1 | tee /tmp/build.log
+          test -s port/tools/out/device-tools.tar.gz || { echo "::error::bundle 未产出 (交叉编译器缺失?)"; exit 1; }
+
+      - name: Static builds (musl/Alpine direct-run)
+        shell: bash
+        run: |
+          set -eo pipefail
+          mkdir -p port/tools/out/bin-static
+          for c in sps_scan xc6_probe xc_pod_replay; do
+            arm-linux-gnueabihf-gcc -O2 -Wall -Wextra -static \
+              -o "port/tools/out/bin-static/$c" "port/tools/$c.c"
+          done
+          echo "::notice::产物类型:"
+          file port/tools/out/bin/* port/tools/out/bin-static/* | tee /tmp/filetypes.log
+          ls -lh port/tools/out/device-tools.tar.gz port/tools/out/bin-static/*
+          md5sum port/tools/out/device-tools.tar.gz port/tools/out/bin-static/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: device-tools
+          path: |
+            port/tools/out/device-tools.tar.gz
+            port/tools/out/MANIFEST.txt
+            port/tools/out/bin-static/
+          if-no-files-found: error
+          retention-days: 30
