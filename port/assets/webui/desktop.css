@@ -54,6 +54,18 @@ body {
 .bar { height: 8px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #26c6da, #66bb6a); transition: width .5s; }
 .bar i.hot { background: linear-gradient(90deg, #ffa726, #ef5350); }
+.remob-disk { margin-top: 9px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 8px; }
+.remob-disk:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.remob-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #cfd8dc; margin-bottom: 3px; }
+.remob-eject { background: none; border: 1px solid rgba(255,255,255,.18); color: #b0bec5; border-radius: 6px; font-size: 11px; padding: 2px 8px; cursor: pointer; }
+.remob-eject:hover { color: #fff; border-color: #ef5350; }
+.remob-eject:disabled { opacity: .4; cursor: default; }
+.remob-part { display: block; width: 100%; text-align: left; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 6px 9px; margin-top: 4px; cursor: pointer; color: #eceff1; font: inherit; }
+.remob-part:hover { background: rgba(255,255,255,.11); }
+.remob-part:disabled { opacity: .5; cursor: default; }
+.remob-name { font-size: 12px; display: block; }
+.remob-part .sub { margin-top: 2px; }
+.remob-part .bar { display: block; margin-top: 5px; }
 
 /* 窗口 */
 .win {

@@ -466,7 +466,8 @@ fi
 install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
-  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh assets/webapi/transcode.sh "$WEBROOT/api/"
+  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh assets/webapi/transcode.sh \
+  assets/webapi/storage.sh "$WEBROOT/api/"
 install -m 0755 test_webapi.sh "$ROOTFS/usr/local/bin/test_webapi"
 install -d -m 0755 "$ROOTFS/usr/local/libexec"
 install -m 0755 assets/transcode_worker.sh "$ROOTFS/usr/local/libexec/transcode-worker"

@@ -165,6 +165,78 @@ async function poll() {
 }
 setInterval(poll, 4000); poll();
 
+/* ---------- 可移动存储 (右侧栏, 存储下方; 插入后出现) ---------- */
+let storageCache = '';
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+/* 点盘符直达文件管理对应目录 (未挂载时先挂载再打开, 见下方点击处理) */
+function openFilesAt(path) {
+  if (!path) return;
+  openWin('w-files');
+  const ifr = document.querySelector('#w-files iframe');
+  const url = location.protocol + '//' + location.hostname + ':8080/files' +
+    path.split('/').map(encodeURIComponent).join('/');
+  if (ifr.src !== url) ifr.src = url;
+}
+function renderStorage(d) {
+  const box = $('#removable-box'), list = $('#removable-list');
+  if (!box || !list) return;
+  const disks = (d && d.disks) || [];
+  if (!disks.length) { box.hidden = true; list.innerHTML = ''; return; }
+  box.hidden = false;
+  list.innerHTML = disks.map(disk => {
+    const parts = (disk.parts || []).map(part => {
+      const name = part.label ? part.label + ' (' + part.dev + ')' : part.dev;
+      const meta = part.mounted
+        ? (part.fstype || '?') + ' · ' + fmtMB(part.total_kb) + ' · 已用 ' + part.use_pct + '%'
+        : (part.fstype || '未识别') + ' · ' + fmtMB(part.size_kb) + ' · 未挂载';
+      const bar = (part.mounted && part.total_kb)
+        ? '<span class="bar"><i style="width:' + part.use_pct + '%"></i></span>' : '';
+      return '<button class="remob-part" data-dev="' + escHtml(part.dev) + '" data-mounted="' + part.mounted +
+        '" data-mount="' + escHtml(part.mount || '') + '"><span class="remob-name">▸ ' + escHtml(name) +
+        '</span><span class="sub">' + escHtml(meta) + '</span>' + bar + '</button>';
+    }).join('');
+    return '<div class="remob-disk"><div class="remob-head"><span>' + escHtml(disk.model || disk.dev) +
+      ' · ' + escHtml(disk.dev) + '</span><button class="remob-eject" data-dev="' + escHtml(disk.dev) +
+      '">⏏ 弹出</button></div>' + parts + '</div>';
+  }).join('');
+}
+async function storagePoll() {
+  let d;
+  try {
+    const r = await fetch('api/storage.sh?op=list', { cache: 'no-store' });
+    d = await r.json();
+  } catch (e) { return; }
+  const key = JSON.stringify(d);
+  if (key === storageCache) return;
+  storageCache = key;
+  renderStorage(d);
+}
+setInterval(storagePoll, 4000); storagePoll();
+
+$('#removable-list').addEventListener('click', async e => {
+  const ej = e.target.closest('.remob-eject');
+  if (ej) {
+    if (!confirm('安全弹出 ' + ej.dataset.dev + '? (将先卸载其全部已挂载分区)')) return;
+    ej.disabled = true;
+    toast(await callApi('storage.sh', { op: 'eject', dev: ej.dataset.dev }) || '弹出失败', 4000);
+    storageCache = ''; setTimeout(storagePoll, 600);
+    return;
+  }
+  const pt = e.target.closest('.remob-part');
+  if (!pt) return;
+  let mp = pt.dataset.mount;
+  if (pt.dataset.mounted !== '1') {
+    pt.disabled = true;
+    const r = await callApi('storage.sh', { op: 'mount', dev: pt.dataset.dev });
+    if (!r || r.indexOf('ok') !== 0) { toast(r || '挂载失败', 4000); pt.disabled = false; return; }
+    mp = r.split(/\s+/)[1];
+    storageCache = ''; setTimeout(storagePoll, 600);
+  }
+  openFilesAt(mp);
+});
+
 /* ---------- 操作按钮 ---------- */
 function enableBtns() {
   ['#btn-power', '#btn-reboot', '#btn-upgrade'].forEach(s => $(s).disabled = false);

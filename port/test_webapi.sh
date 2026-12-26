@@ -197,6 +197,14 @@ r=$(cx "$API/transcode.sh?op=submit&file=__nope_missing__.mp4"); case "$r" in fa
 r=$(cx "$API/transcode.sh?op=submit&file=..%2Fetc%2Fpasswd"); case "$r" in fail*) ok "submit 路径穿越被拒" ;; *) bad "submit 穿越校验异常: $r" ;; esac
 r=$(cx "$API/transcode.sh?op=cancel&id=bad"); case "$r" in fail*) ok "cancel 坏 id 被拒" ;; *) bad "cancel 校验异常: $r" ;; esac
 
+hdr "8. storage.sh — 可移动存储列表/鉴权/设备校验 (不真挂载/弹出)"
+r=$(curl -s -m 15 "$API/storage.sh?op=list"); case "$r" in *'"disks"'*) ok "storage list JSON (disks 数组)" ;; *) bad "storage list 异常: $(printf '%s' "$r" | head -c 120)" ;; esac
+r=$(curl -s -m 15 "$API/storage.sh?op=mount&dev=sdb1"); case "$r" in *403*) ok "mount 无 X-Desk 被拒 (403)" ;; *) bad "mount 未鉴权异常: $r" ;; esac
+r=$(curl -s -m 15 "$API/storage.sh?op=eject&dev=sdb"); case "$r" in *403*) ok "eject 无 X-Desk 被拒 (403)" ;; *) bad "eject 未鉴权异常: $r" ;; esac
+r=$(cx "$API/storage.sh?op=mount&dev=..%2Fetc%2Fpasswd"); case "$r" in fail*) ok "mount 路径穿越/非法设备名被拒" ;; *) bad "mount 校验异常: $r" ;; esac
+r=$(cx "$API/storage.sh?op=eject&dev=sdb1"); case "$r" in fail*) ok "eject 拒绝分区名 (需整盘)" ;; *) bad "eject 校验异常: $r" ;; esac
+r=$(cx "$API/storage.sh?op=mount&dev=zz9"); case "$r" in fail*) ok "mount 不存在设备被拒" ;; *) bad "mount 不存在设备异常: $r" ;; esac
+
 hdr "结果"
 printf 'PASS=%s  FAIL=%s  SKIP=%s\n' "$PASS" "$FAIL" "$SKIP"
 if [ "$FAIL" -eq 0 ]; then
@@ -214,6 +222,8 @@ if [ "$FAIL" -eq 0 ]; then
   [ ] 系统管理: 立即校时 → 日志→校时 出现「校时后」新时间
   [ ] 改密两项真跑一遍 (记住新密码)
   [ ] 转码: 文件管理上传 MP4 到 /var/lib/transcode/inbox → 转码页提交 → 状态变完成 → 产物 .transcoded.mp4 可下载播放; 观察 LED 跑马灯→全亮
+  [ ] 可移动存储: 插 U 盘 → 右侧栏「存储 (/ )」下方出现磁盘块 (型号/卷标/分区/类型/用量条); 点分区 → 挂载并进入文件管理对应目录; 点「弹出」→ 安全弹出后该块消失、实物可拔
+  [ ] SD/USB 灯: 插入常亮、读写闪烁、拔出熄灭 (led-loop v4)
 CHK
 else
   echo "✗ 有 $FAIL 项失败 — 按 FAIL 行排查 (最常见: 未部署 / 缺 +x / lighttpd 未起)"
