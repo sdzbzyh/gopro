@@ -6,11 +6,13 @@
 #      嫌疑之一), 排障用 error.log 即可
 #   4) mod_proxy 反代 /fb → 本机 filebrowser (:8080, --baseURL /fb): 桌面 :80
 #      同源打开文件管理 + fblogin 自动登录令牌 (localStorage.auth) 生效必需
+#   5) mod_setenv 给桌面静态资源加 Cache-Control: no-cache (热更新后防浏览器残留旧版界面)
 # 局域网信任模型: 勿将 80 端口暴露公网 (动作接口有 X-Desk 头防 CSRF, 但无用户体系)
 server.modules = (
     "mod_access",
     "mod_cgi",
     "mod_proxy",
+    "mod_setenv",
 )
 server.document-root = "@DOCROOT@"
 server.port = 80
@@ -23,6 +25,10 @@ cgi.assign = ( ".sh" => "" )
 # /fb/* 原样 (路径保留) 转发到本机 filebrowser; 其启动带 --baseURL /fb, 页面与
 # API 引用自带 /fb 前缀, 与此处前缀一致故不剥路径。直连 :8080/fb 仍受密码保护
 proxy.server = ( "/fb" => ( ( "host" => "127.0.0.1", "port" => 8080 ) ) )
+# 桌面静态资源不走缓存: 热更新 html/js/css 后浏览器重验证取新版 (no-cache 仍可走条件请求, 开销小)
+$HTTP["url"] =~ "\.(html?|js|css)$" {
+    setenv.add-response-header = ( "Cache-Control" => "no-cache" )
+}
 mimetype.assign = (
     ".html" => "text/html",
     ".htm"  => "text/html",
