@@ -22,11 +22,34 @@ DEV=$(printf '%s' "$DEV" | sed 's/+/ /g; s/%/\\x/g' | while IFS= read -r l || [ 
 num() { case "$1" in ''|*[!0-9]*) echo 0 ;; *) echo "$1" ;; esac; }
 jes() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\r\n'; }
 # 系统盘设备名 (rootfs 所在整盘), 列表排除 + 写操作拒绝
-ROOTSRC=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
-[ -n "$ROOTSRC" ] || ROOTSRC=$(df / 2>/dev/null | awk 'NR==2{print $1}')
-ROOTREAL=$(readlink -f "$ROOTSRC" 2>/dev/null)
-[ -n "$ROOTREAL" ] || ROOTREAL=$ROOTSRC
-ROOTDEV=$(printf '%s' "$ROOTREAL" | sed 's|.*/||; s/[0-9]*$//; s/p$//')
+resolve_basename() { # $1=路径 → 逐跳 readlink 的最终 basename (相对目标取基名再拼 /dev/)
+  _p=$1; _n=0
+  while [ -L "$_p" ] && [ $_n -lt 10 ]; do
+    _t=$(readlink "$_p" 2>/dev/null) || break
+    [ -n "$_t" ] || break
+    case "$_t" in /*) _p=$_t ;; *) _p=${_t##*/} ;; esac
+    case "$_p" in /*) : ;; *) _p=/dev/$_p ;; esac
+    _n=$((_n+1))
+  done
+  printf '%s' "${_p##*/}"
+}
+find_rootdev() { # 系统盘整盘名: mounts 根源逐跳解链接后剥分区号; 结果不在 /sys/block 时再用
+               # 根 fs 设备号经 /sys/dev/block 反查分区名兜底 (源为 by-label//dev/root 等形态时)
+  _src=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
+  [ -n "$_src" ] || _src=$(df / 2>/dev/null | awk 'NR==2{print $1}')
+  _rd=$(printf '%s' "$(resolve_basename "$_src")" | sed 's/[0-9]*$//; s/p$//')
+  if [ ! -e "/sys/block/$_rd" ]; then
+    _mm=$(stat -c '%t %T' / 2>/dev/null); _maj=${_mm%% *}; _min=${_mm##* }
+    case "$_maj" in ''|*[!0-9a-fA-F]*) : ;;
+      *) case "$_min" in ''|*[!0-9a-fA-F]*) : ;;
+           *) _tgt=$(readlink "/sys/dev/block/$((0x$_maj)):$((0x$_min))" 2>/dev/null)
+              [ -n "$_tgt" ] && _rd=$(printf '%s' "${_tgt##*/}" | sed 's/[0-9]*$//; s/p$//') ;;
+         esac ;;
+    esac
+  fi
+  printf '%s' "$_rd"
+}
+ROOTDEV=$(find_rootdev)
 is_diskname() {
   case "$1" in
     sd*[!0-9]) return 0 ;;

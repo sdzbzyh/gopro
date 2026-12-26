@@ -162,7 +162,7 @@ passwd)
       for p in $(pidof filebrowser 2>/dev/null); do kill "$p" 2>/dev/null || true; done
       [ -f /run/filebrowser.pid ] && rm -f /run/filebrowser.pid
       sleep 1
-      if filebrowser users update admin --password "$PASS" --database /var/lib/filebrowser.db \
+      if filebrowser users update admin --password "$PASS" --locale zh-CN --database /var/lib/filebrowser.db \
            >>/var/log/filebrowser.log 2>&1; then
         mkdir -p /etc/gopro
         (umask 077; printf '%s' "$PASS" > /etc/gopro/filebrowser.pw) 2>/dev/null

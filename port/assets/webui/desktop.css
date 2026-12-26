@@ -77,6 +77,8 @@ body {
   display: flex; flex-direction: column; overflow: hidden;
 }
 .win[hidden] { display: none; }
+/* 文件管理窗口: filebrowser 界面较宽, 默认窗宽会截断列表/工具栏 → 近全屏 */
+#w-files { left: 122px; top: 54px; width: calc(100vw - 136px); height: calc(100vh - 68px); }
 .wbar {
   height: 40px; flex: none; display: flex; align-items: center; justify-content: space-between;
   padding: 0 8px 0 16px; font-weight: 600; font-size: 14px; cursor: move;
@@ -156,6 +158,7 @@ h3.sec { font-size: 13px; color: #90caf9; margin: 14px 0 8px; font-weight: 600; 
   #widgets { display: none; }
   #icons { flex-direction: row; flex-wrap: wrap; width: auto; right: 14px; bottom: auto; height: auto; }
   .win { left: 8px; width: calc(100vw - 16px); top: 170px; height: calc(100vh - 185px); }
+  #w-files { left: 8px; top: 170px; width: calc(100vw - 16px); height: calc(100vh - 185px); }
 }
 
 /* 转码窗口行 */

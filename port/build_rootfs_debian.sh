@@ -228,6 +228,7 @@ printf '%s' 'gopro-admin-2026' > "$ROOTFS/etc/gopro/filebrowser.pw"
 chmod 600 "$ROOTFS/etc/gopro/filebrowser.pw"
 if [ -x /usr/local/bin/filebrowser ]; then
   mkdir -p /var/lib
+  [ -f /var/lib/filebrowser.db ] && filebrowser users update admin --locale zh-CN --database /var/lib/filebrowser.db >>/var/log/filebrowser.log 2>&1 || true
   start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
     /usr/local/bin/filebrowser --root / --database /var/lib/filebrowser.db \
     --address 0.0.0.0 --port 8080 --baseURL /fb --password 'gopro-admin-2026' \
