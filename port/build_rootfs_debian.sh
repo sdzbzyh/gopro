@@ -364,6 +364,10 @@ if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_proxy.so" ]; then
   echo "WARN: mod_proxy.so 缺失, 降级移除 /fb 代理 (文件管理免登录不可用, 直连 :8080/fb 仍可)"
   sed -i '/mod_proxy/d; /proxy.server/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"
 fi
+if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_setenv.so" ]; then
+  echo "WARN: mod_setenv.so 缺失, 降级移除静态资源 no-cache 头 (桌面功能不受影响, 浏览器需强刷取新版)"
+  sed -i '/mod_setenv/d; /setenv.add-response-header/d; /\$HTTP\["url"\]/,/^}/d' "$ROOTFS/etc/lighttpd/lighttpd.conf"
+fi
 SHA="${GIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 echo "gopro-debian $(date -u +%Y%m%d) ${SHA}" > "$ROOTFS/etc/gopro-release"
 # /etc/mtab 强制符号链接 → /proc/mounts: 防出厂 load.sh 挂载时 busybox mount
