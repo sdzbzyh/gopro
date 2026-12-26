@@ -31,23 +31,29 @@ resolve_basename() { # $1=路径 → 逐跳 readlink 的最终 basename (相对�
   done
   printf '%s' "${_p##*/}"
 }
-find_rootdev() { # 系统盘整盘名: mounts 根源逐跳解链接后剥分区号; 结果不在 /sys/block 时再用
+find_rootdev() { # 输出 "<分区名> <整盘名>": mounts 根源逐跳解链接; 整盘不在 /sys/block 时再用
                # 根 fs 设备号经 /sys/dev/block 反查分区名兜底 (源为 by-label//dev/root 等形态时)
   _src=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
   [ -n "$_src" ] || _src=$(df / 2>/dev/null | awk 'NR==2{print $1}')
-  _rd=$(printf '%s' "$(resolve_basename "$_src")" | sed 's/[0-9]*$//; s/p$//')
+  _part=$(resolve_basename "$_src")
+  _rd=$(printf '%s' "$_part" | sed 's/[0-9]*$//; s/p$//')
   if [ ! -e "/sys/block/$_rd" ]; then
     _mm=$(stat -c '%t %T' / 2>/dev/null); _maj=${_mm%% *}; _min=${_mm##* }
     case "$_maj" in ''|*[!0-9a-fA-F]*) : ;;
       *) case "$_min" in ''|*[!0-9a-fA-F]*) : ;;
            *) _tgt=$(readlink "/sys/dev/block/$((0x$_maj)):$((0x$_min))" 2>/dev/null)
-              [ -n "$_tgt" ] && _rd=$(printf '%s' "${_tgt##*/}" | sed 's/[0-9]*$//; s/p$//') ;;
+              if [ -n "$_tgt" ]; then
+                _part=${_tgt##*/}
+                _rd=$(printf '%s' "$_part" | sed 's/[0-9]*$//; s/p$//')
+              fi ;;
          esac ;;
     esac
   fi
-  printf '%s' "$_rd"
+  printf '%s %s' "$_part" "$_rd"
 }
-ROOTDEV=$(find_rootdev)
+_rootline=$(find_rootdev)
+ROOTPART=${_rootline%% *}
+ROOTDEV=${_rootline##* }
 [ -e "$SYSLED" ] || exit 0
 
 # 输出缓存 ("o"=亮/"x"=灭/"d"=调光中), 状态没变不重复写 sysfs
@@ -91,6 +97,7 @@ scan_usb() {
     spd=$(cat "/sys/bus/usb/devices/usb$n/speed" 2>/dev/null)
     dev=${d##*/}
     [ -n "$ROOTDEV" ] && [ "$dev" = "$ROOTDEV" ] && continue
+    case "$ROOTPART" in "$dev"|"$dev"[0-9]*|"$dev"p[0-9]*) continue ;; esac
     if [ "$spd" = 5000 ]; then
       [ -z "$u30_dev" ] && u30_dev=$dev
     elif [ -z "$u20_dev" ]; then

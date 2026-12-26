@@ -33,23 +33,40 @@ resolve_basename() { # $1=路径 → 逐跳 readlink 的最终 basename (相对�
   done
   printf '%s' "${_p##*/}"
 }
-find_rootdev() { # 系统盘整盘名: mounts 根源逐跳解链接后剥分区号; 结果不在 /sys/block 时再用
+find_rootdev() { # 输出 "<分区名> <整盘名>": mounts 根源逐跳解链接; 整盘不在 /sys/block 时再用
                # 根 fs 设备号经 /sys/dev/block 反查分区名兜底 (源为 by-label//dev/root 等形态时)
   _src=$(awk '$2=="/"{print $1; exit}' /proc/mounts)
   [ -n "$_src" ] || _src=$(df / 2>/dev/null | awk 'NR==2{print $1}')
-  _rd=$(printf '%s' "$(resolve_basename "$_src")" | sed 's/[0-9]*$//; s/p$//')
+  _part=$(resolve_basename "$_src")
+  _rd=$(printf '%s' "$_part" | sed 's/[0-9]*$//; s/p$//')
   if [ ! -e "/sys/block/$_rd" ]; then
     _mm=$(stat -c '%t %T' / 2>/dev/null); _maj=${_mm%% *}; _min=${_mm##* }
     case "$_maj" in ''|*[!0-9a-fA-F]*) : ;;
       *) case "$_min" in ''|*[!0-9a-fA-F]*) : ;;
            *) _tgt=$(readlink "/sys/dev/block/$((0x$_maj)):$((0x$_min))" 2>/dev/null)
-              [ -n "$_tgt" ] && _rd=$(printf '%s' "${_tgt##*/}" | sed 's/[0-9]*$//; s/p$//') ;;
+              if [ -n "$_tgt" ]; then
+                _part=${_tgt##*/}
+                _rd=$(printf '%s' "$_part" | sed 's/[0-9]*$//; s/p$//')
+              fi ;;
          esac ;;
     esac
   fi
-  printf '%s' "$_rd"
+  printf '%s %s' "$_part" "$_rd"
 }
-ROOTDEV=$(find_rootdev)
+_rootline=$(find_rootdev)
+ROOTPART=${_rootline%% *}
+ROOTDEV=${_rootline##* }
+is_root_disk() { # $1=整盘名 → 盘上含根文件系统时回 0: ROOTDEV 命中 / 分区名==ROOTPART /
+                 # 任一分区在 /proc/mounts 中即为根 (/) 的挂载源 (后者不依赖推导结果)
+  [ -n "$ROOTDEV" ] && [ "$1" = "$ROOTDEV" ] && return 0
+  for _pp in "/sys/block/$1/${1}"p* "/sys/block/$1/${1}"[0-9]* "/sys/block/$1"; do
+    [ -e "$_pp" ] || continue
+    _pn=${_pp##*/}
+    [ -n "$ROOTPART" ] && [ "$_pn" = "$ROOTPART" ] && return 0
+    [ "$(mountpoint_of "$_pn")" = "/" ] && return 0
+  done
+  return 1
+}
 is_diskname() {
   case "$1" in
     sd*[!0-9]) return 0 ;;
@@ -111,7 +128,7 @@ do_list() {
     [ -e "$dp" ] || continue
     d=${dp##*/}
     is_diskname "$d" || continue
-    [ -n "$ROOTDEV" ] && [ "$d" = "$ROOTDEV" ] && continue
+    is_root_disk "$d" && continue
     model=$( { cat "/sys/block/$d/device/vendor" 2>/dev/null; cat "/sys/block/$d/device/model" 2>/dev/null; } \
              | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//')
     [ -n "$model" ] || model=$d
@@ -142,7 +159,7 @@ do_mount() {
     printf 'fail: 非法设备名\n'; exit 0
   fi
   pd=$(parent_of "$DEV")
-  if [ -n "$ROOTDEV" ] && [ "$pd" = "$ROOTDEV" ]; then
+  if is_root_disk "$pd"; then
     printf 'fail: 系统盘拒绝挂载操作\n'; exit 0
   fi
   [ -b "/dev/$DEV" ] || { printf 'fail: 设备不存在\n'; exit 0; }
@@ -173,7 +190,7 @@ do_eject() {
   need_desk
   printf 'Content-Type: text/plain\r\n\r\n'
   is_diskname "$DEV" || { printf 'fail: 非法整盘名 (需 sdX/mmcblkN)\n'; exit 0; }
-  if [ -n "$ROOTDEV" ] && [ "$DEV" = "$ROOTDEV" ]; then
+  if is_root_disk "$DEV"; then
     printf 'fail: 系统盘拒绝弹出\n'; exit 0
   fi
   [ -e "/sys/block/$DEV" ] || { printf 'fail: 设备不存在\n'; exit 0; }
