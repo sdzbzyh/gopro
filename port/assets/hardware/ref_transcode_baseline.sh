@@ -72,7 +72,11 @@ echo "ins: $INS"
 echo "xct log: $LOG"
 
 # --- run + poll ---
-/morega/testapp/xct/xct -f "$INS" > "$LOG" 2>&1 &
+# stdin 必须接一条永不 EOF 的管道喂着：xct 在交互式 shell 里以 & 后台起、
+# 且 stdin=终端 时，第一次读 REPL 就触发 SIGTTIN 整进程冻结 (State T)，
+# TERM/INT 全成 pending 杀不掉 (2026-12-26 E2 首跑真实事故)。tail -f /dev/null
+# 只供 stdin 不写数据: 无 TTIN 风险、无 EOF 忙等。tail 在 xct 死后成孤儿 (无害, 重启消失)。
+tail -f /dev/null | /morega/testapp/xct/xct -f "$INS" > "$LOG" 2>&1 &
 XPID=$!
 echo "xct pid=$XPID"
 ELAPSED=0
@@ -108,7 +112,7 @@ done
 
 echo "TIMEOUT ${TIMEOUT_S}s: no result file. Checking stall signature..."
 SIG=$(dmesg 2>/dev/null | grep -c "cmd=0x3b")
-MQ=$(dmesg 2>/dev/null | grep -c "xc_mq: long wait")
+MQ=$(dmesg 2>/dev/null | grep -c "xc_mq:long wait")  # 真串无空格! 手册旧记 "xc_mq: long wait" 恒 0 命中 (2026-12-26 串口日志证)
 echo "  dmesg counts this boot: cmd=0x3b x$SIG, xc_mq-long-wait x$MQ"
 kill -INT $XPID 2>/dev/null; sleep 5; kill -TERM $XPID 2>/dev/null
 echo "VERDICT: FAIL-stall (timeout). This matches the known stock-reproduced shape"
