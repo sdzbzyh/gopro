@@ -1,5 +1,6 @@
 #!/bin/sh
 # Supertube 桌面 — 状态 API (只读, 免鉴权头; 仅监听本机 lighttpd :80)
+#   含内存划分字段 fb_size_bytes/mem_avail_kb (xcdrv fb 池实测/系统可达高端, 见交接内存证据链)
 printf 'Content-Type: application/json\r\n\r\n'
 
 # CGI 环境 PATH 兜底 (确保 awk/df/ip/pidof 等绝对可寻)
@@ -76,9 +77,13 @@ fi
 DMODEL=$( { cat "/sys/block/$DDISK/device/vendor" 2>/dev/null; cat "/sys/block/$DDISK/device/model" 2>/dev/null; } | tr '\n' ' ' | sed 's/  */ /g; s/^ //; s/ $//' | tr -d '"\\')
 DLABEL=$(blkid -o value -s LABEL "/dev/$DDEV" 2>/dev/null | head -n1 | tr -d '"\\ \r\n')
 DFST=$(blkid -o value -s TYPE "/dev/$DDEV" 2>/dev/null | head -n1 | tr -d '"\\ \r\n')
-printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s,"disk_dev":"%s","disk_model":"%s","disk_label":"%s","disk_fst":"%s"}\n' \
+# xcdrv fb 池: 日志 total_fb_size=0x30000000 (768MiB); 无日志时 0
+FBSIZE=$(grep -ao 'total_fb_size=0x[0-9a-fA-F]*' /var/log/dmesg /var/log/messages /var/log/syslog /var/log/*.log 2>/dev/null | tail -n1 | sed 's/.*=0x//')
+case "$FBSIZE" in ''|*[!0-9a-fA-F]*) FB=0 ;; *) FB=$((0x$FBSIZE)) ;; esac
+MAV=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null); case "$MAV" in ''|*[!0-9]*) MAV=0 ;; esac
+printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s,"disk_dev":"%s","disk_model":"%s","disk_label":"%s","disk_fst":"%s","fb_size_bytes":%s,"mem_avail_kb":%s}\n' \
   "$HOST" "$UP" "$LOAD" "$MU" "$MT" "$DU" "$DT" "$DFRAW" "$IP" "$VAR" "$VER" \
   "$(s smbd)" "$(s minidlnad)" "$(s aria2c)" "$(sany sshd dropbear)" "$(s lighttpd)" "$(s filebrowser)" \
   "$ST" "$LOG" "$TZname" "$NTPS" "$SWT" "$SWU" \
-  "$DDEV" "$DMODEL" "$DLABEL" "$DFST"
+  "$DDEV" "$DMODEL" "$DLABEL" "$DFST" "$FB" "$MAV"
 exit 0
