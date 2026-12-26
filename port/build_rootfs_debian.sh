@@ -230,6 +230,16 @@ if [ -x /usr/local/bin/filebrowser ]; then
     --address 0.0.0.0 --port 8080 --password 'gopro-admin-2026' \
     >>/var/log/filebrowser.log 2>&1 || true
 fi
+# transcode worker + LED 状态灯 (队列 /var/lib/transcode; 见 assets/transcode_worker.sh)
+mkdir -p /var/lib/transcode/inbox /var/lib/transcode/jobs /var/lib/transcode/out /var/lib/transcode/work /morega || true
+chmod 0777 /var/lib/transcode /var/lib/transcode/inbox /var/lib/transcode/jobs /var/lib/transcode/out 2>/dev/null || true
+[ -f /var/lib/transcode/led.state ] || printf 'idle %s\n' "$(date +%s)" > /var/lib/transcode/led.state || true
+if [ -x /usr/local/libexec/transcode-worker ]; then
+  start-stop-daemon -S -q -b -m -p /run/transcode-worker.pid -- /usr/local/libexec/transcode-worker >>/var/log/transcode.log 2>&1 || true
+fi
+if [ -x /usr/local/libexec/led-loop ]; then
+  start-stop-daemon -S -q -b -m -p /run/led-loop.pid -- /usr/local/libexec/led-loop >>/var/log/transcode.log 2>&1 || true
+fi
 # console_loglevel 守护: 目标 2 — Watchdog(3级) + SynopGMAC 周期 Link UP
 # (≤2级) 都不上串口, dmesg 全量保留; 参数展开读值 (busybox read 取不到值)
 (
@@ -334,8 +344,11 @@ fi
 install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
-  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh "$WEBROOT/api/"
+  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh assets/webapi/transcode.sh "$WEBROOT/api/"
 install -m 0755 test_webapi.sh "$ROOTFS/usr/local/bin/test_webapi"
+install -d -m 0755 "$ROOTFS/usr/local/libexec"
+install -m 0755 assets/transcode_worker.sh "$ROOTFS/usr/local/libexec/transcode-worker"
+install -m 0755 assets/led_loop.sh "$ROOTFS/usr/local/libexec/led-loop"
 # 注意: @DOCROOT@ 必须替换成【设备上的绝对路径】, 不能用 $WEBROOT (宿主机构建路径 → 全站 404)
 sed "s|@DOCROOT@|/var/www/html|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"
 if [ ! -f "$ROOTFS/usr/lib/lighttpd/mod_cgi.so" ]; then

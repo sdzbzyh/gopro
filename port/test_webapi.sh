@@ -189,6 +189,14 @@ case "$SWT" in
      fi ;;
 esac
 
+hdr "7. transcode.sh — 列表/鉴权/提交校验 (不真转码)"
+r=$(curl -s -m 15 "$API/transcode.sh?op=list"); case "$r" in *'"files"'*) ok "transcode list JSON" ;; *) bad "transcode list 异常: $(printf '%s' "$r" | head -c 120)" ;; esac
+r=$(curl -s -m 15 "$API/transcode.sh?op=jobs"); case "$r" in *'"jobs"'*) ok "transcode jobs JSON" ;; *) bad "transcode jobs 异常: $(printf '%s' "$r" | head -c 120)" ;; esac
+r=$(curl -s -m 15 "$API/transcode.sh?op=submit&file=nope.mp4"); case "$r" in *403*) ok "submit 无 X-Desk 被拒 (403)" ;; *) bad "submit 未鉴权异常: $r" ;; esac
+r=$(cx "$API/transcode.sh?op=submit&file=__nope_missing__.mp4"); case "$r" in fail*) ok "submit 不存在文件被拒" ;; *) bad "submit 校验异常: $r" ;; esac
+r=$(cx "$API/transcode.sh?op=submit&file=..%2Fetc%2Fpasswd"); case "$r" in fail*) ok "submit 路径穿越被拒" ;; *) bad "submit 穿越校验异常: $r" ;; esac
+r=$(cx "$API/transcode.sh?op=cancel&id=bad"); case "$r" in fail*) ok "cancel 坏 id 被拒" ;; *) bad "cancel 校验异常: $r" ;; esac
+
 hdr "结果"
 printf 'PASS=%s  FAIL=%s  SKIP=%s\n' "$PASS" "$FAIL" "$SKIP"
 if [ "$FAIL" -eq 0 ]; then
@@ -205,6 +213,7 @@ if [ "$FAIL" -eq 0 ]; then
   [ ] 系统管理: LED 全部点亮 → 全部熄灭 (肉眼)
   [ ] 系统管理: 立即校时 → 日志→校时 出现「校时后」新时间
   [ ] 改密两项真跑一遍 (记住新密码)
+  [ ] 转码: 文件管理上传 MP4 到 /var/lib/transcode/inbox → 转码页提交 → 状态变完成 → 产物 .transcoded.mp4 可下载播放; 观察 LED 跑马灯→全亮
 CHK
 else
   echo "✗ 有 $FAIL 项失败 — 按 FAIL 行排查 (最常见: 未部署 / 缺 +x / lighttpd 未起)"

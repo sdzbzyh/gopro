@@ -144,3 +144,7 @@ h3.sec { font-size: 13px; color: #90caf9; margin: 14px 0 8px; font-weight: 600; 
   #icons { flex-direction: row; flex-wrap: wrap; width: auto; right: 14px; bottom: auto; height: auto; }
   .win { left: 8px; width: calc(100vw - 16px); top: 170px; height: calc(100vh - 185px); }
 }
+
+/* 转码窗口行 */
+.tc-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+.tc-row span { flex: 1; word-break: break-all; }

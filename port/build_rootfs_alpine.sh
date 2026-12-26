@@ -271,6 +271,21 @@ start-stop-daemon -S -q -b -m -p /run/filebrowser.pid -- \
 EOF
 chmod +x /etc/local.d/filebrowser.start
 
+# 转码 worker + LED 状态灯 (队列 /var/lib/transcode; 见 assets/transcode_worker.sh)
+cat > /etc/local.d/transcode.start <<'EOF'
+#!/bin/sh
+mkdir -p /var/lib/transcode/inbox /var/lib/transcode/jobs /var/lib/transcode/out /var/lib/transcode/work /morega
+chmod 0777 /var/lib/transcode /var/lib/transcode/inbox /var/lib/transcode/jobs /var/lib/transcode/out 2>/dev/null || true
+[ -f /var/lib/transcode/led.state ] || printf 'idle %s\n' "$(date +%s)" > /var/lib/transcode/led.state
+if [ -x /usr/local/libexec/transcode-worker ]; then
+  start-stop-daemon -S -q -b -m -p /run/transcode-worker.pid -- /usr/local/libexec/transcode-worker >>/var/log/transcode.log 2>&1
+fi
+if [ -x /usr/local/libexec/led-loop ]; then
+  start-stop-daemon -S -q -b -m -p /run/led-loop.pid -- /usr/local/libexec/led-loop >>/var/log/transcode.log 2>&1
+fi
+EOF
+chmod +x /etc/local.d/transcode.start
+
 # printk 守护: xcode_wdt 心跳会把 console_loglevel 抬到 15 (实测) → 持续刷串口。
 # 循环压回 4 (只上屏 error+; dmesg 完整)。心跳若每次抬升, 残留每 30s 一行。
 cat > /etc/local.d/printk.start <<'EOF'
@@ -451,8 +466,11 @@ fi
 install -d -m 0755 "$WEBROOT/api"
 install -m 0644 assets/webui/index.html assets/webui/desktop.css assets/webui/desktop.js "$WEBROOT/"
 install -m 0755 assets/webapi/status.sh assets/webapi/action.sh assets/webapi/upgrade.sh \
-  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh "$WEBROOT/api/"
+  assets/webapi/wifi.sh assets/webapi/sys.sh assets/webapi/log.sh assets/webapi/transcode.sh "$WEBROOT/api/"
 install -m 0755 test_webapi.sh "$ROOTFS/usr/local/bin/test_webapi"
+install -d -m 0755 "$ROOTFS/usr/local/libexec"
+install -m 0755 assets/transcode_worker.sh "$ROOTFS/usr/local/libexec/transcode-worker"
+install -m 0755 assets/led_loop.sh "$ROOTFS/usr/local/libexec/led-loop"
 # 注意: @DOCROOT@ 必须替换成【设备上的绝对路径】, 不能用 $WEBROOT (那是宿主机构建路径,
 # 写进 conf 会导致设备上 lighttpd docroot 指向不存在的目录 → 全站 404, 实机踩坑)
 sed "s|@DOCROOT@|/var/www/localhost/htdocs|" assets/lighttpd.conf.in > "$ROOTFS/etc/lighttpd/lighttpd.conf"

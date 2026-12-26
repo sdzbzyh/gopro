@@ -29,12 +29,14 @@ function openWin(id) {
     w.dataset.placed = '1';
   }
   if (id === 'w-wifi') wfStart();
+  if (id === 'w-tc') tcStart();
   if (id === 'w-log') logStart();
 }
 $$('.ico').forEach(b => b.addEventListener('click', () => openWin(b.dataset.win)));
 $$('.win .x').forEach(b => b.addEventListener('click', () => {
   const w = b.closest('.win'); w.hidden = true;
   if (w.id === 'w-wifi') wfStop();
+  if (w.id === 'w-tc') tcStop();
   if (w.id === 'w-log') logStop();
 }));
 
@@ -355,3 +357,50 @@ $('#log-auto').addEventListener('change', e => {
   if (e.target.checked) { logTimer = setInterval(logLoad, 4000); }
   else { clearInterval(logTimer); logTimer = null; }
 });
+
+/* ---------- 转码 ---------- */
+let tcTimer = null;
+async function tcPoll() {
+  const [lf, jf] = await Promise.all([
+    callApi('transcode.sh', {op: 'list'}, false),
+    callApi('transcode.sh', {op: 'jobs'}, false)]);
+  let files = []; try { files = JSON.parse(lf).files || []; } catch (e) {}
+  const fe = $('#tc-files');
+  if (fe) {
+    fe.textContent = '';
+    if (!files.length) fe.innerHTML = '<p class="hint">收件箱为空 — 先用「文件管理」上传 MP4 到 /var/lib/transcode/inbox</p>';
+    for (const f of files) {
+      const row = document.createElement('div'); row.className = 'tc-row';
+      const lb = document.createElement('span'); lb.textContent = f.name + ' (' + fmtMB(Math.round(f.size / 1024)) + ')';
+      const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = '转码';
+      b.addEventListener('click', async () => { b.disabled = true; toast(await callApi('transcode.sh', {op: 'submit', file: f.name}) || '提交失败'); tcPoll(); });
+      row.append(lb, b); fe.appendChild(row);
+    }
+  }
+  let jobs = []; try { jobs = JSON.parse(jf).jobs || []; } catch (e) {}
+  const je = $('#tc-jobs');
+  if (je) {
+    je.textContent = '';
+    if (!jobs.length) je.innerHTML = '<p class="hint">暂无作业</p>';
+    const LABEL = {queued: '排队', running: '转码中…', done: '完成', failed: '失败', cancelled: '已取消'};
+    for (const j of jobs) {
+      const row = document.createElement('div'); row.className = 'tc-row';
+      const lb = document.createElement('span');
+      lb.textContent = j.src + ' — ' + (LABEL[j.state] || j.state) + (j.state === 'done' && j.out ? ' → ' + j.out : '');
+      row.appendChild(lb);
+      if (j.state === 'queued') {
+        const b = document.createElement('button'); b.className = 'btn'; b.textContent = '取消';
+        b.addEventListener('click', async () => { toast(await callApi('transcode.sh', {op: 'cancel', id: j.id})); tcPoll(); });
+        row.appendChild(b);
+      }
+      if (j.state === 'done' || j.state === 'failed' || j.state === 'cancelled') {
+        const b = document.createElement('button'); b.className = 'btn'; b.textContent = '清除';
+        b.addEventListener('click', async () => { toast(await callApi('transcode.sh', {op: 'clear', id: j.id})); tcPoll(); });
+        row.appendChild(b);
+      }
+      je.appendChild(row);
+    }
+  }
+}
+function tcStart() { tcPoll(); if (!tcTimer) tcTimer = setInterval(tcPoll, 3000); }
+function tcStop() { clearInterval(tcTimer); tcTimer = null; }
