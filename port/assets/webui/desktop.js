@@ -119,7 +119,7 @@ async function poll() {
   $('#memb').classList.toggle('hot', memPct > 85);
   $('#memt').textContent = `${fmtMB(s.mem_used)} / ${fmtMB(s.mem_total)} (${memPct}%)`;
   $('#upt').textContent = fmtUp(s.uptime_s);
-  $('#loadt').textContent = '负载 ' + s.load;
+  $('#loadt').textContent = '负载 ' + s.load + (s.parked_drv > 0 ? '（含驱动停泊×' + s.parked_drv + '）' : '');
   const dPct = s.disk_total ? Math.round(100 * s.disk_used / s.disk_total) : 0;
   $('#diskb').style.width = dPct + '%';
   $('#diskb').classList.toggle('hot', dPct > 90);
@@ -137,7 +137,7 @@ async function poll() {
   $('#s-mem').textContent = `${fmtMB(s.mem_used)} / ${fmtMB(s.mem_total)}`;
   $('#s-swap').textContent = s.swap_total ? `${fmtMB(s.swap_used)} / ${fmtMB(s.swap_total)}` : '–';
   $('#s-disk').textContent = `${fmtMB(s.disk_used)} / ${fmtMB(s.disk_total)}${s.disk_dev ? ' (' + s.disk_dev + (s.disk_model ? ' · ' + s.disk_model : '') + ')' : ''}`;
-  $('#s-load').textContent = s.load;
+  $('#s-load').textContent = s.load + (s.parked_drv > 0 ? '（含驱动停泊×' + s.parked_drv + '）' : '');
   const names = { smb: 'Samba', minidlna: 'DLNA', aria2: 'aria2', sshd: 'SSH', lighttpd: 'Web', filebrowser: '文件' };
   $('#s-svc').textContent = Object.entries(s.svc || {})
     .map(([k, v]) => `${names[k] || k}${v ? '✓' : '✗'}`).join('  ');

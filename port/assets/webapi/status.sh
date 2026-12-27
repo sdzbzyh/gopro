@@ -11,6 +11,10 @@ MB=$(awk '/^Buffers:/{print $2}' /proc/meminfo)
 MC=$(awk '/^Cached:/{print $2}' /proc/meminfo)
 UP=$(awk '{printf "%d", $1}' /proc/uptime)
 LOAD=$(cut -d' ' -f1-3 /proc/loadavg)
+# xcdrv 驱动停泊线程计数 (xcdrv_msg/kdrv_kick 空闲按设计停泊 D 状态, 计入 loadavg 约 +2.0
+# —— 非真实负载, 桌面据此标注; 根因见交接“静止负载 2.x 根因定案”)
+PARKED=$(awk '/^Name:/{n=$2} /^State:/{if ($2=="D" && (n=="xcdrv_msg" || n=="kdrv_kick")) c++} END{print c+0}' /proc/[0-9]*/status 2>/dev/null)
+case "$PARKED" in ''|*[!0-9]*) PARKED=0 ;; esac
 # 磁盘首选 stat -f: 直接问根文件系统, 完全绕开挂载表 — /proc/mounts 里有
 # 出厂 load.sh 的幽灵挂载 /dev/sda1@/mnt/esquash (目录不存在), busybox df
 # stat 该路径失败即中止、不输出 / 行 (实机存储 0/0 最后一环)。df 只做回退。
@@ -81,9 +85,9 @@ DFST=$(blkid -o value -s TYPE "/dev/$DDEV" 2>/dev/null | head -n1 | tr -d '"\\ \
 FBSIZE=$(grep -ao 'total_fb_size=0x[0-9a-fA-F]*' /var/log/dmesg /var/log/messages /var/log/syslog /var/log/*.log 2>/dev/null | tail -n1 | sed 's/.*=0x//')
 case "$FBSIZE" in ''|*[!0-9a-fA-F]*) FB=0 ;; *) FB=$((0x$FBSIZE)) ;; esac
 MAV=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo 2>/dev/null); case "$MAV" in ''|*[!0-9]*) MAV=0 ;; esac
-printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s,"disk_dev":"%s","disk_model":"%s","disk_label":"%s","disk_fst":"%s","fb_size_bytes":%s,"mem_avail_kb":%s}\n' \
+printf '{"hostname":"%s","uptime_s":%s,"load":"%s","mem_used":%s,"mem_total":%s,"disk_used":%s,"disk_total":%s,"df_dbg":"%s","ip":"%s","variant":"%s","version":"%s","svc":{"smb":%s,"minidlna":%s,"aria2":%s,"sshd":%s,"lighttpd":%s,"filebrowser":%s},"up_state":"%s","up_log":"%s","tz":"%s","ntp_servers":"%s","swap_total":%s,"swap_used":%s,"disk_dev":"%s","disk_model":"%s","disk_label":"%s","disk_fst":"%s","fb_size_bytes":%s,"mem_avail_kb":%s,"parked_drv":%s}\n' \
   "$HOST" "$UP" "$LOAD" "$MU" "$MT" "$DU" "$DT" "$DFRAW" "$IP" "$VAR" "$VER" \
   "$(s smbd)" "$(s minidlnad)" "$(s aria2c)" "$(sany sshd dropbear)" "$(s lighttpd)" "$(s filebrowser)" \
   "$ST" "$LOG" "$TZname" "$NTPS" "$SWT" "$SWU" \
-  "$DDEV" "$DMODEL" "$DLABEL" "$DFST" "$FB" "$MAV"
+  "$DDEV" "$DMODEL" "$DLABEL" "$DFST" "$FB" "$MAV" "$PARKED"
 exit 0
