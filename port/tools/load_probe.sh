@@ -33,6 +33,7 @@ for p in /proc/[0-9]*; do
     echo "${p##*/} $nm $st wchan=$wc cmd=[$cl]"
     if [ "$st" = D ]; then
       echo "  stack:"; head -8 "$p/stack" 2>/dev/null | sed 's/^/    /'
+      grep -E '^(voluntary|nonvoluntary)_ctxt_switches' "$p/status" 2>/dev/null | sed 's/^/    /'
     fi
     ;;
   esac
@@ -79,6 +80,10 @@ while [ $t -le $SECS ]; do
   t=$((t + STEP)); [ $t -le $SECS ] && sleep $STEP
 done
 
+echo "--- thermal zones (功耗对照用) ---"
+for z in /sys/class/thermal/thermal_zone*; do
+  [ -e "$z/temp" ] && echo "$z type=$(cat $z/type 2>/dev/null) temp=$(cat $z/temp 2>/dev/null)"
+done
 echo "--- dmesg 近尾重复行 TOP (计数>2 的行) ---"
 dmesg 2>/dev/null | tail -200 | sort | uniq -c | sort -rn | head -10
 rm -f /tmp/lp_a.txt /tmp/lp_b.txt /tmp/lp_sa.txt /tmp/lp_sb.txt /tmp/lp_ia.txt
