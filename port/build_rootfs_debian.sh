@@ -199,7 +199,18 @@ if [ -f "$MOD/xc6drv/xcdrv.ko" ]; then
     FBV=$(cat /etc/gopro/fbsize 2>/dev/null | tr -d ' \r\n')
     case "$FBV" in ''|*[!0-9]*) ;; *) [ "$FBV" -gt 0 ] 2>/dev/null && FBP="allocator_himem_size=$FBV" ;; esac
   fi
-  insmod "$MOD/xc6drv/xcdrv.ko" $FBP 2>/dev/null || true
+  # insmod 可靠性 (2026-12-27 设备 A/B 实测: 开机撞碎片窗口时 init 仍会半途失败且被
+  #   2>/dev/null 静默吞掉 → 整机丢转码直到手动重载; 改为失败重试: 清缓存+compact 再载, 最多 3 次,
+  #   以 /proc/modules 出现 xcdrv 为成功判据)
+  _try=0
+  while [ $_try -lt 3 ]; do
+    insmod "$MOD/xc6drv/xcdrv.ko" $FBP 2>/dev/null || true
+    grep -q '^xcdrv ' /proc/modules 2>/dev/null && break
+    _try=$((_try + 1))
+    sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null || true
+    [ -f /proc/sys/vm/compact_memory ] && echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
+    sleep 1
+  done
   mkdir -p /dev/vixs
   major=$(grep -e xcode /proc/devices 2>/dev/null | awk '{print $1}') || major=120
   [ -n "$major" ] || major=120
