@@ -11,9 +11,10 @@ MB=$(awk '/^Buffers:/{print $2}' /proc/meminfo)
 MC=$(awk '/^Cached:/{print $2}' /proc/meminfo)
 UP=$(awk '{printf "%d", $1}' /proc/uptime)
 LOAD=$(cut -d' ' -f1-3 /proc/loadavg)
-# xcdrv 驱动停泊线程计数 (xcdrv_msg/kdrv_kick 空闲按设计停泊 D 状态, 计入 loadavg 约 +2.0
-# —— 非真实负载, 桌面据此标注; 根因见交接“静止负载 2.x 根因定案”)
-PARKED=$(awk '/^Name:/{n=$2} /^State:/{if ($2=="D" && (n=="xcdrv_msg" || n=="kdrv_kick")) c++} END{print c+0}' /proc/[0-9]*/status 2>/dev/null)
+# xcdrv 驱动停泊线程存在计数 (xcdrv_msg/kdrv_kick 空闲按设计停泊并周期性唤醒处理,
+# 计入 loadavg 约 +2.0 —— 非真实负载, 桌面据此标注; 按“存在”计数而非瞬时 D 状态,
+# 后者采样竞态会闪烁; 根因见交接“静止负载 2.x 根因定案”)
+PARKED=$(awk '/^Name:/{n=$2} /^State:/{if (n=="xcdrv_msg" || n=="kdrv_kick") c++} END{print c+0}' /proc/[0-9]*/status 2>/dev/null)
 case "$PARKED" in ''|*[!0-9]*) PARKED=0 ;; esac
 # 磁盘首选 stat -f: 直接问根文件系统, 完全绕开挂载表 — /proc/mounts 里有
 # 出厂 load.sh 的幽灵挂载 /dev/sda1@/mnt/esquash (目录不存在), busybox df
