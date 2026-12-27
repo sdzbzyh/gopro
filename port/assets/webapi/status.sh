@@ -12,9 +12,11 @@ MC=$(awk '/^Cached:/{print $2}' /proc/meminfo)
 UP=$(awk '{printf "%d", $1}' /proc/uptime)
 LOAD=$(cut -d' ' -f1-3 /proc/loadavg)
 # xcdrv 驱动停泊线程存在计数 (xcdrv_msg/kdrv_kick 空闲按设计停泊并周期性唤醒处理,
-# 计入 loadavg 约 +2.0 —— 非真实负载, 桌面据此标注; 按“存在”计数而非瞬时 D 状态,
-# 后者采样竞态会闪烁; 根因见交接“静止负载 2.x 根因定案”)
-PARKED=$(awk '/^Name:/{n=$2} /^State:/{if (n=="xcdrv_msg" || n=="kdrv_kick") c++} END{print c+0}' /proc/[0-9]*/status 2>/dev/null)
+# 计入 loadavg 约 +2.0 —— 非真实负载, 桌面据此标注; 按“存在”计数: 瞬时 D 状态采样
+# 会随线程周期相位闪烁, 且 busybox awk 全表扫遇消失的 pid 文件会整体中断
+# (END 不执行→空输出→误报 0, 标注闪烁的真主因), 故用对文件消失容忍的 grep -l;
+# 根因见交接“静止负载 2.x 根因定案”与“负载标注闪烁修复”续记)
+PARKED=$((0 + $(grep -lE '^Name:[[:space:]]+(xcdrv_msg|kdrv_kick)' /proc/[0-9]*/status 2>/dev/null | wc -l)))
 case "$PARKED" in ''|*[!0-9]*) PARKED=0 ;; esac
 # 磁盘首选 stat -f: 直接问根文件系统, 完全绕开挂载表 — /proc/mounts 里有
 # 出厂 load.sh 的幽灵挂载 /dev/sda1@/mnt/esquash (目录不存在), busybox df
