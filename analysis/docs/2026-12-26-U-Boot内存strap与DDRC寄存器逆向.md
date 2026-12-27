@@ -1,0 +1,113 @@
+# U-Boot 内存通道 strap 与 DDRC 寄存器逆向（2026-12-26）
+
+背景：补焊内存后 U-Boot 仍只认 Channel 0 / DRAM 1GiB。硬件审计（丝印、焊接目检、外配、
+电压、M8/H1/L8 电阻策略、CS#(L3) 成网与对地对称）已全部排除通道 1 侧异常，详见
+`HANDOFF-2026-12-19-硬件转码与原厂恢复.md` 中 2026-12-26 扩容系列条目。本文件记录
+软件侧逆向结论：通道有无由一颗 MMIO strap 状态寄存器的位决定，含寄存器地图与
+下一步只读回读清单。
+
+## 镜像与定位方法
+
+- `uboot.bin` 第二阶段 uImage 位于文件偏移 `0x10000`，load/entry=`0x15000000`，
+  大小 `0x53b6c`；主镜像代码自文件偏移 `0x8000`（VA `0x15008000`）起（与
+  bdinfo 的 reloc 基址 `0x15008000` 吻合），`0x0–0x8000` 为低级初始化代码。
+- 代码为 ARM 模式 + PIC 风格寻址：字符串/全局地址用
+  `ldr rX,[pc,#imm]` 取**相对偏移**、`add rX,pc,rX` 合成。因此字面量池里不存在
+  指向字符串的绝对 VA，直接指针扫描必然零命中（此前多轮扫描的结论即源于此）。
+- 用 BL（带链接分支）目标直方图发现函数入口：全镜像共 686 个 distinct BL 目标，
+  最高频 `0x15017890`（632 次调用）为 printf。各关键字符串的引用点用
+  「回溯 ldr+add 对求合成地址」定位（link 时间 VA = add 指令地址+8+字面量有符号值）。
+
+## 关键函数
+
+| 地址 | 作用 |
+|---|---|
+| `0x1500930c` | 通道 presents 判定 + 总尺寸计算（返回两通道尺寸和）；包装函数 `0x150093a4` 调用后把返回值存入 gd/bd `+0x38` 字段 |
+| `0x1500b61c` | dram_init 汇总段：打印 Memory Init Board / Ver / Speed、Top of RAM、DRAM: |
+| `0x1500c234` | bdinfo 的 memint info / version / speed 打印段 |
+| `0x15010514`（约） | ViXS 内存探测/测试大函数：向 DDRC 通道寄存器写 `0xDEADBEEF` 回读验证、读尺寸寄存器、打印 `Memory Channel[x] initialized, size: 0x%x`，并含 present test（alias 检查）与 UDM/LDM、数据线、地址线测试段。疑为无参 `mtest` 的实现体（help 文本仍是标准措辞） |
+
+## 寄存器地图（MMIO）
+
+| 地址 | 名称 | 本机实测/来源 | 说明 |
+|---|---|---|---|
+| `0xFFEE90E0` | boardinfo word1 | `0x16010201`（bdinfo 输出） | 高 16 位即 Board_ID `0x1601`（Memory Init Board 打印取 >>16）。低 16 位 `0x0201` 字段含义未定（bits8-10 提取函数在 `0x150093ec`，`ubfx #8,#3` 对本机值=2，未找到其调用者，可能经结构体函数指针调用） |
+| `0xFFEE90E4` | boardinfo word2 | `0xa3fa0500`（bdinfo 输出） | Memory Init Ver 三段：`>>28`=10、`bits20-27`=63、低字节=0。presents() 用它选判定路径（见下） |
+| `0xFFEE90E8` | version reg | `0x15000003`（bdinfo 第三行） | bdinfo `-> version` 的来源 |
+| `0xFFEE90F4` | **channel present flags** | 待回读 | **门控寄存器**：bit0→Ch0 presents，bit1→Ch1 presents |
+| `0xFFEE0270` | speed select | bits29:28=`3` | ==0x30000000 时打印 1600MHz，否则 800MHz（两处打印代码一致） |
+| `0xFFEFC000` | DDRC0 probe reg | — | 探测函数写 `0xDEADBEEF` 回读的寄存器（通道 0 控制块基址 `0xFFEFC000`） |
+| `0xFFEFC3F0` | DDRC0 size reg | — | 尺寸寄存器，`值+1` 为通道 0 尺寸计数值 |
+| `0xFFEFD000` | DDRC1 probe reg | — | 通道 1 控制块基址 `0xFFEFD000`，同上 |
+| `0xFFEFD3F0` | DDRC1 size reg | — | 通道 1 尺寸寄存器 |
+
+说明：`0xFFEE9xxx` 是编译器对 strap 状态块的合成基址（字面量 `0xffee9fff`），
+各字段经负偏移访问；DDRC 两通道控制块基址字面量为 `0xffefcfff`/`0xffefdfff`。
+
+## presents()（`0x1500930c`）判定逻辑
+
+伪代码（自反汇编还原）：
+
+```
+regA = *(0xFFEE90E4)            // word2 = 0xa3fa0500（本机）
+if ((regA & 0xF0000000) > 0xA0000000)        goto STRAP_PATH;
+if ((regA & 0x0FF00000) <= 0x03D00000)       goto ALT_PATH;
+STRAP_PATH:
+  flags = *(0xFFEE90F4)
+  if (flags & 1) { printf("Baord: Memory Channel 0 presents."); size0 = *(0xFFEFC3F0)+1; }
+  if (flags & 2) { printf("Board: Memory Channel 1 presents."); size1 = *(0xFFEFD3F0)+1; }
+  return size0 + size1
+ALT_PATH:  // 旧版板级：无条件读两通道尺寸寄存器求和（不查 flags）
+  return (*(0xFFEFC3F0)+1) + (*(0xFFEFD3F0)+1)
+```
+
+本机 word2=`0xa3fa0500`：高 nibble `0xA0000000` 不大于阈值；
+`0x03F00000 <= 0x03D00000` 不成立 → 走 **STRAP_PATH**。
+即本机是否打印 Channel 1 presents、是否计入第二通道尺寸，**完全由
+`0xFFEE90F4` 的 bit1 决定**，与颗粒在否、DDRC1 尺寸寄存器无关（尺寸是被
+flags 选中的）。
+
+## strap 寄存器的可写性
+
+对全镜像扫描「以 strap 块偏移（-0xf1f/-0xf1b/-0xf17/-0xf0b）为目标的 str 指令」：
+**无任何命中**。即没有任何代码写 `0xFFEE90F4`（及其邻域）。结合其命名为
+boardinfo/strap 状态块，定性为**复位时由硬件 strap 输入锁存的只读状态寄存器**：
+软件运行时改不了（待回读实测验证 bit1 现值）。
+
+## 下一步：只读回读（U-Boot `md.l`，禁止写 DDRC 寄存器）
+
+设备在 U-Boot 提示符执行，全部只读：
+
+```
+md.l 0xffee90f4 1
+md.l 0xffee90e0 1
+md.l 0xffee90e4 1
+md.l 0xffee90e8 1
+md.l 0xffefc000 1
+md.l 0xffefd000 1
+md.l 0xffefc3f0 1
+md.l 0xffefd3f0 1
+```
+
+预测与分流：
+
+- `0xFFEE90F4` bit1=0 且 `0xFFEFD3F0`=0 或与通道 0 不对称 → strap 硬件门控
+  坐实：需要找板上喂给该状态位的选配电阻/strap 输入（SoC 侧），或改走
+  「另一条路」（见下）；同时证明只换 env/不重刷固件无法启用通道 1。
+- `0xFFEE90F4` bit1=1 → 与 presents() 逻辑矛盾，须复查（可能此寄存器另有
+  写入者或路径选择读的是不同地址），回传后重新核对反汇编。
+- DDRC1 尺寸寄存器已是非零而 flags bit1=0 → 说明训练其实发生过、是被
+  presents 判定丢弃的，软件空间（改返回值/头部注入）值得评估。
+
+另一条路（仅在 strap 路径确认无解时考虑，且受 NOR 只读红线约束）：
+在 RAM 中运行时 patch 的可行性需另行评估（改 presents 返回值的前提是
+DDRC1 已被训练；若训练根本没跑 ch1，软件无米下锅）。同理，patch
+`0xFFEE90F4` 读取代码属于改固件，不在当前授权范围内。
+
+## 未决项
+
+- word1 低 16 位 `0x0201` 的字段划分（可能为 rank 数/颗粒数编码，
+  `0x150093ec` 的 ubfx getter 未找到调用者）。
+- 尺寸寄存器单位（`值+1` 求和入 gd/bd `+0x38`，后续对齐/换算未完全追清，
+  不影响门控结论）。
+- `0x15010514` 函数确切入口及它在 `mtest` 中的调用关系（无参 mtest 首屏实测待回传）。
