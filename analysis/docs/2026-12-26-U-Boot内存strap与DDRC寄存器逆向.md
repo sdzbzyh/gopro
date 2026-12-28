@@ -135,3 +135,35 @@ SoC 片内 strap 状态寄存器**，其值由硬件在复位时从 strap 引脚
 strap 球的上下拉/选配电阻（可能在 SoC 周边的电阻排/0Ω 选项位上）。
 板上若另有 8 脚小 EEPROM，它与本内存配置无关（固件不读）；如要彻底
 排除，拍一张 SoC 周边 EEPROM（若存在）的位号即可，但代码侧已无其事。
+
+
+## 附二：运行态只读回读结果（2026-12-26 续跑，用户 U-Boot 实测）
+
+```
+0xffee90f4: 00000001      <- bit0=1, bit1=0：strap 门控实测坐实
+0xffee90e0: 16010201      <- 与 bdinfo 一致
+0xffee90e4: a3fa0500      <- 与 bdinfo 一致
+0xffee90e8: 15000003      <- 与 bdinfo 一致
+0xffefc000: 00000000      <- DDRC0 probe reg（训练后）
+0xffefd000: a8148c81      <- DDRC1 同偏移 reg
+0xffefc3f0: 3fffffff      <- DDRC0 size reg = 0x3FFFFFFF，+1 = 0x40000000
+0xffefd3f0: a8148c81      <- DDRC1 size reg，与其基址 reg 同值
+```
+
+定性：
+
+1. **`0xFFEE90F4` bit1=0 实测确认**：firmware presents() 逻辑与运行态 strap 值
+   完全一致，通道 1 未放行是 strap 硬件配置所致，非颗粒/焊接/走线问题。
+2. **尺寸寄存器单位定死**：DDRC0 size reg `0x3fffffff`，+1 = `0x40000000` = 1GiB
+   的字节数减一表示（值 = 尺寸字节数 - 1），与 presents() 的 `+1` 求和吻合。
+3. **DDRC1 块未初始化**：基址 reg 与尺寸 reg 同读 `0xa8148c81`，不是有效尺寸，
+   呈未使能/未时钟区块的浮空图案。训练（FW2 阶段）从未配置通道 1，这与
+   strap bit1=0 一致：改 strap 后训练是否由 FW2 按位自动展开 ch1，需翻转
+   前另行评估（见风险提示）。
+   　
+续跑下一步：①补读邻域寄存器画 strap 块全图（`md.l 0xffee90ec 3`、
+`md.l 0xffee90f8 2`）；②在 SoC 周边找喂 `0xFFEE90F4` 各 bit 的 strap
+上下拉电阻组（bit0 拉高/bit1 拉低的一对同类电阻最可疑），**先识别备份
+原状再考虑翻转**；③翻转前评估后果：若 FW2 按 strap 位训练双通道，
+U-Boot 将报 2GiB、`memsize` 与生成的 `mem=` 随之变化，fb 池与系统段
+划分须按既有内存结论重新校准（红线：先小步、冒烟、留回退）。
