@@ -256,3 +256,41 @@ stage2 访问 strap 页（`0xFFEE9000`）的偏移全表（本日扫描八个基
 （`Memory Channel x presents`、`Memory Channel[x] initialized`、
 `Memory Init Speed`、`DRAM:` 总量）。开机行是地基：训练若变化，
 该行必变，不依赖任何寄存器猜测。
+
+
+## 附六：上一轮说法逐项复核与降级（2026-12-27）
+
+应用户问「上面的内容是否可靠」，逐项回代码复验，结果分级：
+
+- **A 级（当日直接反汇编实证）**：presents（`0x1500930c`）决策输入仅
+  `90E4` 两掩码、`90F4` bit0/bit1、DDRC0/1 尺寸（`0xFFEFC3F0`/
+  `0xFFEFD3F0`，各 +1）；包装器 `0x150093a4` 调 presents 后把结果存
+  `[gd+0x38]` 并返回 0；prints 串确切为
+  `Baord: Memory Channel 0 presents.`（原文拼写 Baord）与
+  `Board: Memory Channel 1 presents.`；dram_init 打印
+  `Memory Init Board: 0x%04x`、`Memory Init Ver: %d.%d-%d`、
+  `Memory Init Speed: 800/1600MHz`、`Top of RAM usable for U-Boot at: %08lx`
+  （后者参数即 presents 结果变换值）；`crc32` 命令存在，处理函数
+  `0x150119a4`：`crc32 address count [addr]`，两参 hex 解析、count 为字节数、
+  内部调 `0x15036a40` 计算——`crc32 0xffee9000 0x1000` 语法成立。
+- **A- 级（链路有一环静态无法闭合）**：「90E4+90F4 不变 stage2 必报 1GiB」：
+  dram_init（`0x1500b61c`）以函数指针表循环 `blx` 调用、包装器在表
+  `0x1504d590` 中为最后一个非零项（其后即 0 终止符），结果存 `+0x38`
+  后被读作总尺寸；但循环基址取自全局槽 `+0x98`，其文件初值
+  `0x1500b2b8` 指向代码而非表，运行时应被改写为该表——此步静态未证。
+  经验侧用户多次开机均 1GiB，与此一致。
+- **B 级（模式受限的搜索结论）**：strap 页偏移表（9000/9004/90E0/90E4/
+  90E8/90F4/9140/9240）八个加载点逐个手工核过following指令，存在性可靠；
+  完备性仅限「pc 相对字面量 -1 基址」模式，未覆盖经辅助函数传指针、
+  `mvn` 合成基址（头部即有此例）等访问形态。
+- **更正/收回**：①速度映射：`0xFFEE0270 & 0x30000000 == 0x30000000` 时
+  打印 **800MHz**、否则 1600MHz（`0x1500b6e8` 等值路径），与早前文档
+  继承记载相反，仅相等性比对不受影响；②收回「训练变化必在开机行露头」：
+  FW2 若只训练通道 1 而 bit1 仍 0，presents 不计数、总量行不变，
+  `Memory Channel[x] initialized` 是否开机出现亦未证（探测子程序
+  `0x15010514` 无静态表项、仅内部自调用，开机/命令归属未定）；
+  补测须加读 `0xffefd3f0`/`0xffefd000`（基线浮空图案 `a8148c81` 类，
+  已训练则为确定值 `7fffffff` 等）；③整页 crc32 首跑可能遇未实现偏移
+  卡死（纯读，断电可恢复），改为阶梯范围 `0x100→0x300→0x1000`
+  每档连跑两次验稳；④9140/9240 为 stage2 回写的 RW 寄存器，
+  其回读反映编程后状态，strap 效应可能被掩盖。
